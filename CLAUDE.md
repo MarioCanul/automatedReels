@@ -6,7 +6,27 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 A batch generator for vertical (9:16, 1080×1920) social-media reels. It composes a background video, a music track, and overlaid text (with outline + shadow + optional logo) into one MP4 **per row** of a CSV. Built on MoviePy 2.2.1.
 
-## Commands
+## Migración a Remotion (en curso)
+
+El proyecto está migrando de MoviePy (`reels/`, `generar.py`) a **Remotion** en `video/`. Mientras dure la migración conviven ambos; lo nuevo va en `video/`.
+
+- `video/src/estilo.ts` — **estilo único** de todos los videos (fuente, texto, contorno, sombra, logo). Las composiciones solo leen valores de aquí; no cambiarlo sin pedido explícito.
+- `video/src/esquema.ts` — esquemas zod de los guiones. Los videos se describen con un JSON en `guiones/` (nunca con JSX por video); si no valida, no se renderiza.
+- Composición `Reel` (`video/src/Reel.tsx`) = equivalente del pipeline MoviePy.
+- `video/public/` son junctions de Windows a `assets/`, `fondos/` y `musica/` (ignorados por git). En un clon nuevo, recrearlos con PowerShell desde `video/`:
+  `foreach ($d in "fondos","musica","assets") { New-Item -ItemType Junction -Path "public\$d" -Target "..\$d" }`
+- Skill de Remotion en `.claude/skills/remotion-best-practices` (versión fijada a Remotion 4.0.549).
+
+```bash
+cd video
+npm install
+npm run render -- ../guiones/ejemplo-reels.json   # un MP4 por item en salida/
+npm run studio                                    # previsualizar
+npm run typecheck
+npx remotion still Reel salida.png --frame=60     # fotograma para revisión
+```
+
+## Commands (pipeline MoviePy, legado)
 
 Use the venv interpreter directly (there is no activation step in scripts):
 

@@ -3,9 +3,15 @@ fondos/
 musica/
 salida/
 assets/*
-!assets/fonts/        # permitir las fuentes (.ttf)
+# permitir las fuentes (.ttf)
+!assets/fonts/
 
 # Entorno y artefactos de Python
 venv/
 __pycache__/
 *.pyc
+
+# Proyecto Remotion
+video/node_modules/
+# video/public/ son enlaces (junctions) a assets/, fondos/ y musica/; se recrean en local
+video/public/

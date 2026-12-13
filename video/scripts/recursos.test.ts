@@ -34,8 +34,12 @@ test('rotar es determinista y conserva todos los elementos', () => {
   assert.ok(inicios.size > 1, 'claves distintas deben empezar en pistas distintas');
 });
 
-test('estimarSegundos cuadra con un video real (215 palabras, 12 escenas ≈ 92 s)', () => {
-  const textos = Array.from({length: 12}, (_, i) => Array(i < 11 ? 18 : 17).fill('palabra').join(' '));
-  const s = estimarSegundos(textos, 'es');
-  assert.ok(s > 88 && s < 95, `estimado ${s}`);
+const textos = (escenas: number, palabras: number) =>
+  Array.from({length: escenas}, (_, i) => Array(Math.floor(palabras / escenas) + (i < palabras % escenas ? 1 : 0)).fill('p').join(' '));
+
+test('estimarSegundos cuadra con videos reales, largos y cortos', () => {
+  for (const [escenas, palabras, real] of [[12, 215, 92.5], [5, 46, 25.4], [3, 45, 18.8]]) {
+    const s = estimarSegundos(textos(escenas, palabras));
+    assert.ok(Math.abs(s - real) / real < 0.1, `${escenas} escenas, ${palabras} palabras: estimado ${s}, real ${real}`);
+  }
 });

@@ -29,8 +29,11 @@ export const rotar = <T>(lista: T[], clave: string): T[] => {
   return [...lista.slice(inicio), ...lista.slice(0, inicio)];
 };
 
-/** Segundos que durará la narración de estos textos (uno por escena), según palabras por minuto y pausas. */
-export const estimarSegundos = (textos: string[], idioma: 'es' | 'en'): number => {
+/** Segundos fijos de cada escena: los silencios del audio de voz más la pausa tras ella. */
+export const segundosFijosPorEscena = estilo.voz.segundosPorEscena + estilo.narrado.pausaMs / 1000;
+
+/** Segundos que durará la narración de estos textos (uno por escena). */
+export const estimarSegundos = (textos: string[]): number => {
   const palabras = textos.join(' ').split(/\s+/).filter(Boolean).length;
-  return (palabras / estilo.voz.palabrasPorMinuto[idioma]) * 60 + (textos.length * estilo.narrado.pausaMs) / 1000;
+  return palabras * estilo.voz.segundosPorPalabra + textos.length * segundosFijosPorEscena;
 };

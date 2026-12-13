@@ -33,7 +33,10 @@ export const estilo = {
     es: 'es-MX-JorgeNeural', // voces de edge-tts; listar con: edge-tts --list-voices
     en: 'en-US-ChristopherNeural',
     velocidad: '+0%',
-    palabrasPorMinuto: {es: 150, en: 150}, // medido con las voces de edge-tts; estima la duración antes de generar
+    // Para estimar la duración antes de generar: cada audio dura ~0,3 s por palabra más ~1,8 s fijos
+    // (silencios al inicio y al final). Medido con 23 escenas de ambas voces; escenas de 20 palabras ≈ 8 s.
+    segundosPorPalabra: 0.3,
+    segundosPorEscena: 1.8,
   },
   subtitulos: {
     tamano: 72,

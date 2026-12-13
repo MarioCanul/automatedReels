@@ -2,9 +2,23 @@
   "formato": "historia",
   "idioma": "en",
   "id": "prueba-escultor",
+  "duracionObjetivo": 18,
+  "ambientacion": "an ancient Mediterranean fishing village by the sea, whitewashed stone houses, olive trees, marble quarries on the cliffs",
+  "personajes": {
+    "Escultor": "an old man in his seventies with a long white beard, a bald head, deep wrinkles and kind grey eyes, wearing a dusty beige linen tunic and a brown leather apron"
+  },
   "escenas": [
-    {"texto": "Long ago, in a village by the sea, there lived an old sculptor.", "imagen": "escenas/prueba/01.jpg"},
-    {"texto": "Every morning he carved the marble slowly, convinced that patience reveals what the stone hides.", "imagen": "escenas/prueba/02.jpg"},
-    {"texto": "And so, strike by strike, he learned that his hardest work was himself.", "imagen": "escenas/prueba/03.jpg"}
+    {
+      "texto": "Long ago, in a village by the sea, there lived an old sculptor.",
+      "prompt": "{Escultor} standing at the doorway of his small stone workshop overlooking the sea at sunrise, fishing boats in the harbor below, wide shot"
+    },
+    {
+      "texto": "Every morning he carved the marble slowly, convinced that patience reveals what the stone hides.",
+      "prompt": "{Escultor} carving a large block of white marble with a hammer and chisel inside his dusty workshop, marble dust floating in the warm light, medium shot"
+    },
+    {
+      "texto": "And so, strike by strike, he learned that his hardest work was himself.",
+      "prompt": "{Escultor} sitting calmly next to an unfinished marble statue of himself, looking at his own hands, golden evening light, close-up"
+    }
   ]
 }

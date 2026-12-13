@@ -11,7 +11,7 @@ import {renderMedia, selectComposition} from '@remotion/renderer';
 import {estilo} from '../src/estilo.ts';
 import {esquemaGuion, type GuionHistoria, type GuionReels, type GuionResumen} from '../src/esquema.ts';
 import {expandirPersonajes, generarImagen, prepararProveedores, promptCompleto} from './imagenes.ts';
-import {AUDIO, VIDEO, estimarSegundos, listarMedios, rotar} from './recursos.ts';
+import {AUDIO, VIDEO, estimarSegundos, listarMedios, rotar, segundosFijosPorEscena} from './recursos.ts';
 
 const dirVideo = path.resolve(import.meta.dirname, '..');
 const dirPublic = path.join(dirVideo, 'public');
@@ -131,11 +131,11 @@ const planificarImagenes = (g: GuionHistoria | GuionResumen, escenas: EscenaPlan
 
 /** Estima la duración por palabras antes de pagar imágenes y avisa si se aleja más de un 15 % del objetivo. */
 const avisarDuracion = (g: GuionHistoria | GuionResumen, escenas: EscenaPlana[]) => {
-  const estimado = estimarSegundos(escenas.map((e) => e.texto), g.idioma);
+  const estimado = estimarSegundos(escenas.map((e) => e.texto));
   const objetivo = g.duracionObjetivo;
   if (!objetivo) return console.log(`Duración estimada: ~${Math.round(estimado)} s`);
   const fuera = Math.abs(estimado - objetivo) / objetivo > 0.15;
-  const palabras = Math.round(((objetivo - (escenas.length * estilo.narrado.pausaMs) / 1000) / 60) * estilo.voz.palabrasPorMinuto[g.idioma]);
+  const palabras = Math.round((objetivo - escenas.length * segundosFijosPorEscena) / estilo.voz.segundosPorPalabra);
   console.log(
     `${fuera ? '⚠ ' : ''}Duración estimada: ~${Math.round(estimado)} s (objetivo ${objetivo} s)` +
       (fuera ? `: ajusta el texto a unas ${palabras} palabras` : ''),

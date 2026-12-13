@@ -66,7 +66,7 @@ Una escena puede llevar `imagen` (ruta en `video/public/`) en lugar de `prompt`.
 
 La duración sale de lo largo que sea el texto narrado. Calcúlala al escribir y ponla en `duracionObjetivo` (segundos): el render la comprueba antes de generar imágenes.
 
-- Ritmo de la voz: **150 palabras/min**, en español y en inglés (medido: 215 palabras = 92 s con las pausas).
+- Ritmo de la voz: **150 palabras/min** con escenas de ~20 palabras, en español y en inglés. Cada escena suma además ~2 s fijos (silencios y pausa): muchas escenas cortas alargan el video más de lo que dicen sus palabras. El render hace la cuenta exacta.
 - Escenas de **unos 8 s ≈ 20 palabras** (entre 12 y 30). Más largas aburren con la misma imagen; más cortas encarecen las imágenes.
 - En los resúmenes, la intro y cada tarjeta de capítulo también se narran: cuéntalas.
 

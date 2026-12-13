@@ -116,7 +116,7 @@ Como la historia, con estos campos más:
 
 ## Duración
 
-La duración de historias y resúmenes sale del texto: la voz narra unas **150 palabras por minuto** (español e inglés). Escenas de ~8 s (~20 palabras) mantienen el ritmo.
+La duración de historias y resúmenes sale del texto: con escenas de ~20 palabras (~8 s) la voz narra unas **150 palabras por minuto** (español e inglés). Cada escena suma ~2 s fijos (silencios y pausa), así que muchas escenas cortas alargan el video. El render estima la duración antes de generar imágenes (≈ 0,3 s por palabra + 2,2 s por escena) y avisa si se aleja más de un 15 % de `duracionObjetivo`.
 
 | Duración | Palabras | Escenas |
 |---|---|---|
@@ -154,7 +154,7 @@ Cambia todos los videos a la vez. Solo debe tocarse cuando se quiere un cambio d
 | `subtitulos` | Subtítulos de historias y resúmenes | 72 px, palabra actual en `#FFD400`, a 380 px del borde inferior |
 | `tarjetas` | Portada y capítulos | Fondo `#111111`, acento `#FFD400` |
 | `logo` | Marca de agua | `assets/logo.png`, abajo a la derecha, 15 % del lado corto, opacidad 0,8 |
-| `voz` | Voces y ritmo | `es-MX-JorgeNeural`, `en-US-ChristopherNeural`, 150 palabras/min |
+| `voz` | Voces y ritmo | `es-MX-JorgeNeural`, `en-US-ChristopherNeural`; estimación de 0,3 s por palabra + 1,8 s por escena |
 | `imagenes` | Estilo de las imágenes IA | Ilustración tipo cómic y novela gráfica, luz cálida contra sombras frías; FLUX schnell, 8 pasos, fal → Cloudflare |
 | `narrado` | Historias y resúmenes | Música al 12 %, zoom 12 %, fundidos de entrada y entre pistas |
 | `reel` | Reels | Fondo `fondos`, música `musica`, 10 s máximo |
@@ -165,3 +165,37 @@ Cambia todos los videos a la vez. Solo debe tocarse cuando se quiere un cambio d
 - Las escenas con `prompt` se generan con fal.ai (de pago, saldo consultado antes de cada render) o, si no hay saldo o falla, con Cloudflare Workers AI (cuota gratis diaria). Las keys van en `.env`.
 - Se guardan en caché en `video/public/escenas/<id>/`: re-renderizar no vuelve a pagar, salvo que cambie el prompt, el personaje, la ambientación o el estilo.
 - El estilo artístico lo añade el código: los prompts solo describen el contenido, en inglés y sin texto dentro de la imagen.
+
+## Idiomas y publicación en plataformas
+
+### Cómo se hace cada idioma
+
+Cada idioma es **un video aparte**, con su propia voz y sus subtítulos grabados en la imagen:
+
+- **Historias y resúmenes:** un guion por idioma con el **mismo `id`** (`habitos-atomicos.json` y `habitos-atomicos-en.json`). El segundo reutiliza las imágenes del primero sin pagarlas otra vez. Salen `<id>_es.mp4` y `<id>_en.mp4` (o con `_vertical` / `_horizontal`).
+- **Reels:** un guion por idioma con distinto `prefijo` (`estoicismo` y `estoicismo-en`).
+- La versión en inglés no dura exactamente lo mismo que la española: cada voz tiene su ritmo.
+
+Como los subtítulos están grabados en la imagen, **no sirven** las funciones de las plataformas que añaden otra pista de audio al mismo video (las pistas de audio multilingües de YouTube, la traducción con IA de Meta): el audio cambiaría de idioma pero los subtítulos seguirían en el original y la duración no cuadraría. Sube cada idioma como un video independiente.
+
+### Qué subir a cada plataforma
+
+| Plataforma | Archivo | Duración recomendada | Notas |
+|---|---|---|---|
+| YouTube Shorts | vertical | hasta 3 min (límite actual) | Para resúmenes cortos e historias |
+| YouTube (video normal) | horizontal (resumen) | sin límite práctico | Para resúmenes largos. Studio permite traducir título y descripción |
+| Instagram Reels | vertical | hasta 3 min | Admite más, pero los de más de 3 min no se recomiendan a quien no te sigue |
+| Facebook Reels | vertical | hasta 90 s si se publica por API; desde la app, más | |
+| TikTok | vertical | 1–3 min | Subiendo el archivo admite videos mucho más largos (según la cuenta) |
+
+Los límites cambian a menudo: confírmalos en cada plataforma antes de planificar una serie. Todos los videos salen a −14 LUFS, el volumen que usan estas plataformas, así que no los bajan ni los suben.
+
+### Estrategia por idioma
+
+- **Una cuenta o canal por idioma** (recomendado). El algoritmo recibe una señal clara de idioma y cada audiencia ve solo lo suyo. Publica la misma pieza en los dos canales, cada una con su título, descripción y hashtags en su idioma.
+- **Una sola cuenta con los dos idiomas:** más sencillo de gestionar, pero mezcla audiencias y suele rendir peor. Si lo haces, indica el idioma al principio del título.
+- Escribe título, descripción y hashtags en el idioma del video. En YouTube puedes además añadir traducciones del título y la descripción.
+
+### Zonas seguras en vertical
+
+En TikTok, Reels y Shorts la interfaz tapa la parte de abajo (descripción) y la columna derecha (botones). Los subtítulos ya están a 380 px del borde inferior para librarla. El logo está abajo a la derecha y puede quedar bajo esos botones: si molesta, se mueve cambiando `logo.posicion` en `estilo.ts` (por ejemplo a `top-right`), lo que afecta a todos los videos.

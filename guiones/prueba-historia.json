@@ -2,9 +2,23 @@
   "formato": "historia",
   "idioma": "es",
   "id": "prueba-escultor",
+  "duracionObjetivo": 18,
+  "ambientacion": "an ancient Mediterranean fishing village by the sea, whitewashed stone houses, olive trees, marble quarries on the cliffs",
+  "personajes": {
+    "Escultor": "an old man in his seventies with a long white beard, a bald head, deep wrinkles and kind grey eyes, wearing a dusty beige linen tunic and a brown leather apron"
+  },
   "escenas": [
-    {"texto": "Hace mucho tiempo, en un pueblo junto al mar, vivía un anciano escultor.", "imagen": "escenas/prueba/01.jpg"},
-    {"texto": "Cada mañana tallaba el mármol sin prisa, convencido de que la paciencia revela lo que la piedra esconde.", "imagen": "escenas/prueba/02.jpg"},
-    {"texto": "Y así, golpe a golpe, entendió que la obra más difícil era él mismo.", "imagen": "escenas/prueba/03.jpg"}
+    {
+      "texto": "Hace mucho tiempo, en un pueblo junto al mar, vivía un anciano escultor.",
+      "prompt": "{Escultor} standing at the doorway of his small stone workshop overlooking the sea at sunrise, fishing boats in the harbor below, wide shot"
+    },
+    {
+      "texto": "Cada mañana tallaba el mármol sin prisa, convencido de que la paciencia revela lo que la piedra esconde.",
+      "prompt": "{Escultor} carving a large block of white marble with a hammer and chisel inside his dusty workshop, marble dust floating in the warm light, medium shot"
+    },
+    {
+      "texto": "Y así, golpe a golpe, entendió que la obra más difícil era él mismo.",
+      "prompt": "{Escultor} sitting calmly next to an unfinished marble statue of himself, looking at his own hands, golden evening light, close-up"
+    }
   ]
 }

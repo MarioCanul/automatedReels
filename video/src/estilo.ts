@@ -24,10 +24,12 @@ export const estilo = {
   logo: {
     activado: true,
     archivo: 'assets/logo.png',
-    posicion: 'bottom-right' as 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right',
+    // arriba a la derecha: abajo lo tapaban la descripción y los botones de TikTok, Reels y Shorts
+    posicion: 'top-right' as 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right',
     escala: 0.15, // fracción del lado corto del video
     opacidad: 0.8,
     margen: 40,
+    zonaSeguraVertical: 160, // en 9:16, px extra respecto al borde superior/inferior (pestañas e iconos de las apps)
   },
   voz: {
     es: 'es-MX-JorgeNeural', // voces de edge-tts; listar con: edge-tts --list-voices

@@ -153,7 +153,7 @@ Cambia todos los videos a la vez. Solo debe tocarse cuando se quiere un cambio d
 | `texto` | Frase de los reels | Blanco, 70 px (baja hasta 30 si no cabe), contorno negro, sombra |
 | `subtitulos` | Subtítulos de historias y resúmenes | 72 px, palabra actual en `#FFD400`, a 380 px del borde inferior |
 | `tarjetas` | Portada y capítulos | Fondo `#111111`, acento `#FFD400` |
-| `logo` | Marca de agua | `assets/logo.png`, abajo a la derecha, 15 % del lado corto, opacidad 0,8 |
+| `logo` | Marca de agua | `assets/logo.png`, arriba a la derecha (en 9:16, a 200 px del borde para librar la interfaz de las apps), 15 % del lado corto, opacidad 0,8 |
 | `voz` | Voces y ritmo | `es-MX-JorgeNeural`, `en-US-ChristopherNeural`; estimación de 0,3 s por palabra + 1,8 s por escena |
 | `imagenes` | Estilo de las imágenes IA | Ilustración tipo cómic y novela gráfica, luz cálida contra sombras frías; FLUX schnell, 8 pasos, fal → Cloudflare |
 | `narrado` | Historias y resúmenes | Música al 12 %, zoom 12 %, fundidos de entrada y entre pistas |
@@ -198,4 +198,4 @@ Los límites cambian a menudo: confírmalos en cada plataforma antes de planific
 
 ### Zonas seguras en vertical
 
-En TikTok, Reels y Shorts la interfaz tapa la parte de abajo (descripción) y la columna derecha (botones). Los subtítulos ya están a 380 px del borde inferior para librarla. El logo está abajo a la derecha y puede quedar bajo esos botones: si molesta, se mueve cambiando `logo.posicion` en `estilo.ts` (por ejemplo a `top-right`), lo que afecta a todos los videos.
+En TikTok, Reels y Shorts la interfaz tapa la parte de abajo (descripción), la columna derecha (botones) y una franja arriba (pestañas, lupa, cámara). Los subtítulos están a 380 px del borde inferior y el logo arriba a la derecha, a 200 px del borde superior, para librarlas. Se ajustan con `subtitulos.margenInferior`, `logo.posicion` y `logo.zonaSeguraVertical` en `estilo.ts` (afecta a todos los videos).

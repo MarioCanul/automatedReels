@@ -28,13 +28,7 @@ En Windows, enlaza las carpetas de medios dentro de `video/public/` (PowerShell,
 foreach ($d in "fondos","musica","assets") { New-Item -ItemType Junction -Path "public\$d" -Target "..\$d" }
 ```
 
-Para generar imágenes con IA, define al menos un proveedor (abre una terminal nueva después):
-
-```powershell
-setx FAL_KEY "tu-key"                    # fal.ai, de pago (~$0.003 por imagen)
-setx CLOUDFLARE_ACCOUNT_ID "tu-id"       # Cloudflare Workers AI, cuota gratis diaria
-setx CLOUDFLARE_API_TOKEN "tu-token"
-```
+Para generar imágenes con IA, copia `.env.example` como `.env` y rellena al menos un proveedor: fal.ai (de pago, ~$0.003 por imagen) o Cloudflare Workers AI (cuota gratis diaria). Con `FAL_BILLING_KEY` (key de fal con preset BILLING) se consulta el saldo antes de generar y, si no alcanza, se usa Cloudflare. `.env` está en `.gitignore` y `npm run render` lo carga solo.
 
 ## Uso
 

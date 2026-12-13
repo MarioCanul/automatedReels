@@ -10,7 +10,7 @@ import {bundle} from '@remotion/bundler';
 import {renderMedia, selectComposition} from '@remotion/renderer';
 import {estilo} from '../src/estilo.ts';
 import {esquemaGuion, type GuionHistoria, type GuionReels, type GuionResumen} from '../src/esquema.ts';
-import {expandirPersonajes, generarImagen, promptCompleto} from './imagenes.ts';
+import {expandirPersonajes, generarImagen, prepararProveedores, promptCompleto} from './imagenes.ts';
 
 const dirVideo = path.resolve(import.meta.dirname, '..');
 const dirPublic = path.join(dirVideo, 'public');
@@ -92,44 +92,44 @@ const generarVoz = (g: GuionHistoria | GuionResumen, escenas: EscenaPlana[]) => 
   return rutas;
 };
 
+/** Imagen de una escena en una orientación: ruta relativa a public/ y, si sale de un prompt, cómo generarla. */
+type ImagenPlan = {relativa?: string; generar?: {prompt: string; tamano: {ancho: number; alto: number}; escena: number}};
+
 /**
- * Resuelve la imagen de cada escena para una orientación: usa la dada o la genera desde el prompt.
+ * Decide la imagen de cada escena para una orientación: la dada o una generada desde el prompt.
  * Las generadas se guardan por id (compartidas entre idiomas) con un hash del prompt final:
  * si cambia el prompt, el personaje o el estilo, se regenera; si no, se reutiliza sin pagar.
  */
-const resolverImagenes = async (
-  g: GuionHistoria | GuionResumen,
-  escenas: EscenaPlana[],
-  orientacion: Orientacion,
-): Promise<(string | undefined)[]> => {
+const planificarImagenes = (g: GuionHistoria | GuionResumen, escenas: EscenaPlana[], orientacion: Orientacion): ImagenPlan[] => {
   const tamano = estilo.imagenes[orientacion];
-  const resultado: (string | undefined)[] = [];
-  for (const [i, e] of escenas.entries()) {
+  return escenas.map((e, i): ImagenPlan => {
     if (e.imagen) {
       if (!fs.existsSync(path.join(dirPublic, e.imagen))) {
         throw new Error(`No existe la imagen de la escena ${i + 1}: ${path.join(dirPublic, e.imagen)}`);
       }
-      resultado.push(e.imagen);
-    } else if (e.prompt) {
-      const prompt = expandirPersonajes(e.prompt, g.personajes);
-      const hash = createHash('sha1').update(`${promptCompleto(prompt)}|${tamano.ancho}x${tamano.alto}`).digest('hex').slice(0, 10);
-      const relativa = `escenas/${g.id}/${String(i + 1).padStart(2, '0')}_${hash}.jpg`;
-      const usado = await generarImagen(prompt, tamano, path.join(dirPublic, relativa));
-      console.log(`  imagen ${i + 1} (${orientacion}): ${usado === 'cache' ? 'reutilizada' : `generada con ${usado}`}`);
-      resultado.push(relativa);
-    } else {
-      resultado.push(undefined); // tarjeta de capítulo o portada sin imagen
+      return {relativa: e.imagen};
     }
-  }
-  return resultado;
+    if (!e.prompt) return {}; // tarjeta de capítulo o portada sin imagen
+    const prompt = expandirPersonajes(e.prompt, g.personajes);
+    const hash = createHash('sha1').update(`${promptCompleto(prompt)}|${tamano.ancho}x${tamano.alto}`).digest('hex').slice(0, 10);
+    return {relativa: `escenas/${g.id}/${String(i + 1).padStart(2, '0')}_${hash}.jpg`, generar: {prompt, tamano, escena: i + 1}};
+  });
 };
 
 const trabajosNarrados = async (g: GuionHistoria | GuionResumen): Promise<Trabajo[]> => {
   const escenas = g.formato === 'historia' ? escenasHistoria(g) : escenasResumen(g);
   const orientaciones: Orientacion[] = g.formato === 'resumen' ? g.orientaciones : ['vertical'];
-  // imágenes primero: si falla un proveedor no se gasta tiempo en la voz
-  const imagenes = new Map<Orientacion, (string | undefined)[]>();
-  for (const o of orientaciones) imagenes.set(o, await resolverImagenes(g, escenas, o));
+  const imagenes = new Map(orientaciones.map((o) => [o, planificarImagenes(g, escenas, o)] as const));
+
+  // imágenes primero: si falla un proveedor no se gasta tiempo en la voz.
+  // El saldo de fal se consulta una sola vez, con el número de imágenes que de verdad faltan.
+  const porGenerar = orientaciones.flatMap((o) => imagenes.get(o)!.filter((p) => p.generar).map((p) => ({...p, o})));
+  const nuevas = porGenerar.filter((p) => !fs.existsSync(path.join(dirPublic, p.relativa!))).length;
+  const estado = await prepararProveedores(nuevas);
+  for (const p of porGenerar) {
+    const usado = await generarImagen(p.generar!.prompt, p.generar!.tamano, path.join(dirPublic, p.relativa!), {estado});
+    console.log(`  imagen ${p.generar!.escena} (${p.o}): ${usado === 'cache' ? 'reutilizada' : `generada con ${usado}`}`);
+  }
   const audios = generarVoz(g, escenas);
 
   return orientaciones.map((o) => ({
@@ -140,7 +140,7 @@ const trabajosNarrados = async (g: GuionHistoria | GuionResumen): Promise<Trabaj
       musica: g.musica,
       escenas: escenas.map((e, i) => ({
         tipo: e.tipo,
-        imagen: imagenes.get(o)![i],
+        imagen: imagenes.get(o)![i].relativa,
         titulo: e.titulo,
         subtitulo: e.subtitulo,
         ...audios[i],

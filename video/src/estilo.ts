@@ -59,15 +59,20 @@ export const estilo = {
     prefijo:
       'Highly detailed digital illustration, semi-realistic comic book and graphic novel style, ' +
       'adventure video game concept art.',
+    // Luz descrita de forma genérica: nombrar objetos (faroles, fuego) hacía que aparecieran en todas las escenas.
     sufijo:
-      'Bold dark ink outlines, painterly cel shading, rich saturated colors, dramatic cinematic lighting: ' +
-      'warm orange glow from lanterns, fire and embers contrasting with cool teal, green and blue shadows, ' +
-      'floating glowing particles and embers, atmospheric depth, richly detailed textured environment, ' +
-      'rugged weathered expressive characters. No text, no letters, no watermark, no logo, no UI.',
+      'Bold dark ink outlines, smooth painterly rendering with cel shading, soft volumetric glow, ' +
+      'rich saturated colors, dramatic cinematic lighting: warm glowing orange light sources ' +
+      'contrasting with cool teal, green and blue shadows, floating glowing particles, atmospheric depth, ' +
+      'richly detailed textured environment, rugged weathered expressive characters. ' +
+      'No text, no letters, no watermark, no logo, no UI.',
     semilla: 4242, // misma semilla en todas las escenas = resultados más homogéneos
-    vertical: {ancho: 768, alto: 1344}, // ~1 MP, múltiplos de 16
-    horizontal: {ancho: 1344, alto: 768},
+    // fal cobra por megapíxel redondeando hacia arriba: <= 1 000 000 px para pagar 1 MP (múltiplos de 16)
+    vertical: {ancho: 752, alto: 1328},
+    horizontal: {ancho: 1328, alto: 752},
     proveedores: ['fal', 'cloudflare'], // orden de intento; si uno falla (cuota, saldo, sin key) se usa el siguiente
+    costoFalPorImagen: 0.003, // USD por imagen de 1 MP (FLUX.1 schnell)
+    reservaFal: 0.5, // USD: no usar fal si tras el render quedaría menos saldo que esto
   },
   narrado: {
     // historias y resúmenes

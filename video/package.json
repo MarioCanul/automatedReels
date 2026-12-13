@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "studio": "remotion studio",
-    "render": "node scripts/render.ts",
+    "render": "node --env-file-if-exists=../.env scripts/render.ts",
     "typecheck": "tsc --noEmit",
     "test": "node --test scripts/*.test.ts"
   },

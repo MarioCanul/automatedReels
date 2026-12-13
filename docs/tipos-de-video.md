@@ -1,0 +1,167 @@
+# Tipos de video y configuración
+
+MisReels hace tres tipos de video. Cada uno se describe con un **guion JSON** en `guiones/` y se renderiza con `npm run render -- ../guiones/<archivo>.json` desde `video/`. El aspecto (fuente, colores, subtítulos, logo, voces, estilo de las imágenes) es el mismo en todos y vive en `video/src/estilo.ts`; el guion solo aporta el contenido.
+
+Con Claude Code no hace falta escribir el JSON: basta con pedirlo ("haz un resumen de 4 minutos de *El arte de la guerra*, vertical y horizontal, tono épico") y la skill `crear-video` escribe el guion, te lo enseña y lo renderiza.
+
+## Resumen
+
+| | Reel de frase | Historia narrada | Resumen de libro |
+|---|---|---|---|
+| `formato` | `reel` | `historia` | `resumen` |
+| Para qué | Frases, citas, ideas sueltas | Cuentos, fábulas, relatos | Ideas principales de un libro |
+| Formato de imagen | 9:16 | 9:16 | 9:16 y/o 16:9 |
+| Fondo visual | Video de `fondos/` | Imagen por escena (IA o propia) con zoom lento | Igual que historia + portada y tarjetas de capítulo |
+| Voz | No | Sí (edge-tts) | Sí |
+| Subtítulos | No: la frase está en pantalla | Palabra por palabra, la actual en amarillo | Igual que historia |
+| Música | Una pista por reel | Varias pistas encadenadas, baja bajo la voz | Igual que historia |
+| Duración | Hasta `duracionMax` (10 s) o lo que dure el fondo | La del texto narrado (~150 palabras/min) | Igual que historia |
+| Salida | `salida/<prefijo>_NN.mp4`, uno por frase | `salida/<id>_<idioma>.mp4` | `salida/<id>_<idioma>_<orientacion>.mp4` |
+| Coste | 0 | 0.003 USD por escena con `prompt` (fal) | 0.003 USD por escena con `prompt` y orientación |
+
+Todos llevan el logo abajo a la derecha y salen con el volumen normalizado a −14 LUFS (el de YouTube, TikTok e Instagram). Idiomas: `es` y `en`.
+
+## Reel de frase
+
+```json
+{
+  "formato": "reel",
+  "idioma": "es",
+  "prefijo": "estoicismo",
+  "fondo": "fondos/naturaleza",
+  "musica": "musica/calma",
+  "items": [
+    {"texto": "No es lo que te pasa, sino cómo reaccionas."},
+    {"texto": "La felicidad depende de la calidad de tus pensamientos.", "fondo": "fondos/cielo/nubes.mp4"}
+  ]
+}
+```
+
+| Campo | Obligatorio | Por defecto | Qué hace |
+|---|---|---|---|
+| `formato` | sí | — | `"reel"` |
+| `idioma` | sí | — | `"es"` o `"en"` |
+| `prefijo` | sí | — | Nombre de los archivos de salida (letras, números, `_`, `-`) |
+| `fondo` | no | `fondos` | Video o carpeta de videos. De una carpeta, cada reel del lote toma el siguiente |
+| `musica` | no | `musica` | Pista o carpeta. Igual que `fondo` |
+| `duracionMax` | no | `10` | Segundos; si el fondo es más corto, dura lo que el fondo |
+| `items[].texto` | sí | — | La frase (1 a 3 frases cortas); el tamaño se ajusta solo |
+| `items[].fondo`, `items[].musica` | no | los del guion | Fijan el fondo o la pista de ese reel |
+
+## Historia narrada
+
+```json
+{
+  "formato": "historia",
+  "idioma": "es",
+  "id": "el-ultimo-soldado",
+  "duracionObjetivo": 60,
+  "musica": "musica/epica",
+  "ambientacion": "overgrown post-apocalyptic jungle, ruins of a modern city, late 21st century",
+  "personajes": {
+    "Marco": "a rugged man in his fifties, short grey hair, scar over left eyebrow, olive green headband, sleeveless black tactical vest"
+  },
+  "escenas": [
+    {"texto": "Marco llevaba tres días sin dormir.", "prompt": "{Marco} sitting exhausted against a giant tree root at night, medium shot"},
+    {"texto": "Entonces oyó un ruido.", "imagen": "escenas/mis-fotos/ruido.jpg"}
+  ]
+}
+```
+
+| Campo | Obligatorio | Por defecto | Qué hace |
+|---|---|---|---|
+| `formato` | sí | — | `"historia"` |
+| `idioma` | sí | — | `"es"` o `"en"`; elige la voz |
+| `id` | sí | — | Nombre de la salida y de la caché de imágenes (minúsculas, números, `-`). El guion en inglés usa el **mismo `id`** para reutilizar las imágenes |
+| `duracionObjetivo` | no | — | Segundos deseados. El render estima la duración antes de generar imágenes y avisa si se desvía más de un 15 % |
+| `musica` | no | `musica` | Pista o carpeta; de una carpeta se encadenan las pistas con fundido |
+| `ambientacion` | no | — | Época, lugar y clima del mundo, en inglés. Se añade a todos los prompts del video |
+| `personajes` | no | `{}` | Descripción visual fija de cada personaje; se usa con `{Nombre}` en los prompts |
+| `escenas[].texto` | sí | — | Lo que dice la voz (y los subtítulos) |
+| `escenas[].prompt` | uno de los dos | — | Descripción de la imagen en inglés (solo contenido, sin estilo) |
+| `escenas[].imagen` | uno de los dos | — | Imagen propia, relativa a `video/public/` |
+
+## Resumen de libro
+
+Como la historia, con estos campos más:
+
+```json
+{
+  "formato": "resumen",
+  "idioma": "es",
+  "id": "habitos-atomicos",
+  "orientaciones": ["vertical", "horizontal"],
+  "duracionObjetivo": 240,
+  "musica": "musica/inspiradora",
+  "libro": {
+    "titulo": "Hábitos atómicos",
+    "autor": "James Clear",
+    "portada": "escenas/habitos-atomicos/portada.jpg",
+    "intro": "Hábitos atómicos, de James Clear: cómo pequeños cambios producen resultados enormes."
+  },
+  "capitulos": [
+    {"titulo": "El poder de lo pequeño", "escenas": [{"texto": "...", "prompt": "..."}]}
+  ]
+}
+```
+
+| Campo | Obligatorio | Por defecto | Qué hace |
+|---|---|---|---|
+| `orientaciones` | no | `["vertical"]` | `vertical` (Shorts, Reels, TikTok) y/o `horizontal` (YouTube). Una salida por orientación |
+| `libro.titulo`, `libro.autor` | sí | — | Se muestran en la tarjeta de portada |
+| `libro.portada` | no | — | Imagen de la portada, relativa a `video/public/` |
+| `libro.intro` | sí | — | Lo que dice la voz sobre la portada |
+| `capitulos[].titulo` | sí | — | Antes de cada capítulo sale una tarjeta "Capítulo N" + título, leída por la voz |
+| `capitulos[].escenas` | sí | — | Igual que en la historia |
+
+## Duración
+
+La duración de historias y resúmenes sale del texto: la voz narra unas **150 palabras por minuto** (español e inglés). Escenas de ~8 s (~20 palabras) mantienen el ritmo.
+
+| Duración | Palabras | Escenas |
+|---|---|---|
+| 30 s | ~75 | 4 |
+| 1 min | ~150 | 7–8 |
+| 2 min | ~300 | 15 |
+| 4 min | ~600 | 30 |
+| 8 min | ~1200 | 60 |
+
+En los resúmenes, la intro y las tarjetas de capítulo también se narran.
+
+## Música y fondos
+
+Organízalos en carpetas por ánimo o tema y elige la carpeta en el guion:
+
+```
+musica/epica/  musica/calma/  musica/inspiradora/  musica/misterio/  musica/melancolica/
+fondos/naturaleza/  fondos/ciudad/  fondos/cielo/  fondos/abstracto/
+```
+
+- **Historias y resúmenes:** las pistas de la carpeta se encadenan con un fundido de 1,5 s. La primera depende del `id`, así que un video suena igual cada vez que se renderiza y videos distintos empiezan con pistas distintas. Con una sola pista, se repite con fundido. Conviene usar pistas de 2–4 min.
+- **Reels:** cada reel del lote toma el siguiente archivo de la carpeta, así que un lote alterna fondos y música.
+- Sin `musica` o `fondo` en el guion se usa toda la biblioteca.
+- Fuentes de música sin derechos: Pixabay Music, YouTube Audio Library (revisa la licencia de cada pista).
+
+## Configuración global (`video/src/estilo.ts`)
+
+Cambia todos los videos a la vez. Solo debe tocarse cuando se quiere un cambio de estilo general.
+
+| Grupo | Qué controla | Valor actual |
+|---|---|---|
+| `video` | Tamaño y fotogramas | 1080×1920, 30 fps (16:9 usa 1920×1080) |
+| `fuente` | Tipo de letra | Montserrat Bold Italic |
+| `texto` | Frase de los reels | Blanco, 70 px (baja hasta 30 si no cabe), contorno negro, sombra |
+| `subtitulos` | Subtítulos de historias y resúmenes | 72 px, palabra actual en `#FFD400`, a 380 px del borde inferior |
+| `tarjetas` | Portada y capítulos | Fondo `#111111`, acento `#FFD400` |
+| `logo` | Marca de agua | `assets/logo.png`, abajo a la derecha, 15 % del lado corto, opacidad 0,8 |
+| `voz` | Voces y ritmo | `es-MX-JorgeNeural`, `en-US-ChristopherNeural`, 150 palabras/min |
+| `imagenes` | Estilo de las imágenes IA | Ilustración tipo cómic y novela gráfica, luz cálida contra sombras frías; FLUX schnell, 8 pasos, fal → Cloudflare |
+| `narrado` | Historias y resúmenes | Música al 12 %, zoom 12 %, fundidos de entrada y entre pistas |
+| `reel` | Reels | Fondo `fondos`, música `musica`, 10 s máximo |
+| `audio` | Volumen final | −14 LUFS, picos a −1,5 dB |
+
+## Imágenes con IA
+
+- Las escenas con `prompt` se generan con fal.ai (de pago, saldo consultado antes de cada render) o, si no hay saldo o falla, con Cloudflare Workers AI (cuota gratis diaria). Las keys van en `.env`.
+- Se guardan en caché en `video/public/escenas/<id>/`: re-renderizar no vuelve a pagar, salvo que cambie el prompt, el personaje, la ambientación o el estilo.
+- El estilo artístico lo añade el código: los prompts solo describen el contenido, en inglés y sin texto dentro de la imagen.

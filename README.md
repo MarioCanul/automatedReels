@@ -6,6 +6,8 @@ Fábrica de videos para redes sociales con un **estilo único**. Desde un guion 
 - **Historias narradas** (9:16): imágenes por escena, voz, subtítulos palabra por palabra, música de fondo.
 - **Resúmenes de libros** (9:16 y/o 16:9): lo mismo que las historias, más portada y títulos de capítulo.
 
+Campos de cada guion, duración, música, fondos y configuración global: [docs/tipos-de-video.md](docs/tipos-de-video.md).
+
 En español e inglés. Construido con [Remotion](https://www.remotion.dev/) (React/TypeScript), voz con [edge-tts](https://github.com/rany2/edge-tts) e imágenes FLUX vía fal.ai o Cloudflare Workers AI.
 
 ## Requisitos

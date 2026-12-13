@@ -9,6 +9,7 @@ Uso: python voz.py < tareas.json
 El JSON de salida es una lista de Caption de @remotion/captions.
 """
 import asyncio
+import hashlib
 import json
 import os
 import sys
@@ -72,13 +73,37 @@ async def generar(texto, voz, velocidad, ruta_mp3, ruta_json):
         json.dump(subtitulos, f, ensure_ascii=False, indent=1)
 
 
+def clave(texto, voz, velocidad):
+    """Identifica un audio: si no cambian texto, voz ni velocidad, se reutiliza el ya generado."""
+    return hashlib.sha1(f"{voz}|{velocidad}|{texto}".encode("utf-8")).hexdigest()
+
+
+async def generar_con_reintentos(texto, voz, velocidad, ruta_mp3, ruta_json, intentos=3):
+    # edge-tts es un servicio en red: un corte puntual no debe tumbar un render de 20 escenas.
+    for intento in range(1, intentos + 1):
+        try:
+            return await generar(texto, voz, velocidad, ruta_mp3, ruta_json)
+        except Exception as e:
+            if intento == intentos:
+                raise
+            print(f"    [aviso] edge-tts falló ({e}); reintento {intento}/{intentos - 1}", flush=True)
+            await asyncio.sleep(2 * intento)
+
+
 async def main():
     # Leer bytes: en Windows sys.stdin decodifica como cp1252 y corrompe los acentos (vivía -> vivÃ­a).
     tareas = json.loads(sys.stdin.buffer.read().decode("utf-8"))
+    voz, velocidad = tareas["voz"], tareas.get("velocidad", "+0%")
     for i, escena in enumerate(tareas["escenas"], 1):
+        k = clave(escena["texto"], voz, velocidad)
+        marca = escena["mp3"] + ".clave"
+        if all(os.path.exists(p) for p in (escena["mp3"], escena["json"], marca)) and open(marca).read() == k:
+            print(f"  voz {i}/{len(tareas['escenas'])}: reutilizada", flush=True)
+            continue
         print(f"  voz {i}/{len(tareas['escenas'])}: {escena['mp3']}", flush=True)
-        await generar(escena["texto"], tareas["voz"], tareas.get("velocidad", "+0%"),
-                      escena["mp3"], escena["json"])
+        await generar_con_reintentos(escena["texto"], voz, velocidad, escena["mp3"], escena["json"])
+        with open(marca, "w") as f:  # la clave se escribe al final: un audio a medias nunca se reutiliza
+            f.write(k)
 
 
 if __name__ == "__main__":

@@ -33,11 +33,39 @@ export const rotar = <T>(lista: T[], clave: string): T[] => {
   return [...lista.slice(inicio), ...lista.slice(0, inicio)];
 };
 
+type Idioma = keyof typeof estilo.voz.estimacion;
+
+export const contarPalabras = (textos: string[]) => textos.join(' ').split(/\s+/).filter(Boolean).length;
+export const contarSignos = (textos: string[]) => (textos.join(' ').match(/[.,;:!?¿¡]/g) ?? []).length;
+
 /** Segundos fijos de cada escena: los silencios del audio de voz más la pausa tras ella. */
-export const segundosFijosPorEscena = estilo.voz.segundosPorEscena + estilo.narrado.pausaMs / 1000;
+export const segundosFijosPorEscena = (idioma: Idioma) => estilo.voz.estimacion[idioma].porEscena + estilo.narrado.pausaMs / 1000;
 
 /** Segundos que durará la narración de estos textos (uno por escena). */
-export const estimarSegundos = (textos: string[]): number => {
-  const palabras = textos.join(' ').split(/\s+/).filter(Boolean).length;
-  return palabras * estilo.voz.segundosPorPalabra + textos.length * segundosFijosPorEscena;
+export const estimarSegundos = (textos: string[], idioma: Idioma): number => {
+  const {porPalabra, porSigno} = estilo.voz.estimacion[idioma];
+  return contarPalabras(textos) * porPalabra + contarSignos(textos) * porSigno + textos.length * segundosFijosPorEscena(idioma);
+};
+
+/**
+ * Imágenes generadas de una carpeta de caché que ya no usa ningún guion. Solo considera las que
+ * genera el render (NN_<hash>.jpg): una imagen que puso el usuario (p. ej. portada.jpg) nunca es huérfana.
+ */
+export const huerfanas = (archivos: string[], usadas: Set<string>): string[] =>
+  archivos.filter((f) => /^\d{2}_[0-9a-f]{10}\.jpg$/.test(f) && !usadas.has(f));
+
+type Orientacion = 'vertical' | 'horizontal';
+const limites: Record<string, Partial<Record<Orientacion, number>>> = estilo.plataformas;
+
+/** Abreviaturas de las plataformas que aceptan un video, unidas por _ en el orden de estilo.plataformas. */
+export const plataformasPara = (orientacion: Orientacion, segundos: number): string =>
+  Object.entries(limites)
+    .filter(([, l]) => segundos <= (l[orientacion] ?? -1))
+    .map(([p]) => p)
+    .join('_');
+
+/** Archivos de salida/ que son versiones de un video (base.mp4 o base_<plataformas>.mp4): el re-render los sustituye. */
+export const versionesDe = (archivos: string[], base: string): string[] => {
+  const re = new RegExp(`^${base.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(_(${Object.keys(limites).join('|')}))*\\.mp4$`);
+  return archivos.filter((f) => re.test(f));
 };

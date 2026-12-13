@@ -24,9 +24,11 @@ npm run render -- ../guiones/ejemplo-reels.json   # reels: un MP4 por item en sa
 npm run render -- ../guiones/prueba-historia.json # historia: genera voz y renderiza
 npm run render -- ../guiones/prueba-resumen.json  # resumen en vertical y horizontal
 npm run render -- ../guiones/<guion>.json --estimar # solo duración, imágenes por generar y coste: no gasta nada
+npm run render -- ../guiones/<guion>.json --solo-imagenes # genera las imágenes y un mosaico en salida/revision/, sin voz ni render
+npm run render -- ../guiones/<guion>.json --limpiar # borra de la caché las imágenes que ya no usa ningún guion con ese id
 npm run studio                                    # previsualizar
 npm run typecheck
-npm test                                          # cadena de proveedores de imágenes (sin red)
+npm test                                          # proveedores de imágenes y recursos (sin red)
 npx remotion still Reel salida.png --frame=60     # fotograma para revisión
 ```
 
@@ -37,10 +39,10 @@ Requisitos: Node 22.18+ (ejecuta `.ts` directamente), ffmpeg en el PATH (normali
 - `video/src/estilo.ts` — **estilo único** de todos los videos: fuente, texto, subtítulos, tarjetas, logo, voces, estilo de imagen, volumen. Las composiciones solo leen valores de aquí; no cambiarlo sin pedido explícito.
 - `video/src/esquema.ts` — esquemas zod de los guiones y de las props. Un video se describe con JSON, nunca con JSX por video; si no valida, no se renderiza.
 - `video/src/Root.tsx` — composiciones `Reel`, `Narrado` (9:16) y `NarradoHorizontal` (16:9). Su `calculateMetadata` calcula la duración: el reel mide su fondo; las narradas miden cada MP3 de voz y cada pista de música, y cargan sus subtítulos.
-- `video/scripts/recursos.ts` — `musica` y `fondo` aceptan un archivo o una carpeta (`musica/<animo>/`, `fondos/<tema>/`): de una carpeta, los narrados encadenan sus pistas con fundido cruzado (rotadas según el `id`) y cada reel del lote toma el siguiente archivo. También estima la duración por palabras (`estilo.voz.palabrasPorMinuto`): el render avisa antes de generar imágenes si se aleja más de un 15 % de `duracionObjetivo`. `ambientacion` (por guion) se añade a todos los prompts de ese video.
+- `video/scripts/recursos.ts` — `musica` y `fondo` aceptan un archivo o una carpeta (`musica/<animo>/`, `fondos/<tema>/`): de una carpeta, los narrados encadenan sus pistas con fundido cruzado (rotadas según el `id`) y cada reel del lote toma el siguiente archivo. También estima la duración con palabras, signos de puntuación y escenas (`estilo.voz.estimacion`, por idioma, calibrado con audios reales): el render avisa antes de generar imágenes si se aleja más de un 15 % de `duracionObjetivo`. `plataformasPara` da el sufijo de plataformas del nombre de cada MP4 (`_yt_tt_ig_fb`; límites por orientación y duración en `estilo.plataformas`). `ambientacion` (por guion) se añade a todos los prompts de ese video.
 - `video/src/Reel.tsx`, `video/src/Narrado.tsx` y `video/src/componentes/` (`TextoFrase` con autoajuste, `Subtitulos`, `EscenaImagen`, `Tarjeta`, `Logo`).
-- `video/scripts/render.ts` — orquestador: valida el guion, resuelve imágenes, genera voz, renderiza y normaliza el audio con `loudnorm` de ffmpeg (`estilo.audio`). Si un video del lote falla, sigue con los demás.
-- `video/scripts/voz.py` — edge-tts. Los tiempos por palabra vienen del propio TTS, **sin Whisper**. Deja MP3 + JSON (`Caption[]`) en `video/public/generado/<id>_<idioma>/`.
+- `video/scripts/render.ts` — orquestador: valida el guion, resuelve imágenes, genera voz, renderiza, normaliza el audio con `loudnorm` de ffmpeg (`estilo.audio`) y nombra cada MP4 con las plataformas que admiten su duración real (sustituye la versión anterior). Si un video del lote falla, sigue con los demás.
+- `video/scripts/voz.py` — edge-tts. Los tiempos por palabra vienen del propio TTS, **sin Whisper**. Deja MP3 + JSON (`Caption[]`) en `video/public/generado/<id>_<idioma>/`, más un `.clave` (hash de texto, voz y velocidad) para no regenerar escenas sin cambios; reintenta 3 veces si edge-tts falla.
 - `video/scripts/imagenes.ts` — escena con `prompt` → cadena de proveedores (`estilo.imagenes.proveedores`: fal → Cloudflare Workers AI). Credenciales (`FAL_KEY`, `FAL_BILLING_KEY` opcional, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`) en `.env` de la raíz (ignorado por git; plantilla en `.env.example`, lo carga `npm run render` con `--env-file-if-exists`) o en el entorno del sistema, que tiene prioridad. Nunca leer ni mostrar los valores de `.env`. Una vez por render, `prepararProveedores` consulta el saldo de fal (`GET https://api.fal.ai/v1/account/billing?expand=credits`, con `FAL_BILLING_KEY`, preset BILLING) y, si no cubre las imágenes que faltan más `estilo.imagenes.reservaFal`, salta fal. Un 401, 402 o 403 desactiva ese proveedor el resto del render. El estilo artístico fijo (`estilo.imagenes`) se añade a todos los prompts; `{Nombre}` se sustituye por `personajes[Nombre]`. Caché en `video/public/escenas/<id>/NN_<hash>.jpg`: el hash cubre prompt, estilo y tamaño.
 
 ## Convenciones

@@ -1,6 +1,8 @@
 // Renderiza un guion JSON (validado con zod) a MP4 en salida/.
-// Uso: npm run render -- <ruta/al/guion.json> [--estimar]
+// Uso: npm run render -- <ruta/al/guion.json> [--estimar | --solo-imagenes | --limpiar]
 // --estimar: valida, estima duración, imágenes por generar y coste, y sale sin gastar nada.
+// --solo-imagenes: genera las imágenes y un mosaico por orientación en salida/revision/ para revisarlas, sin voz ni video.
+// --limpiar: borra de la caché las imágenes generadas que ya no usa ningún guion con el mismo id.
 import {spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import fs from 'node:fs';
@@ -12,7 +14,7 @@ import {renderMedia, selectComposition} from '@remotion/renderer';
 import {estilo} from '../src/estilo.ts';
 import {esquemaGuion, type GuionHistoria, type GuionReels, type GuionResumen} from '../src/esquema.ts';
 import {expandirPersonajes, generarImagen, prepararProveedores, promptCompleto} from './imagenes.ts';
-import {AUDIO, VIDEO, estimarSegundos, listarMedios, listarOpcional, rotar, segundosFijosPorEscena} from './recursos.ts';
+import {AUDIO, VIDEO, contarSignos, estimarSegundos, huerfanas, listarMedios, listarOpcional, plataformasPara, rotar, segundosFijosPorEscena, versionesDe} from './recursos.ts';
 
 const dirVideo = path.resolve(import.meta.dirname, '..');
 const dirPublic = path.join(dirVideo, 'public');
@@ -21,19 +23,24 @@ const python = path.resolve(dirVideo, '..', 'venv', 'Scripts', 'python.exe');
 
 const arg = process.argv[2];
 const soloEstimar = process.argv.includes('--estimar');
+const soloImagenes = process.argv.includes('--solo-imagenes');
+const limpiar = process.argv.includes('--limpiar');
 if (!arg || arg.startsWith('--')) {
-  console.error('Uso: npm run render -- <guion.json> [--estimar]');
+  console.error('Uso: npm run render -- <guion.json> [--estimar | --solo-imagenes | --limpiar]');
   process.exit(1);
 }
 // npm cambia el cwd a video/: resolver contra la carpeta desde donde se llamó.
 const rutaGuion = path.resolve(process.env.INIT_CWD ?? process.cwd(), arg);
 
-const leido = esquemaGuion.safeParse(JSON.parse(fs.readFileSync(rutaGuion, 'utf8')));
-if (!leido.success) {
-  console.error(`Guion inválido (${rutaGuion}):\n${z.prettifyError(leido.error)}`);
-  process.exit(1);
-}
-const guion = leido.data;
+const leerGuion = (ruta: string) => {
+  const leido = esquemaGuion.safeParse(JSON.parse(fs.readFileSync(ruta, 'utf8')));
+  if (!leido.success) {
+    console.error(`Guion inválido (${ruta}):\n${z.prettifyError(leido.error)}`);
+    process.exit(1);
+  }
+  return leido.data;
+};
+const guion = leerGuion(rutaGuion);
 
 /** Un video a renderizar: composición + props + archivo de salida. */
 type Trabajo = {id: 'Reel' | 'Narrado' | 'NarradoHorizontal'; inputProps: Record<string, unknown>; nombre: string; descripcion: string};
@@ -131,24 +138,85 @@ const planificarImagenes = (g: GuionHistoria | GuionResumen, escenas: EscenaPlan
   });
 };
 
-/** Estima la duración por palabras antes de pagar imágenes y avisa si se aleja más de un 15 % del objetivo. */
-const avisarDuracion = (g: GuionHistoria | GuionResumen, escenas: EscenaPlana[]) => {
-  const estimado = estimarSegundos(escenas.map((e) => e.texto));
+/**
+ * Estima la duración antes de pagar imágenes. Avisa si se aleja más de un 15 % del objetivo
+ * y dice en qué plataformas cabría cada orientación.
+ */
+const avisarDuracion = (g: GuionHistoria | GuionResumen, escenas: EscenaPlana[], orientaciones: Orientacion[]) => {
+  const textos = escenas.map((e) => e.texto);
+  const estimado = estimarSegundos(textos, g.idioma);
   const objetivo = g.duracionObjetivo;
-  if (!objetivo) return console.log(`Duración estimada: ~${Math.round(estimado)} s`);
-  const fuera = Math.abs(estimado - objetivo) / objetivo > 0.15;
-  const palabras = Math.round((objetivo - escenas.length * segundosFijosPorEscena) / estilo.voz.segundosPorPalabra);
-  console.log(
-    `${fuera ? '⚠ ' : ''}Duración estimada: ~${Math.round(estimado)} s (objetivo ${objetivo} s)` +
-      (fuera ? `: ajusta el texto a unas ${palabras} palabras` : ''),
-  );
+  if (!objetivo) console.log(`Duración estimada: ~${Math.round(estimado)} s`);
+  else {
+    const fuera = Math.abs(estimado - objetivo) / objetivo > 0.15;
+    const {porPalabra, porSigno} = estilo.voz.estimacion[g.idioma];
+    const palabras = Math.round((objetivo - escenas.length * segundosFijosPorEscena(g.idioma) - contarSignos(textos) * porSigno) / porPalabra);
+    console.log(
+      `${fuera ? '⚠ ' : ''}Duración estimada: ~${Math.round(estimado)} s (objetivo ${objetivo} s)` +
+        (fuera ? `: ajusta el texto a unas ${palabras} palabras` : ''),
+    );
+  }
+  console.log(`Plataformas: ${orientaciones.map((o) => `${o} → ${plataformasPara(o, estimado)}`).join(', ')}`);
+};
+
+const escenasDe = (g: GuionHistoria | GuionResumen) => (g.formato === 'historia' ? escenasHistoria(g) : escenasResumen(g));
+const orientacionesDe = (g: GuionHistoria | GuionResumen): Orientacion[] => (g.formato === 'resumen' ? g.orientaciones : ['vertical']);
+
+/**
+ * Borra de escenas/<id>/ las imágenes generadas que no usa ningún guion de la misma carpeta con ese id
+ * (es y en comparten imágenes). Si algún guion de la carpeta no se puede leer, no borra nada.
+ */
+const limpiarCache = (g: GuionHistoria | GuionResumen) => {
+  const carpetaGuiones = path.dirname(rutaGuion);
+  const usadas = new Set<string>();
+  for (const f of fs.readdirSync(carpetaGuiones).filter((f) => f.endsWith('.json'))) {
+    let otro;
+    try {
+      otro = esquemaGuion.parse(JSON.parse(fs.readFileSync(path.join(carpetaGuiones, f), 'utf8')));
+    } catch {
+      throw new Error(`No se puede leer ${f}: no se limpia nada por si usa imágenes de "${g.id}"`);
+    }
+    if (otro.formato === 'reel' || otro.id !== g.id) continue;
+    for (const o of orientacionesDe(otro)) {
+      for (const p of planificarImagenes(otro, escenasDe(otro), o)) if (p.generar) usadas.add(path.basename(p.relativa!));
+    }
+  }
+  const carpeta = path.join(dirPublic, 'escenas', g.id);
+  const borrar = fs.existsSync(carpeta) ? huerfanas(fs.readdirSync(carpeta), usadas) : [];
+  let bytes = 0;
+  for (const f of borrar) {
+    bytes += fs.statSync(path.join(carpeta, f)).size;
+    fs.rmSync(path.join(carpeta, f));
+  }
+  console.log(`Caché de "${g.id}": ${borrar.length} imagen(es) sin uso borrada(s) (${(bytes / 1e6).toFixed(1)} MB); ${usadas.size} en uso.`);
+};
+
+/** Une las imágenes de una orientación en un mosaico (en orden de escena) para revisarlas de un vistazo. */
+const crearMosaico = (g: GuionHistoria | GuionResumen, o: Orientacion, planes: ImagenPlan[]) => {
+  const conImagen = planes.map((p, i) => ({p, escena: i + 1})).filter((x) => x.p.relativa);
+  if (!conImagen.length) return;
+  const [ancho, alto, columnas] = o === 'vertical' ? [300, 530, 8] : [480, 270, 4];
+  const lista = path.join(os.tmpdir(), `misreels-mosaico-${process.pid}.txt`);
+  fs.writeFileSync(lista, conImagen.map((x) => `file '${path.join(dirPublic, x.p.relativa!).replace(/\\/g, '/')}'\nduration 1\n`).join(''));
+  const destino = path.join(salida, 'revision', `${g.id}_${o}.jpg`);
+  fs.mkdirSync(path.dirname(destino), {recursive: true});
+  const r = spawnSync('ffmpeg', ['-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', lista, '-vf',
+    `scale=${ancho}:${alto}:force_original_aspect_ratio=increase,crop=${ancho}:${alto},tile=${columnas}x${Math.ceil(conImagen.length / columnas)}`,
+    '-frames:v', '1', destino], {stdio: ['ignore', 'inherit', 'inherit']});
+  fs.rmSync(lista, {force: true});
+  if (r.status !== 0) throw new Error(`ffmpeg no pudo crear el mosaico (${r.error?.message ?? `código ${r.status}`})`);
+  console.log(`Mosaico ${o}: ${destino}\n  de izquierda a derecha y de arriba abajo: escenas ${conImagen.map((x) => x.escena).join(', ')}`);
 };
 
 const trabajosNarrados = async (g: GuionHistoria | GuionResumen): Promise<Trabajo[]> => {
-  const escenas = g.formato === 'historia' ? escenasHistoria(g) : escenasResumen(g);
-  const orientaciones: Orientacion[] = g.formato === 'resumen' ? g.orientaciones : ['vertical'];
+  const escenas = escenasDe(g);
+  const orientaciones = orientacionesDe(g);
+  if (limpiar) {
+    limpiarCache(g);
+    process.exit(0);
+  }
   const musica = rotar(listarMedios(dirPublic, g.musica, AUDIO), g.id);
-  avisarDuracion(g, escenas);
+  avisarDuracion(g, escenas, orientaciones);
   const imagenes = new Map(orientaciones.map((o) => [o, planificarImagenes(g, escenas, o)] as const));
 
   // imágenes primero: si falla un proveedor no se gasta tiempo en la voz.
@@ -163,6 +231,10 @@ const trabajosNarrados = async (g: GuionHistoria | GuionResumen): Promise<Trabaj
   for (const p of porGenerar) {
     const usado = await generarImagen(p.generar!.prompt, p.generar!.tamano, path.join(dirPublic, p.relativa!), {estado});
     console.log(`  imagen ${p.generar!.escena} (${p.o}): ${usado === 'cache' ? 'reutilizada' : `generada con ${usado}`}`);
+  }
+  if (soloImagenes) {
+    for (const o of orientaciones) crearMosaico(g, o, imagenes.get(o)!);
+    process.exit(0);
   }
   const audios = generarVoz(g, escenas);
 
@@ -202,8 +274,8 @@ try {
   console.error(`[error] ${e instanceof Error ? e.message : e}`);
   process.exit(1);
 }
-if (soloEstimar) {
-  // reels: no hay imágenes ni voz que pagar; solo qué se generaría
+if (soloEstimar || soloImagenes || limpiar) {
+  // reels: no hay imágenes ni voz que pagar ni caché que limpiar; solo qué se generaría
   for (const t of trabajos) console.log(`  ${t.nombre}: ${t.descripcion}`);
   process.exit(0);
 }
@@ -237,8 +309,15 @@ for (const [i, t] of trabajos.entries()) {
   try {
     const composition = await selectComposition({serveUrl, id: t.id, inputProps: t.inputProps});
     await renderMedia({composition, serveUrl, codec: 'h264', outputLocation: temporal, inputProps: t.inputProps});
-    console.log(`  duración real: ${(composition.durationInFrames / composition.fps).toFixed(1)} s`);
-    normalizarAudio(temporal, path.join(salida, t.nombre));
+    const segundos = composition.durationInFrames / composition.fps;
+    console.log(`  duración real: ${segundos.toFixed(1)} s`);
+    // el nombre lleva las plataformas que admiten su duración real: <nombre>_yt_tt_ig_fb.mp4
+    const base = t.nombre.replace(/\.mp4$/, '');
+    const final = `${base}_${plataformasPara(t.id === 'NarradoHorizontal' ? 'horizontal' : 'vertical', segundos)}.mp4`;
+    normalizarAudio(temporal, path.join(salida, final));
+    // la versión anterior se borra solo cuando la nueva ya está escrita
+    for (const f of versionesDe(fs.readdirSync(salida), base)) if (f !== final) fs.rmSync(path.join(salida, f));
+    console.log(`  → ${final}`);
     exitos++;
   } catch (e) {
     // no abortar todo el lote por un video

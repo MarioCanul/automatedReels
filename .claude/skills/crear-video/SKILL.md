@@ -18,10 +18,14 @@ Todo video se describe con **un guion JSON en `guiones/`** y se renderiza con `n
 ## Flujo
 
 1. **Aclara** lo mínimo: formato (`reel`, `historia`, `resumen`), tema o libro, idiomas (`es`, `en` o ambos), **duración** (historias y resúmenes), **tono** (para elegir música y fondo) y, en los resúmenes, las orientaciones (`vertical`, `horizontal`). Si el usuario no da duración, propón una (1 min para historias cortas, 3–5 min para resúmenes).
-2. **Prepara la ficha visual** (ver abajo) antes de escribir un solo prompt.
+2. **Prepara la ficha visual** ([references/prompts.md](references/prompts.md)) antes de escribir un solo prompt.
 3. **Escribe el guion** en `guiones/<id>.json` (y `guiones/<id>-en.json` con el **mismo `id`** si va en inglés: así se reutilizan las imágenes ya generadas). Enséñaselo al usuario y espera su aprobación antes de renderizar, porque las imágenes cuestan dinero.
-4. **Renderiza** desde `video/`: `npm run render -- ../guiones/<id>.json`. Lo primero que imprime es la **duración estimada**: si sale un ⚠ (más de un 15 % fuera del objetivo), corta el render, ajusta el texto y vuelve a lanzarlo, antes de que se paguen imágenes. Las imágenes generadas se guardan en caché (no se pagan dos veces) y la voz se genera sola.
-5. **Revisa** antes de entregar: extrae fotogramas con `ffmpeg -ss <s> -i salida/<archivo>.mp4 -frames:v 1 <png>` (uno por escena), júntalos en una tira (`ffmpeg -i a.jpg -i b.jpg ... -filter_complex hstack=N`) y compara **los personajes entre escenas** (cara, pelo, ropa), el estilo, que los subtítulos no tapen nada importante y que no haya texto raro en las imágenes. Si una imagen falla, cambia solo su `prompt` y vuelve a renderizar.
+4. **Estima y renderiza** desde `video/`:
+   - Primero `npm run render -- ../guiones/<id>.json --estimar`: valida el guion e imprime la duración estimada y las imágenes por generar con su coste, sin gastar nada. Si sale un ⚠ (más de un 15 % fuera del objetivo), ajusta el texto y repite.
+   - Luego, el mismo comando sin `--estimar`. Las imágenes generadas se guardan en caché (no se pagan dos veces) y la voz se genera sola.
+5. **Revisa** antes de entregar con una hoja de contactos (un fotograma representativo cada ~8 s, 12 por hoja; un video largo saca varias):
+   `ffmpeg -v error -y -i ../salida/<archivo>.mp4 -vf "thumbnail=240,scale=270:-1,tile=6x2" -fps_mode vfr <scratchpad>/hoja_%02d.jpg`
+   Abre las hojas y compara **los personajes entre escenas** (cara, pelo, ropa), el estilo, que los subtítulos no tapen nada importante y que no haya texto raro en las imágenes. Si una imagen falla, cambia solo su `prompt` y vuelve a renderizar.
 6. **Entrega** las rutas de `salida/` y lo que revisaste.
 
 ## Formatos
@@ -90,42 +94,8 @@ Se eligen por **carpeta de ánimo**, no por archivo: `musica/<animo>/` y `fondos
 - En una serie de videos seguidos, alterna carpetas cuando el tono lo permita.
 - Sin `musica`/`fondo` en el guion se usa toda la biblioteca (`musica/`, `fondos/`).
 - Si el usuario necesita música: pistas sin derechos de 2–4 min (Pixabay Music, YouTube Audio Library); la licencia la revisa él.
+- **Efectos de transición** (historias y resúmenes): suenan solos al empezar cada escena desde `sfx/escena/` y cada tarjeta de capítulo desde `sfx/capitulo/` (`estilo.narrado.sfx`). No van en el guion. Si la carpeta no existe, el video sale sin efectos. Si el usuario los necesita: efectos cortos (0,3–1 s, un whoosh suave) sin derechos.
 
-## Ficha visual (homogeneidad)
+## Imágenes de escena
 
-Antes de escribir los prompts, decide y escribe en el guion:
-
-1. **`ambientacion`** (en inglés): época, región o cultura, arquitectura, clima y vegetación del mundo. Se añade sola a **todos** los prompts del video. Ejemplo: `"medieval European kingdom in the 12th century, stone castles, misty pine forests, rugged mountains"`. El guion `-en` lleva **exactamente la misma** (si no, las imágenes no se comparten).
-2. **`personajes`**: edad, cara, pelo, complexión y **ropa explícita con colores**. Si el personaje cambia a lo largo del video, crea **una variante por fase** con la misma cara y solo la ropa distinta: `CaballeroArmadura` / `CaballeroLibre`.
-3. Repasa la lista antes de pedir imágenes:
-   - Cada personaje que aparece más de una vez usa `{Nombre}`.
-   - Ningún prompt describe lo que **no** se ve (`almost no armor`, `without his helmet`): el modelo lo resuelve quitando ropa o cambiando la cara. Describe lo que sí lleva (`a plain brown linen tunic and one rusty shoulder plate`).
-   - Las fuentes de luz concretas (faroles, hogueras, velas) aparecen solo donde la escena las pide: si las nombras en todas, salen en todas.
-   - El mundo es coherente: nada de objetos de otra época salvo que el guion lo pida.
-
-## Cómo escribir los prompts de escena
-
-Estructura: **sujeto + acción + entorno + momento/luz + encuadre**, en una o dos frases concretas.
-
-- **Personajes recurrentes:** defínelos una vez en `personajes`, con rasgos visuales fijos (edad, pelo, cara, ropa con colores, un accesorio distintivo), y úsalos con `{Nombre}`. Nunca los vuelvas a describir a mano en el prompt.
-- **Entornos con atmósfera:** selva, campamentos, ruinas, cuevas, talleres, ciudades destruidas. El estilo brilla con una fuente de luz en la escena (fuego, brasas, luz del atardecer filtrándose, hongos luminosos): **varíala** entre escenas.
-- **Encuadre:** `wide shot` para paisajes y para abrir un capítulo; `medium shot` para la acción; `close-up` para la emoción. En vertical, el sujeto va centrado.
-- **Varía** el plano y el lugar entre escenas seguidas, pero mantén coherentes la época y el mundo de la historia.
-- **Ideas abstractas** (resúmenes): conviértelas en una escena concreta con un personaje. Por ejemplo, "la constancia" → `an old blacksmith hammering glowing metal in a dim forge at dawn, sparks flying, medium shot`.
-
-Buenos ejemplos:
-- `a woman in her forties with dark braided hair, green dress and leather apron, smiling warmly inside a rusty corrugated-metal hut with hanging dried herbs and lanterns, sunset light through a barred window, medium shot`
-- `{Marco} running toward the viewer along a muddy path in an ancient jungle with twisted roots and carnivorous plants, sunset glow behind him, full body shot`
-- `a crashed spaceship burning on a cracked stone platform at the edge of a jungle, ruined skyscrapers smoking in the distance, fighter jets in a stormy sky, wide shot`
-
-Malos ejemplos: `a cartoon soldier` (incluye estilo y es vago), `Rambo in the jungle` (personaje con derechos), `a sign that says CHAPTER 1` (texto en la imagen).
-
-## Proveedores de imágenes
-
-Se intentan en el orden de `estilo.imagenes.proveedores` y, si uno falla, se pasa al siguiente:
-- `fal`: necesita `FAL_KEY`. FLUX.1 schnell, unos 0.003 USD por imagen.
-- `cloudflare`: necesita `CLOUDFLARE_ACCOUNT_ID` y `CLOUDFLARE_API_TOKEN`. 10 000 neuronas gratis al día; la imagen sale cuadrada y se recorta al encuadre.
-
-Antes de generar se consulta una vez el saldo de fal (con `FAL_BILLING_KEY`, una key de fal con el preset BILLING, de solo lectura). Si no alcanza para las imágenes que faltan más una reserva de 0.50 USD, se usa Cloudflare directamente. Si un proveedor responde 401, 402 o 403, se desactiva para el resto del render.
-
-Si no hay ninguna key, el render falla antes de generar la voz y dice qué falta. Las keys van en `.env` (raíz, ignorado por git), que rellena el usuario: no las pidas en el chat, no leas ni muestres sus valores y no las escribas en ningún otro archivo.
+Para historias y resúmenes, **lee [references/prompts.md](references/prompts.md)** antes de escribir la ficha visual y los prompts: ficha visual, cómo escribir prompts, ejemplos y proveedores de imágenes.

@@ -1,6 +1,6 @@
 # Tipos de video y configuración
 
-MisReels hace tres tipos de video. Cada uno se describe con un **guion JSON** en `guiones/` y se renderiza con `npm run render -- ../guiones/<archivo>.json` desde `video/`. El aspecto (fuente, colores, subtítulos, logo, voces, estilo de las imágenes) es el mismo en todos y vive en `video/src/estilo.ts`; el guion solo aporta el contenido.
+MisReels hace tres tipos de video. Cada uno se describe con un **guion JSON** en `guiones/` y se renderiza con `npm run render -- ../guiones/<archivo>.json` desde `video/` (con `--estimar` al final solo valida e imprime duración, imágenes por generar y coste, sin gastar nada). El aspecto (fuente, colores, subtítulos, logo, voces, estilo de las imágenes) es el mismo en todos y vive en `video/src/estilo.ts`; el guion solo aporta el contenido.
 
 Con Claude Code no hace falta escribir el JSON: basta con pedirlo ("haz un resumen de 4 minutos de *El arte de la guerra*, vertical y horizontal, tono épico") y la skill `crear-video` escribe el guion, te lo enseña y lo renderiza.
 
@@ -19,7 +19,7 @@ Con Claude Code no hace falta escribir el JSON: basta con pedirlo ("haz un resum
 | Salida | `salida/<prefijo>_NN.mp4`, uno por frase | `salida/<id>_<idioma>.mp4` | `salida/<id>_<idioma>_<orientacion>.mp4` |
 | Coste | 0 | 0.003 USD por escena con `prompt` (fal) | 0.003 USD por escena con `prompt` y orientación |
 
-Todos llevan el logo abajo a la derecha y salen con el volumen normalizado a −14 LUFS (el de YouTube, TikTok e Instagram). Idiomas: `es` y `en`.
+Todos llevan el logo arriba a la derecha y salen con el volumen normalizado a −14 LUFS (el de YouTube, TikTok e Instagram). Idiomas: `es` y `en`.
 
 ## Reel de frase
 
@@ -140,6 +140,7 @@ fondos/naturaleza/  fondos/ciudad/  fondos/cielo/  fondos/abstracto/
 - **Historias y resúmenes:** las pistas de la carpeta se encadenan con un fundido de 1,5 s. La primera depende del `id`, así que un video suena igual cada vez que se renderiza y videos distintos empiezan con pistas distintas. Con una sola pista, se repite con fundido. Conviene usar pistas de 2–4 min.
 - **Reels:** cada reel del lote toma el siguiente archivo de la carpeta, así que un lote alterna fondos y música.
 - Sin `musica` o `fondo` en el guion se usa toda la biblioteca.
+- **Efectos de transición** (historias y resúmenes): si existen `sfx/escena/` y `sfx/capitulo/`, suena un efecto al empezar cada escena (salvo la primera) y cada tarjeta de capítulo; de una carpeta, cada transición toma el siguiente archivo. Sin la carpeta, no hay efectos. Conviene usar efectos cortos (0,3–1 s) sin derechos.
 - Fuentes de música sin derechos: Pixabay Music, YouTube Audio Library (revisa la licencia de cada pista).
 
 ## Configuración global (`video/src/estilo.ts`)
@@ -156,7 +157,7 @@ Cambia todos los videos a la vez. Solo debe tocarse cuando se quiere un cambio d
 | `logo` | Marca de agua | `assets/logo.png`, arriba a la derecha (en 9:16, a 200 px del borde para librar la interfaz de las apps), 15 % del lado corto, opacidad 0,8 |
 | `voz` | Voces y ritmo | `es-MX-JorgeNeural`, `en-US-ChristopherNeural`; estimación de 0,3 s por palabra + 1,8 s por escena |
 | `imagenes` | Estilo de las imágenes IA | Ilustración tipo cómic y novela gráfica, luz cálida contra sombras frías; FLUX schnell, 8 pasos, fal → Cloudflare |
-| `narrado` | Historias y resúmenes | Música al 12 %, zoom 12 %, fundidos de entrada y entre pistas |
+| `narrado` | Historias y resúmenes | Música al 12 %, zoom 12 %, fundidos de entrada y entre pistas; efectos de transición de `sfx/` al 35 % |
 | `reel` | Reels | Fondo `fondos`, música `musica`, 10 s máximo |
 | `audio` | Volumen final | −14 LUFS, picos a −1,5 dB |
 

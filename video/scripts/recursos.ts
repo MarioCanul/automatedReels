@@ -23,6 +23,10 @@ export const listarMedios = (base: string, ruta: string, extensiones: string[]):
   return archivos;
 };
 
+/** Como listarMedios, pero una ruta que no existe es una lista vacía (recursos opcionales, como sfx/). */
+export const listarOpcional = (base: string, ruta: string, extensiones: string[]): string[] =>
+  fs.existsSync(path.join(base, ruta)) ? listarMedios(base, ruta, extensiones) : [];
+
 /** Rota la lista para que empiece en una posición que depende de `clave`: el mismo guion, la misma pista. */
 export const rotar = <T>(lista: T[], clave: string): T[] => {
   const inicio = parseInt(createHash('sha1').update(clave).digest('hex').slice(0, 8), 16) % lista.length;

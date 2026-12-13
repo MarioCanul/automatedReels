@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import {AUDIO, estimarSegundos, listarMedios, rotar} from './recursos.ts';
+import {AUDIO, estimarSegundos, listarMedios, listarOpcional, rotar} from './recursos.ts';
 
 const base = fs.mkdtempSync(path.join(os.tmpdir(), 'misreels-recursos-'));
 for (const f of ['musica/epica/b.mp3', 'musica/epica/a.mp3', 'musica/calma/c.wav', 'musica/notas.txt']) {
@@ -24,6 +24,12 @@ test('una carpeta devuelve sus audios, recursivo y ordenado', () => {
 test('ruta inexistente o carpeta sin medios dan error', () => {
   assert.throws(() => listarMedios(base, 'no-existe', AUDIO), /No existe/);
   assert.throws(() => listarMedios(base, 'vacia', AUDIO), /no tiene archivos/);
+});
+
+test('listarOpcional: sin la ruta, lista vacía; con ella, igual que listarMedios', () => {
+  assert.deepEqual(listarOpcional(base, 'sfx/escena', AUDIO), []);
+  assert.deepEqual(rotar([], 'id'), []); // render rota la lista de sfx aunque esté vacía
+  assert.deepEqual(listarOpcional(base, 'musica/epica', AUDIO), listarMedios(base, 'musica/epica', AUDIO));
 });
 
 test('rotar es determinista y conserva todos los elementos', () => {

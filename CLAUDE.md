@@ -13,7 +13,9 @@ El proyecto está migrando de MoviePy (`reels/`, `generar.py`) a **Remotion** en
 - `video/src/estilo.ts` — **estilo único** de todos los videos (fuente, texto, contorno, sombra, logo). Las composiciones solo leen valores de aquí; no cambiarlo sin pedido explícito.
 - `video/src/esquema.ts` — esquemas zod de los guiones. Los videos se describen con un JSON en `guiones/` (nunca con JSX por video); si no valida, no se renderiza.
 - Composición `Reel` (`video/src/Reel.tsx`) = equivalente del pipeline MoviePy.
-- Composición `Historia` (`video/src/Historia.tsx`): escenas de imagen (Ken Burns) + voz + subtítulos palabra por palabra + música baja. Guion `formato: "historia"`; las imágenes van en `video/public/` (p. ej. `escenas/<id>/01.jpg`).
+- **Para crear cualquier video, seguir la skill `.claude/skills/crear-video`** (formatos de guion, reglas de prompts, revisión).
+- Composiciones `Narrado` (9:16) y `NarradoHorizontal` (16:9) (`video/src/Narrado.tsx`): historias (`formato: "historia"`) y resúmenes de libros (`formato: "resumen"`, con portada y tarjetas de capítulo). Escenas de imagen (Ken Burns) + voz + subtítulos palabra por palabra + música baja.
+- Imágenes: una escena lleva `imagen` (ruta en `video/public/`) o `prompt`. `video/scripts/imagenes.ts` genera con una cadena de proveedores (`estilo.imagenes.proveedores`: fal → Cloudflare Workers AI). Las credenciales se leen solo de variables de entorno (`FAL_KEY`, `CLOUDFLARE_ACCOUNT_ID`, `CLOUDFLARE_API_TOKEN`). El estilo artístico fijo está en `estilo.imagenes` y se añade a todos los prompts. `{Nombre}` en un prompt se sustituye por `personajes[Nombre]`. Caché en `video/public/escenas/<id>/NN_<hash>.jpg`: el hash cubre prompt, estilo y tamaño.
 - Voz: `video/scripts/voz.py` (edge-tts, con el Python del `venv/`). Los tiempos por palabra vienen del propio TTS, **sin Whisper**. `render.ts` lo llama antes de renderizar y deja MP3 + JSON (`Caption[]`) en `video/public/generado/<id>_<idioma>/`. Voces por idioma en `estilo.voz`.
 - Bilingüe: un guion por idioma con el mismo `id`; la salida es `salida/<id>_<idioma>.mp4`.
 - `video/public/` son junctions de Windows a `assets/`, `fondos/` y `musica/` (ignorados por git). En un clon nuevo, recrearlos con PowerShell desde `video/`:
@@ -26,7 +28,9 @@ npm install
 npm run render -- ../guiones/ejemplo-reels.json   # un MP4 por item en salida/
 npm run render -- ../guiones/prueba-historia.json # historia: genera voz y renderiza
 npm run studio                                    # previsualizar
+npm run render -- ../guiones/prueba-resumen.json  # resumen en vertical y horizontal
 npm run typecheck
+npm test                                          # cadena de proveedores de imágenes (sin red)
 npx remotion still Reel salida.png --frame=60     # fotograma para revisión
 ```
 

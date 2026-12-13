@@ -3,8 +3,8 @@ import {Composition, staticFile, type CalculateMetadataFunction} from 'remotion'
 import {parseMedia} from '@remotion/media-parser';
 import type {Caption} from '@remotion/captions';
 import {estilo} from './estilo.ts';
-import {esquemaHistoria, esquemaReel, type PropsHistoria, type PropsReel} from './esquema.ts';
-import {Historia} from './Historia.tsx';
+import {esquemaNarrado, esquemaReel, type PropsNarrado, type PropsReel} from './esquema.ts';
+import {Narrado} from './Narrado.tsx';
 import {Reel} from './Reel.tsx';
 
 const url = (ruta: string) => new URL(staticFile(ruta), window.location.origin).toString();
@@ -27,19 +27,30 @@ const calcularReel: CalculateMetadataFunction<PropsReel> = async ({props}) => {
 };
 
 // Cada escena dura lo que su voz + una pausa; los subtítulos se cargan aquí para no pedirlos por fotograma.
-const calcularHistoria: CalculateMetadataFunction<PropsHistoria> = async ({props}) => {
+const calcularNarrado: CalculateMetadataFunction<PropsNarrado> = async ({props}) => {
   const cargado = await Promise.all(
     props.escenas.map(async (e) => {
       const [segundos, respuesta] = await Promise.all([duracionSegundos(e.audio), fetch(url(e.subtitulos))]);
       if (!respuesta.ok) throw new Error(`No se encontraron los subtítulos ${e.subtitulos}`);
       const subtitulos = (await respuesta.json()) as Caption[];
-      return {frames: Math.ceil((segundos + estilo.historia.pausaMs / 1000) * fps), subtitulos};
+      return {frames: Math.ceil((segundos + estilo.narrado.pausaMs / 1000) * fps), subtitulos};
     }),
   );
   return {durationInFrames: cargado.reduce((suma, c) => suma + c.frames, 0), props: {...props, cargado}};
 };
 
 const comun = {width: estilo.video.ancho, height: estilo.video.alto, fps};
+
+// Props de ejemplo para el Studio: generadas por npm run render -- ../guiones/prueba-historia.json
+const ejemploNarrado: PropsNarrado = {
+  musica: estilo.narrado.musica,
+  escenas: [1, 2, 3].map((n) => ({
+    tipo: 'imagen' as const,
+    imagen: `escenas/prueba/0${n}.jpg`,
+    audio: `generado/prueba-escultor_es/0${n}.mp3`,
+    subtitulos: `generado/prueba-escultor_es/0${n}.json`,
+  })),
+};
 
 export const RemotionRoot: React.FC = () => (
   <>
@@ -57,22 +68,27 @@ export const RemotionRoot: React.FC = () => (
         duracionMax: estilo.reel.duracionMax,
       }}
     />
+    {/* historias y resúmenes verticales (Shorts/Reels/TikTok) */}
     <Composition
-      id="Historia"
-      component={Historia}
-      schema={esquemaHistoria}
-      calculateMetadata={calcularHistoria}
+      id="Narrado"
+      component={Narrado}
+      schema={esquemaNarrado}
+      calculateMetadata={calcularNarrado}
       {...comun}
-      durationInFrames={fps} // lo reemplaza calcularHistoria
-      defaultProps={{
-        // generado por: npm run render -- ../guiones/prueba-historia.json
-        musica: estilo.historia.musica,
-        escenas: [1, 2, 3].map((n) => ({
-          imagen: `escenas/prueba/0${n}.jpg`,
-          audio: `generado/prueba-escultor_es/0${n}.mp3`,
-          subtitulos: `generado/prueba-escultor_es/0${n}.json`,
-        })),
-      }}
+      durationInFrames={fps} // lo reemplaza calcularNarrado
+      defaultProps={ejemploNarrado}
+    />
+    {/* resúmenes horizontales (YouTube) */}
+    <Composition
+      id="NarradoHorizontal"
+      component={Narrado}
+      schema={esquemaNarrado}
+      calculateMetadata={calcularNarrado}
+      width={estilo.video.alto}
+      height={estilo.video.ancho}
+      fps={fps}
+      durationInFrames={fps}
+      defaultProps={ejemploNarrado}
     />
   </>
 );

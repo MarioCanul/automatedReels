@@ -25,7 +25,7 @@ export const estilo = {
     activado: true,
     archivo: 'assets/logo.png',
     posicion: 'bottom-right' as 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right',
-    escala: 0.15, // fracción del ancho del video
+    escala: 0.15, // fracción del lado corto del video
     opacidad: 0.8,
     margen: 40,
   },
@@ -41,8 +41,36 @@ export const estilo = {
     anchoCaja: 950,
     margenInferior: 380, // px desde abajo (deja sitio a la interfaz de TikTok/Reels)
     agruparMs: 1200, // palabras dentro de esta ventana se muestran juntas
+    horizontal: {anchoCaja: 1500, margenInferior: 110}, // 16:9 (YouTube)
   },
-  historia: {
+  tarjetas: {
+    // portada del libro y títulos de capítulo
+    fondo: '#111111',
+    colorAcento: '#FFD400',
+    tamanoTitulo: 96,
+    tamanoSubtitulo: 52,
+    anchoPortada: 0.55, // fracción del lado corto del video
+    etiquetaCapitulo: {es: 'Capítulo', en: 'Chapter'},
+  },
+  imagenes: {
+    // Se añade a TODOS los prompts, en todos los proveedores, para que el estilo no varíe.
+    // Derivado de las imágenes de referencia del usuario: ilustración tipo cómic/novela gráfica,
+    // arte conceptual de videojuego de aventura, luz cálida de fuego contra sombras frías.
+    prefijo:
+      'Highly detailed digital illustration, semi-realistic comic book and graphic novel style, ' +
+      'adventure video game concept art.',
+    sufijo:
+      'Bold dark ink outlines, painterly cel shading, rich saturated colors, dramatic cinematic lighting: ' +
+      'warm orange glow from lanterns, fire and embers contrasting with cool teal, green and blue shadows, ' +
+      'floating glowing particles and embers, atmospheric depth, richly detailed textured environment, ' +
+      'rugged weathered expressive characters. No text, no letters, no watermark, no logo, no UI.',
+    semilla: 4242, // misma semilla en todas las escenas = resultados más homogéneos
+    vertical: {ancho: 768, alto: 1344}, // ~1 MP, múltiplos de 16
+    horizontal: {ancho: 1344, alto: 768},
+    proveedores: ['fal', 'cloudflare'], // orden de intento; si uno falla (cuota, saldo, sin key) se usa el siguiente
+  },
+  narrado: {
+    // historias y resúmenes
     musica: 'musica/musica.mp3',
     volumenMusica: 0.12, // la música queda por debajo de la voz
     zoom: 0.12, // Ken Burns: acercamiento total durante cada escena

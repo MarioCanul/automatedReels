@@ -1,0 +1,38 @@
+import React from 'react';
+import {AbsoluteFill, Audio, Sequence, staticFile} from 'remotion';
+import {estilo} from './estilo.ts';
+import type {EscenaNarrada, PropsNarrado} from './esquema.ts';
+import {EscenaImagen} from './componentes/EscenaImagen.tsx';
+import {Logo} from './componentes/Logo.tsx';
+import {Subtitulos} from './componentes/Subtitulos.tsx';
+import {Tarjeta} from './componentes/Tarjeta.tsx';
+
+const Visual: React.FC<{escena: EscenaNarrada; frames: number}> = ({escena, frames}) => {
+  if (escena.tipo === 'imagen') return <EscenaImagen src={escena.imagen!} duracion={frames} />;
+  return <Tarjeta titulo={escena.titulo ?? ''} subtitulo={escena.subtitulo} portada={escena.imagen} />;
+};
+
+/** Historias y resúmenes: escenas con voz (imagen, portada o capítulo) en secuencia, con música de fondo. */
+export const Narrado: React.FC<PropsNarrado> = ({musica, escenas, cargado}) => {
+  if (!cargado) throw new Error('Video narrado sin datos cargados (calculateMetadata no se ejecutó)');
+  let desde = 0;
+  return (
+    <AbsoluteFill style={{backgroundColor: 'black'}}>
+      {escenas.map((escena, i) => {
+        const {frames, subtitulos} = cargado[i];
+        const inicio = desde;
+        desde += frames;
+        return (
+          <Sequence key={i} from={inicio} durationInFrames={frames}>
+            <Visual escena={escena} frames={frames} />
+            <Audio src={staticFile(escena.audio)} />
+            {/* en las tarjetas el texto ya está en pantalla */}
+            {escena.tipo === 'imagen' && <Subtitulos subtitulos={subtitulos} />}
+          </Sequence>
+        );
+      })}
+      <Audio src={staticFile(musica)} volume={estilo.narrado.volumenMusica} loop />
+      <Logo />
+    </AbsoluteFill>
+  );
+};

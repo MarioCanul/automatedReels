@@ -6,7 +6,7 @@ const l = estilo.logo;
 
 /** Logo / marca de agua en la esquina configurada. */
 export const Logo: React.FC = () => {
-  const {width} = useVideoConfig();
+  const {width, height} = useVideoConfig();
   if (!l.activado) return null;
   const [vertical, horizontal] = l.posicion.split('-') as ['top' | 'bottom', 'left' | 'right'];
   return (
@@ -14,7 +14,7 @@ export const Logo: React.FC = () => {
       src={staticFile(l.archivo)}
       style={{
         position: 'absolute',
-        width: width * l.escala,
+        width: Math.min(width, height) * l.escala, // lado corto: mismo tamaño en 9:16 y 16:9
         [vertical]: l.margen,
         [horizontal]: l.margen,
         opacity: l.opacidad,

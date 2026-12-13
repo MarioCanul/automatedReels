@@ -1,0 +1,26 @@
+{
+  "formato": "resumen",
+  "idioma": "es",
+  "id": "prueba-resumen",
+  "orientaciones": ["vertical", "horizontal"],
+  "libro": {
+    "titulo": "Meditaciones",
+    "autor": "Marco Aurelio",
+    "portada": "escenas/prueba/01.jpg",
+    "intro": "Meditaciones, de Marco Aurelio. Tres ideas para vivir con calma."
+  },
+  "capitulos": [
+    {
+      "titulo": "Lo que depende de ti",
+      "escenas": [
+        {"texto": "No controlas lo que pasa, pero sí cómo respondes a ello.", "imagen": "escenas/prueba/02.jpg"}
+      ]
+    },
+    {
+      "titulo": "La brevedad de la vida",
+      "escenas": [
+        {"texto": "Todo es pasajero. Por eso cada día merece tu mejor versión.", "imagen": "escenas/prueba/03.jpg"}
+      ]
+    }
+  ]
+}

@@ -5,7 +5,8 @@
   "scripts": {
     "studio": "remotion studio",
     "render": "node scripts/render.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "node --test scripts/*.test.ts"
   },
   "dependencies": {
     "@remotion/bundler": "4.0.549",

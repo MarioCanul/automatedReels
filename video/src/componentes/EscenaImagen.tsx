@@ -2,7 +2,7 @@ import React from 'react';
 import {AbsoluteFill, Img, interpolate, staticFile, useCurrentFrame} from 'remotion';
 import {estilo} from '../estilo.ts';
 
-const h = estilo.historia;
+const h = estilo.narrado;
 
 /** Imagen a pantalla completa con acercamiento lento (Ken Burns) y entrada desde negro. */
 export const EscenaImagen: React.FC<{src: string; duracion: number}> = ({src, duracion}) => {

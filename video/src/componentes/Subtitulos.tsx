@@ -10,7 +10,8 @@ const [dx, dy] = estilo.texto.sombra.offset;
 /** Subtítulos por página con la palabra actual resaltada. Tiempos relativos a la escena. */
 export const Subtitulos: React.FC<{subtitulos: Caption[]}> = ({subtitulos}) => {
   const frame = useCurrentFrame();
-  const {fps} = useVideoConfig();
+  const {fps, width, height} = useVideoConfig();
+  const medidas = width > height ? s.horizontal : s;
   const {pages} = useMemo(
     () => createTikTokStyleCaptions({captions: subtitulos, combineTokensWithinMilliseconds: s.agruparMs}),
     [subtitulos],
@@ -21,11 +22,11 @@ export const Subtitulos: React.FC<{subtitulos: Caption[]}> = ({subtitulos}) => {
   if (!pagina) return null;
 
   return (
-    <AbsoluteFill style={{justifyContent: 'flex-end', alignItems: 'center', paddingBottom: s.margenInferior}}>
+    <AbsoluteFill style={{justifyContent: 'flex-end', alignItems: 'center', paddingBottom: medidas.margenInferior}}>
       <div
         style={{
           ...estiloBase(s.color, estilo.texto.contorno.color),
-          width: s.anchoCaja,
+          width: medidas.anchoCaja,
           fontSize: s.tamano,
           whiteSpace: 'pre-wrap', // los tokens traen el espacio delante
           textShadow: `${dx}px ${dy}px 0 rgba(0,0,0,${estilo.texto.sombra.opacidad})`,

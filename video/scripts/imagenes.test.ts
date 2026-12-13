@@ -45,6 +45,7 @@ test('fal correcto: pide el tamaño y la semilla del estilo y descarga la imagen
   assert.equal(await generarImagen('x', tamano, ruta, {fetch: fetchFalso, env: credenciales, log: silencio}), 'fal');
   assert.deepEqual(cuerpo.image_size, {width: 768, height: 1344});
   assert.equal(cuerpo.seed, estilo.imagenes.semilla);
+  assert.equal(cuerpo.num_inference_steps, estilo.imagenes.pasos);
   assert.equal(fs.readFileSync(ruta, 'utf8'), 'BYTES');
 });
 

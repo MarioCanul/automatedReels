@@ -35,7 +35,7 @@ const crearProveedores = (f: typeof fetch, env: Entorno): Record<string, Proveed
           await f('https://fal.run/fal-ai/flux-1/schnell', {
             method: 'POST',
             headers: {Authorization: `Key ${env.FAL_KEY}`, 'Content-Type': 'application/json'},
-            body: JSON.stringify({prompt, image_size: {width: ancho, height: alto}, seed: semilla, num_images: 1}),
+            body: JSON.stringify({prompt, image_size: {width: ancho, height: alto}, seed: semilla, num_images: 1, num_inference_steps: estilo.imagenes.pasos}),
           }),
           'fal',
         );
@@ -56,7 +56,7 @@ const crearProveedores = (f: typeof fetch, env: Entorno): Record<string, Proveed
             await f(url, {
               method: 'POST',
               headers: {Authorization: `Bearer ${env.CLOUDFLARE_API_TOKEN}`, 'Content-Type': 'application/json'},
-              body: JSON.stringify({prompt, steps: 8}),
+              body: JSON.stringify({prompt, steps: estilo.imagenes.pasos}),
             }),
             'cloudflare',
           );

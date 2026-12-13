@@ -111,7 +111,7 @@ const planificarImagenes = (g: GuionHistoria | GuionResumen, escenas: EscenaPlan
     }
     if (!e.prompt) return {}; // tarjeta de capítulo o portada sin imagen
     const prompt = expandirPersonajes(e.prompt, g.personajes);
-    const hash = createHash('sha1').update(`${promptCompleto(prompt)}|${tamano.ancho}x${tamano.alto}`).digest('hex').slice(0, 10);
+    const hash = createHash('sha1').update(`${promptCompleto(prompt)}|${tamano.ancho}x${tamano.alto}|${estilo.imagenes.semilla}|${estilo.imagenes.pasos}`).digest('hex').slice(0, 10);
     return {relativa: `escenas/${g.id}/${String(i + 1).padStart(2, '0')}_${hash}.jpg`, generar: {prompt, tamano, escena: i + 1}};
   });
 };

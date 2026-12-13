@@ -67,6 +67,7 @@ export const estilo = {
       'richly detailed textured environment, rugged weathered expressive characters. ' +
       'No text, no letters, no watermark, no logo, no UI.',
     semilla: 4242, // misma semilla en todas las escenas = resultados más homogéneos
+    pasos: 8, // pasos de inferencia de FLUX schnell: más pasos, más detalle (máximo 12 en fal y 8 en Cloudflare)
     // fal cobra por megapíxel redondeando hacia arriba: <= 1 000 000 px para pagar 1 MP (múltiplos de 16)
     vertical: {ancho: 752, alto: 1328},
     horizontal: {ancho: 1328, alto: 752},

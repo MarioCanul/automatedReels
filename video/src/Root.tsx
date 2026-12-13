@@ -36,14 +36,18 @@ const calcularNarrado: CalculateMetadataFunction<PropsNarrado> = async ({props})
       return {frames: Math.ceil((segundos + estilo.narrado.pausaMs / 1000) * fps), subtitulos};
     }),
   );
-  return {durationInFrames: cargado.reduce((suma, c) => suma + c.frames, 0), props: {...props, cargado}};
+  const musicaFrames = await Promise.all(props.musica.map(async (m) => Math.floor((await duracionSegundos(m)) * fps)));
+  return {durationInFrames: cargado.reduce((suma, c) => suma + c.frames, 0), props: {...props, cargado, musicaFrames}};
 };
 
 const comun = {width: estilo.video.ancho, height: estilo.video.alto, fps};
 
+// Archivos de ejemplo para el Studio (en el render, estilo.* apunta a carpetas que resuelve render.ts).
+const musicaEjemplo = 'musica/musica.mp3';
+
 // Props de ejemplo para el Studio: generadas por npm run render -- ../guiones/prueba-historia.json
 const ejemploNarrado: PropsNarrado = {
-  musica: estilo.narrado.musica,
+  musica: [musicaEjemplo],
   escenas: [1, 2, 3].map((n) => ({
     tipo: 'imagen' as const,
     imagen: `escenas/prueba/0${n}.jpg`,
@@ -63,8 +67,8 @@ export const RemotionRoot: React.FC = () => (
       durationInFrames={estilo.reel.duracionMax * fps}
       defaultProps={{
         texto: 'No puedes controlar todo lo que ocurre en tu vida, pero siempre puedes controlar cómo respondes.',
-        fondo: estilo.reel.fondo,
-        musica: estilo.reel.musica,
+        fondo: 'fondos/fondo.mp4',
+        musica: musicaEjemplo,
         duracionMax: estilo.reel.duracionMax,
       }}
     />

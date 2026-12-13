@@ -35,7 +35,8 @@ Requisitos: Node 22.18+ (ejecuta `.ts` directamente), ffmpeg en el PATH (normali
 
 - `video/src/estilo.ts` — **estilo único** de todos los videos: fuente, texto, subtítulos, tarjetas, logo, voces, estilo de imagen, volumen. Las composiciones solo leen valores de aquí; no cambiarlo sin pedido explícito.
 - `video/src/esquema.ts` — esquemas zod de los guiones y de las props. Un video se describe con JSON, nunca con JSX por video; si no valida, no se renderiza.
-- `video/src/Root.tsx` — composiciones `Reel`, `Narrado` (9:16) y `NarradoHorizontal` (16:9). Su `calculateMetadata` calcula la duración: el reel mide su fondo; las narradas miden cada MP3 de voz y cargan sus subtítulos.
+- `video/src/Root.tsx` — composiciones `Reel`, `Narrado` (9:16) y `NarradoHorizontal` (16:9). Su `calculateMetadata` calcula la duración: el reel mide su fondo; las narradas miden cada MP3 de voz y cada pista de música, y cargan sus subtítulos.
+- `video/scripts/recursos.ts` — `musica` y `fondo` aceptan un archivo o una carpeta (`musica/<animo>/`, `fondos/<tema>/`): de una carpeta, los narrados encadenan sus pistas con fundido cruzado (rotadas según el `id`) y cada reel del lote toma el siguiente archivo. También estima la duración por palabras (`estilo.voz.palabrasPorMinuto`): el render avisa antes de generar imágenes si se aleja más de un 15 % de `duracionObjetivo`. `ambientacion` (por guion) se añade a todos los prompts de ese video.
 - `video/src/Reel.tsx`, `video/src/Narrado.tsx` y `video/src/componentes/` (`TextoFrase` con autoajuste, `Subtitulos`, `EscenaImagen`, `Tarjeta`, `Logo`).
 - `video/scripts/render.ts` — orquestador: valida el guion, resuelve imágenes, genera voz, renderiza y normaliza el audio con `loudnorm` de ffmpeg (`estilo.audio`). Si un video del lote falla, sigue con los demás.
 - `video/scripts/voz.py` — edge-tts. Los tiempos por palabra vienen del propio TTS, **sin Whisper**. Deja MP3 + JSON (`Caption[]`) en `video/public/generado/<id>_<idioma>/`.

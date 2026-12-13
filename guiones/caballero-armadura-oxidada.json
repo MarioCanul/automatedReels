@@ -3,6 +3,7 @@
   "idioma": "es",
   "id": "caballero-armadura-oxidada",
   "orientaciones": ["vertical"],
+  "duracionObjetivo": 90,
   "personajes": {
     "Caballero": "a middle-aged man with short messy brown hair, a short brown beard, tired kind brown eyes and a strong build",
     "Merlin": "a very old wizard with a long flowing white beard, a deep blue hooded robe and a gnarled wooden staff, gentle wise smile"

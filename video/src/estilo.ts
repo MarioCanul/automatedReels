@@ -33,6 +33,7 @@ export const estilo = {
     es: 'es-MX-JorgeNeural', // voces de edge-tts; listar con: edge-tts --list-voices
     en: 'en-US-ChristopherNeural',
     velocidad: '+0%',
+    palabrasPorMinuto: {es: 150, en: 150}, // medido con las voces de edge-tts; estima la duración antes de generar
   },
   subtitulos: {
     tamano: 72,
@@ -77,11 +78,13 @@ export const estilo = {
   },
   narrado: {
     // historias y resúmenes
-    musica: 'musica/musica.mp3',
+    // archivo o carpeta (relativa a public/): de una carpeta se encadenan sus pistas, rotadas según el id
+    musica: 'musica',
     volumenMusica: 0.12, // la música queda por debajo de la voz
     zoom: 0.12, // Ken Burns: acercamiento total durante cada escena
     fundidoFrames: 12, // entrada de cada escena desde negro
     pausaMs: 400, // silencio tras la voz de cada escena
+    fundidoMusicaFrames: 45, // fundido cruzado entre pistas (y en cada vuelta del bucle)
   },
   audio: {
     // Volumen final de todos los videos (loudnorm de ffmpeg tras el render).
@@ -90,8 +93,9 @@ export const estilo = {
     picoDb: -1.5, // techo de picos (true peak) para que no distorsione
   },
   reel: {
-    fondo: 'fondos/fondo.mp4',
-    musica: 'musica/musica.mp3',
+    // archivo o carpeta: de una carpeta, cada item del lote toma el siguiente archivo
+    fondo: 'fondos',
+    musica: 'musica',
     duracionMax: 10, // segundos; se recorta a la duración del fondo si es menor
   },
 } as const;

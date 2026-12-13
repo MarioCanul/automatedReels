@@ -32,7 +32,7 @@ Para generar imágenes con IA, copia `.env.example` como `.env` y rellena al men
 
 ## Uso
 
-1. Pon tus medios: videos de fondo en `fondos/`, música en `musica/musica.mp3`, logo en `assets/logo.png`.
+1. Pon tus medios: música por ánimo en `musica/<animo>/` (por ejemplo `musica/epica/`, `musica/calma/`; pistas de 2–4 min), videos de fondo por tema en `fondos/<tema>/` y el logo en `assets/logo.png`. En el guion, `musica` y `fondo` pueden ser una carpeta: los narrados encadenan sus pistas con fundido y los reels alternan archivos.
 2. Escribe un guion en `guiones/` (ver ejemplos: `ejemplo-reels.json`, `prueba-historia.json`, `prueba-resumen.json`).
 3. Renderiza:
 

@@ -1,5 +1,5 @@
 import React from 'react';
-import {AbsoluteFill, Audio, Sequence, staticFile} from 'remotion';
+import {AbsoluteFill, Audio, Sequence, staticFile, useVideoConfig} from 'remotion';
 import {estilo} from './estilo.ts';
 import type {EscenaNarrada, PropsNarrado} from './esquema.ts';
 import {EscenaImagen} from './componentes/EscenaImagen.tsx';
@@ -12,9 +12,32 @@ const Visual: React.FC<{escena: EscenaNarrada; frames: number}> = ({escena, fram
   return <Tarjeta titulo={escena.titulo ?? ''} subtitulo={escena.subtitulo} portada={escena.imagen} />;
 };
 
+/** Pistas encadenadas en ciclo hasta cubrir el video, con fundido cruzado entre una y la siguiente. */
+const Musica: React.FC<{pistas: string[]; frames: number[]}> = ({pistas, frames}) => {
+  const {durationInFrames} = useVideoConfig();
+  const {volumenMusica, fundidoMusicaFrames} = estilo.narrado;
+  const tramos = [];
+  for (let i = 0, desde = 0; desde < durationInFrames; i++) {
+    const largo = frames[i % pistas.length];
+    if (largo < 2) throw new Error(`La pista ${pistas[i % pistas.length]} es demasiado corta`);
+    const fundido = Math.min(fundidoMusicaFrames, Math.floor(largo / 2));
+    tramos.push({src: pistas[i % pistas.length], desde, largo, fundido});
+    desde += largo - fundido;
+  }
+  return (
+    <>
+      {tramos.map(({src, desde, largo, fundido}, i) => (
+        <Sequence key={i} from={desde} durationInFrames={largo} layout="none">
+          <Audio src={staticFile(src)} volume={(f) => volumenMusica * Math.min(1, f / fundido, (largo - f) / fundido)} />
+        </Sequence>
+      ))}
+    </>
+  );
+};
+
 /** Historias y resúmenes: escenas con voz (imagen, portada o capítulo) en secuencia, con música de fondo. */
-export const Narrado: React.FC<PropsNarrado> = ({musica, escenas, cargado}) => {
-  if (!cargado) throw new Error('Video narrado sin datos cargados (calculateMetadata no se ejecutó)');
+export const Narrado: React.FC<PropsNarrado> = ({musica, escenas, cargado, musicaFrames}) => {
+  if (!cargado || !musicaFrames) throw new Error('Video narrado sin datos cargados (calculateMetadata no se ejecutó)');
   let desde = 0;
   return (
     <AbsoluteFill style={{backgroundColor: 'black'}}>
@@ -31,7 +54,7 @@ export const Narrado: React.FC<PropsNarrado> = ({musica, escenas, cargado}) => {
           </Sequence>
         );
       })}
-      <Audio src={staticFile(musica)} volume={estilo.narrado.volumenMusica} loop />
+      <Musica pistas={musica} frames={musicaFrames} />
       <Logo />
     </AbsoluteFill>
   );

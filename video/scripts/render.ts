@@ -11,6 +11,7 @@ import {renderMedia, selectComposition} from '@remotion/renderer';
 import {estilo} from '../src/estilo.ts';
 import {esquemaGuion, type GuionHistoria, type GuionReels, type GuionResumen} from '../src/esquema.ts';
 import {expandirPersonajes, generarImagen, prepararProveedores, promptCompleto} from './imagenes.ts';
+import {AUDIO, VIDEO, estimarSegundos, listarMedios, rotar} from './recursos.ts';
 
 const dirVideo = path.resolve(import.meta.dirname, '..');
 const dirPublic = path.join(dirVideo, 'public');
@@ -36,13 +37,24 @@ const guion = leido.data;
 type Trabajo = {id: 'Reel' | 'Narrado' | 'NarradoHorizontal'; inputProps: Record<string, unknown>; nombre: string; descripcion: string};
 type Orientacion = 'vertical' | 'horizontal';
 
-const trabajosReels = (g: GuionReels): Trabajo[] =>
-  g.items.map((item, i) => ({
+const trabajosReels = (g: GuionReels): Trabajo[] => {
+  // De una carpeta, el item i toma el archivo i de la lista rotada: un lote alterna fondos y pistas.
+  const elegir = (ruta: string, extensiones: string[], i: number) => {
+    const lista = rotar(listarMedios(dirPublic, ruta, extensiones), g.prefijo);
+    return lista[i % lista.length];
+  };
+  return g.items.map((item, i) => ({
     id: 'Reel',
     nombre: `${g.prefijo}_${String(i + 1).padStart(2, '0')}.mp4`,
     descripcion: `"${item.texto}"`,
-    inputProps: {texto: item.texto, fondo: g.fondo, musica: g.musica, duracionMax: g.duracionMax},
+    inputProps: {
+      texto: item.texto,
+      fondo: elegir(item.fondo ?? g.fondo, VIDEO, i),
+      musica: elegir(item.musica ?? g.musica, AUDIO, i),
+      duracionMax: g.duracionMax,
+    },
   }));
+};
 
 /** Escena con voz antes de resolver imágenes y audio. */
 type EscenaPlana = {
@@ -110,15 +122,31 @@ const planificarImagenes = (g: GuionHistoria | GuionResumen, escenas: EscenaPlan
       return {relativa: e.imagen};
     }
     if (!e.prompt) return {}; // tarjeta de capítulo o portada sin imagen
-    const prompt = expandirPersonajes(e.prompt, g.personajes);
+    const expandido = expandirPersonajes(e.prompt, g.personajes);
+    const prompt = g.ambientacion ? `${expandido.replace(/\.\s*$/, '')}. Setting: ${g.ambientacion}` : expandido;
     const hash = createHash('sha1').update(`${promptCompleto(prompt)}|${tamano.ancho}x${tamano.alto}|${estilo.imagenes.semilla}|${estilo.imagenes.pasos}`).digest('hex').slice(0, 10);
     return {relativa: `escenas/${g.id}/${String(i + 1).padStart(2, '0')}_${hash}.jpg`, generar: {prompt, tamano, escena: i + 1}};
   });
 };
 
+/** Estima la duración por palabras antes de pagar imágenes y avisa si se aleja más de un 15 % del objetivo. */
+const avisarDuracion = (g: GuionHistoria | GuionResumen, escenas: EscenaPlana[]) => {
+  const estimado = estimarSegundos(escenas.map((e) => e.texto), g.idioma);
+  const objetivo = g.duracionObjetivo;
+  if (!objetivo) return console.log(`Duración estimada: ~${Math.round(estimado)} s`);
+  const fuera = Math.abs(estimado - objetivo) / objetivo > 0.15;
+  const palabras = Math.round(((objetivo - (escenas.length * estilo.narrado.pausaMs) / 1000) / 60) * estilo.voz.palabrasPorMinuto[g.idioma]);
+  console.log(
+    `${fuera ? '⚠ ' : ''}Duración estimada: ~${Math.round(estimado)} s (objetivo ${objetivo} s)` +
+      (fuera ? `: ajusta el texto a unas ${palabras} palabras` : ''),
+  );
+};
+
 const trabajosNarrados = async (g: GuionHistoria | GuionResumen): Promise<Trabajo[]> => {
   const escenas = g.formato === 'historia' ? escenasHistoria(g) : escenasResumen(g);
   const orientaciones: Orientacion[] = g.formato === 'resumen' ? g.orientaciones : ['vertical'];
+  const musica = rotar(listarMedios(dirPublic, g.musica, AUDIO), g.id);
+  avisarDuracion(g, escenas);
   const imagenes = new Map(orientaciones.map((o) => [o, planificarImagenes(g, escenas, o)] as const));
 
   // imágenes primero: si falla un proveedor no se gasta tiempo en la voz.
@@ -137,7 +165,7 @@ const trabajosNarrados = async (g: GuionHistoria | GuionResumen): Promise<Trabaj
     nombre: g.formato === 'resumen' ? `${g.id}_${g.idioma}_${o}.mp4` : `${g.id}_${g.idioma}.mp4`,
     descripcion: `${escenas.length} escena(s), ${o}`,
     inputProps: {
-      musica: g.musica,
+      musica,
       escenas: escenas.map((e, i) => ({
         tipo: e.tipo,
         imagen: imagenes.get(o)![i].relativa,
@@ -186,6 +214,7 @@ for (const [i, t] of trabajos.entries()) {
   try {
     const composition = await selectComposition({serveUrl, id: t.id, inputProps: t.inputProps});
     await renderMedia({composition, serveUrl, codec: 'h264', outputLocation: temporal, inputProps: t.inputProps});
+    console.log(`  duración real: ${(composition.durationInFrames / composition.fps).toFixed(1)} s`);
     normalizarAudio(temporal, path.join(salida, t.nombre));
     exitos++;
   } catch (e) {

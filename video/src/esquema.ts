@@ -21,13 +21,19 @@ export const esquemaGuionReels = z.object({
   fondo: z.string().min(1).default(estilo.reel.fondo),
   musica: z.string().min(1).default(estilo.reel.musica),
   duracionMax: z.number().positive().default(estilo.reel.duracionMax),
-  items: z.array(z.object({texto: z.string().trim().min(1)})).min(1),
+  items: z
+    .array(z.object({texto: z.string().trim().min(1), fondo: z.string().min(1).optional(), musica: z.string().min(1).optional()}))
+    .min(1),
 });
 export type GuionReels = z.infer<typeof esquemaGuionReels>;
 
 const slug = z.string().regex(/^[a-z0-9-]+$/, 'solo minúsculas, números y -');
 const personajes = z.record(z.string(), z.string().trim().min(1)).default({});
 const orientacion = z.enum(['vertical', 'horizontal']);
+// Época, lugar y paleta del mundo, en inglés: se añade a todos los prompts del video para que sea homogéneo.
+const ambientacion = z.string().trim().min(1).optional();
+// Segundos deseados: el render estima la duración por palabras y avisa si se desvía (no bloquea).
+const duracionObjetivo = z.number().positive().optional();
 
 /** Escena con voz: usa `imagen` (ruta relativa a video/public/) o la genera desde `prompt`. */
 const escenaGuion = z
@@ -44,6 +50,8 @@ export const esquemaGuionHistoria = z.object({
   idioma: z.enum(['es', 'en']),
   id: slug, // salida/<id>_<idioma>.mp4; las imágenes generadas se comparten entre idiomas
   musica: z.string().min(1).default(estilo.narrado.musica),
+  duracionObjetivo,
+  ambientacion,
   personajes, // {Nombre} en un prompt se sustituye por su descripción visual fija
   escenas: z.array(escenaGuion).min(1),
 });
@@ -56,6 +64,8 @@ export const esquemaGuionResumen = z.object({
   id: slug, // salida/<id>_<idioma>_<orientacion>.mp4
   orientaciones: z.array(orientacion).min(1).default(['vertical']),
   musica: z.string().min(1).default(estilo.narrado.musica),
+  duracionObjetivo,
+  ambientacion,
   personajes, // {Nombre} en un prompt se sustituye por su descripción visual fija
   libro: z.object({
     titulo: z.string().trim().min(1),
@@ -77,7 +87,7 @@ export const esquemaGuion = z.discriminatedUnion('formato', [
 
 /** Props de las composiciones narradas (Narrado y NarradoHorizontal). `cargado` lo rellena calculateMetadata. */
 export const esquemaNarrado = z.object({
-  musica: z.string().min(1),
+  musica: z.array(z.string().min(1)).min(1), // pistas que se encadenan en orden, en ciclo
   escenas: z
     .array(
       z.object({
@@ -91,6 +101,7 @@ export const esquemaNarrado = z.object({
     )
     .min(1),
   cargado: z.array(z.object({frames: z.number(), subtitulos: z.array(z.custom<Caption>())})).optional(),
+  musicaFrames: z.array(z.number()).optional(), // duración de cada pista; la rellena calculateMetadata
 });
 export type PropsNarrado = z.infer<typeof esquemaNarrado>;
 export type EscenaNarrada = PropsNarrado['escenas'][number];

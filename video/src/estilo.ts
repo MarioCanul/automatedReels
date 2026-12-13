@@ -77,6 +77,12 @@ export const estilo = {
     fundidoFrames: 12, // entrada de cada escena desde negro
     pausaMs: 400, // silencio tras la voz de cada escena
   },
+  audio: {
+    // Volumen final de todos los videos (loudnorm de ffmpeg tras el render).
+    // -14 LUFS es la referencia de YouTube, TikTok e Instagram.
+    lufs: -14,
+    picoDb: -1.5, // techo de picos (true peak) para que no distorsione
+  },
   reel: {
     fondo: 'fondos/fondo.mp4',
     musica: 'musica/musica.mp3',

@@ -3,6 +3,7 @@
 import {spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import {z} from 'zod';
 import {bundle} from '@remotion/bundler';
@@ -167,21 +168,31 @@ const total = trabajos.length;
 let exitos = 0;
 console.log(`Se generarán ${total} video(s) desde ${rutaGuion}.\n`);
 
+/** Lleva la mezcla al volumen de estilo.audio; el video se copia sin recodificar. */
+const normalizarAudio = (entrada: string, destino: string) => {
+  const {lufs, picoDb} = estilo.audio;
+  const r = spawnSync(
+    'ffmpeg',
+    ['-v', 'error', '-y', '-i', entrada, '-c:v', 'copy', '-af', `loudnorm=I=${lufs}:TP=${picoDb}:LRA=11`,
+      '-ar', '48000', '-c:a', 'aac', '-b:a', '192k', destino],
+    {stdio: ['ignore', 'inherit', 'inherit']},
+  );
+  if (r.status !== 0) throw new Error(`ffmpeg no pudo normalizar el audio (${r.error?.message ?? `código ${r.status}`})`);
+};
+
 for (const [i, t] of trabajos.entries()) {
   console.log(`[${i + 1}/${total}] generando ${t.nombre}: ${t.descripcion}`);
+  const temporal = path.join(os.tmpdir(), `misreels-${process.pid}-${t.nombre}`);
   try {
     const composition = await selectComposition({serveUrl, id: t.id, inputProps: t.inputProps});
-    await renderMedia({
-      composition,
-      serveUrl,
-      codec: 'h264',
-      outputLocation: path.join(salida, t.nombre),
-      inputProps: t.inputProps,
-    });
+    await renderMedia({composition, serveUrl, codec: 'h264', outputLocation: temporal, inputProps: t.inputProps});
+    normalizarAudio(temporal, path.join(salida, t.nombre));
     exitos++;
   } catch (e) {
     // no abortar todo el lote por un video
     console.error(`  [error] No se pudo generar ${t.nombre}: ${e instanceof Error ? e.message : e}`);
+  } finally {
+    fs.rmSync(temporal, {force: true});
   }
 }
 

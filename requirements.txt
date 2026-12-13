@@ -1,8 +1,1 @@
-moviepy==2.2.1
-pillow==11.3.0
-numpy==2.4.6
-imageio==2.37.3
-imageio-ffmpeg==0.6.0
-pyyaml==6.0.2
-fonttools==4.63.0 # solo para generar fuentes estáticas (Bold) desde las variables
-edge-tts==7.4.2 # voz y tiempos por palabra para las historias (video/scripts/voz.py)
+edge-tts==7.4.2 # voz y tiempos por palabra (video/scripts/voz.py)

@@ -1,0 +1,96 @@
+// Esquemas de los guiones. Claude solo escribe JSON que cumpla estos esquemas:
+// si no valida, no se renderiza.
+import {z} from 'zod';
+import type {Caption} from '@remotion/captions';
+import {estilo} from './estilo.ts';
+
+/** Props de la composición Reel (un video). */
+export const esquemaReel = z.object({
+  texto: z.string().trim().min(1),
+  fondo: z.string().min(1),
+  musica: z.string().min(1),
+  duracionMax: z.number().positive(),
+});
+export type PropsReel = z.infer<typeof esquemaReel>;
+
+/** Guion de un lote de reels de frase: un MP4 por item. */
+export const esquemaGuionReels = z.object({
+  formato: z.literal('reel'),
+  idioma: z.enum(['es', 'en']),
+  prefijo: z.string().regex(/^[\w-]+$/, 'solo letras, números, _ o -'),
+  fondo: z.string().min(1).default(estilo.reel.fondo),
+  musica: z.string().min(1).default(estilo.reel.musica),
+  duracionMax: z.number().positive().default(estilo.reel.duracionMax),
+  items: z.array(z.object({texto: z.string().trim().min(1)})).min(1),
+});
+export type GuionReels = z.infer<typeof esquemaGuionReels>;
+
+const slug = z.string().regex(/^[a-z0-9-]+$/, 'solo minúsculas, números y -');
+const personajes = z.record(z.string(), z.string().trim().min(1)).default({});
+const orientacion = z.enum(['vertical', 'horizontal']);
+
+/** Escena con voz: usa `imagen` (ruta relativa a video/public/) o la genera desde `prompt`. */
+const escenaGuion = z
+  .object({
+    texto: z.string().trim().min(1), // lo que dice la voz (y los subtítulos)
+    imagen: z.string().min(1).optional(),
+    prompt: z.string().trim().min(1).optional(), // solo el contenido; el estilo lo añade estilo.imagenes
+  })
+  .refine((e) => e.imagen || e.prompt, 'cada escena necesita "imagen" o "prompt"');
+
+/** Guion de una historia narrada: una escena = un párrafo de voz + una imagen. */
+export const esquemaGuionHistoria = z.object({
+  formato: z.literal('historia'),
+  idioma: z.enum(['es', 'en']),
+  id: slug, // salida/<id>_<idioma>.mp4; las imágenes generadas se comparten entre idiomas
+  musica: z.string().min(1).default(estilo.narrado.musica),
+  personajes, // {Nombre} en un prompt se sustituye por su descripción visual fija
+  escenas: z.array(escenaGuion).min(1),
+});
+export type GuionHistoria = z.infer<typeof esquemaGuionHistoria>;
+
+/** Guion de un resumen de libro: portada + capítulos con sus escenas. */
+export const esquemaGuionResumen = z.object({
+  formato: z.literal('resumen'),
+  idioma: z.enum(['es', 'en']),
+  id: slug, // salida/<id>_<idioma>_<orientacion>.mp4
+  orientaciones: z.array(orientacion).min(1).default(['vertical']),
+  musica: z.string().min(1).default(estilo.narrado.musica),
+  personajes, // {Nombre} en un prompt se sustituye por su descripción visual fija
+  libro: z.object({
+    titulo: z.string().trim().min(1),
+    autor: z.string().trim().min(1),
+    portada: z.string().min(1).optional(), // imagen de la portada, relativa a video/public/
+    intro: z.string().trim().min(1), // lo que dice la voz sobre la portada
+  }),
+  capitulos: z
+    .array(z.object({titulo: z.string().trim().min(1), escenas: z.array(escenaGuion).min(1)}))
+    .min(1),
+});
+export type GuionResumen = z.infer<typeof esquemaGuionResumen>;
+
+export const esquemaGuion = z.discriminatedUnion('formato', [
+  esquemaGuionReels,
+  esquemaGuionHistoria,
+  esquemaGuionResumen,
+]);
+
+/** Props de las composiciones narradas (Narrado y NarradoHorizontal). `cargado` lo rellena calculateMetadata. */
+export const esquemaNarrado = z.object({
+  musica: z.string().min(1),
+  escenas: z
+    .array(
+      z.object({
+        tipo: z.enum(['imagen', 'portada', 'capitulo']),
+        imagen: z.string().optional(), // obligatoria en tipo imagen
+        titulo: z.string().optional(), // portada y capítulo
+        subtitulo: z.string().optional(), // autor o "Capítulo N"
+        audio: z.string(),
+        subtitulos: z.string(),
+      }),
+    )
+    .min(1),
+  cargado: z.array(z.object({frames: z.number(), subtitulos: z.array(z.custom<Caption>())})).optional(),
+});
+export type PropsNarrado = z.infer<typeof esquemaNarrado>;
+export type EscenaNarrada = PropsNarrado['escenas'][number];

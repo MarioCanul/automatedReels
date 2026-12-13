@@ -1,0 +1,200 @@
+// Renderiza un guion JSON (validado con zod) a MP4 en salida/.
+// Uso: npm run render -- <ruta/al/guion.json>
+import {spawnSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import {z} from 'zod';
+import {bundle} from '@remotion/bundler';
+import {renderMedia, selectComposition} from '@remotion/renderer';
+import {estilo} from '../src/estilo.ts';
+import {esquemaGuion, type GuionHistoria, type GuionReels, type GuionResumen} from '../src/esquema.ts';
+import {expandirPersonajes, generarImagen, prepararProveedores, promptCompleto} from './imagenes.ts';
+
+const dirVideo = path.resolve(import.meta.dirname, '..');
+const dirPublic = path.join(dirVideo, 'public');
+const salida = path.resolve(dirVideo, '..', 'salida');
+const python = path.resolve(dirVideo, '..', 'venv', 'Scripts', 'python.exe');
+
+const arg = process.argv[2];
+if (!arg) {
+  console.error('Uso: npm run render -- <guion.json>');
+  process.exit(1);
+}
+// npm cambia el cwd a video/: resolver contra la carpeta desde donde se llamó.
+const rutaGuion = path.resolve(process.env.INIT_CWD ?? process.cwd(), arg);
+
+const leido = esquemaGuion.safeParse(JSON.parse(fs.readFileSync(rutaGuion, 'utf8')));
+if (!leido.success) {
+  console.error(`Guion inválido (${rutaGuion}):\n${z.prettifyError(leido.error)}`);
+  process.exit(1);
+}
+const guion = leido.data;
+
+/** Un video a renderizar: composición + props + archivo de salida. */
+type Trabajo = {id: 'Reel' | 'Narrado' | 'NarradoHorizontal'; inputProps: Record<string, unknown>; nombre: string; descripcion: string};
+type Orientacion = 'vertical' | 'horizontal';
+
+const trabajosReels = (g: GuionReels): Trabajo[] =>
+  g.items.map((item, i) => ({
+    id: 'Reel',
+    nombre: `${g.prefijo}_${String(i + 1).padStart(2, '0')}.mp4`,
+    descripcion: `"${item.texto}"`,
+    inputProps: {texto: item.texto, fondo: g.fondo, musica: g.musica, duracionMax: g.duracionMax},
+  }));
+
+/** Escena con voz antes de resolver imágenes y audio. */
+type EscenaPlana = {
+  tipo: 'imagen' | 'portada' | 'capitulo';
+  texto: string;
+  imagen?: string;
+  prompt?: string;
+  titulo?: string;
+  subtitulo?: string;
+};
+
+const escenasHistoria = (g: GuionHistoria): EscenaPlana[] => g.escenas.map((e) => ({tipo: 'imagen', ...e}));
+
+const escenasResumen = (g: GuionResumen): EscenaPlana[] => [
+  {tipo: 'portada', texto: g.libro.intro, imagen: g.libro.portada, titulo: g.libro.titulo, subtitulo: g.libro.autor},
+  ...g.capitulos.flatMap((c, i): EscenaPlana[] => {
+    const etiqueta = `${estilo.tarjetas.etiquetaCapitulo[g.idioma]} ${i + 1}`;
+    return [
+      {tipo: 'capitulo', texto: `${etiqueta}. ${c.titulo}`, titulo: c.titulo, subtitulo: etiqueta},
+      ...c.escenas.map((e): EscenaPlana => ({tipo: 'imagen', ...e})),
+    ];
+  }),
+];
+
+/** Genera voz + subtítulos (edge-tts) de todas las escenas; devuelve las rutas relativas a public/. */
+const generarVoz = (g: GuionHistoria | GuionResumen, escenas: EscenaPlana[]) => {
+  const carpeta = `generado/${g.id}_${g.idioma}`;
+  const rutas = escenas.map((_, i) => {
+    const n = String(i + 1).padStart(2, '0');
+    return {audio: `${carpeta}/${n}.mp3`, subtitulos: `${carpeta}/${n}.json`};
+  });
+  console.log(`Generando voz (${estilo.voz[g.idioma]}) para ${escenas.length} escena(s)...`);
+  const tareas = {
+    voz: estilo.voz[g.idioma],
+    velocidad: estilo.voz.velocidad,
+    escenas: escenas.map((e, i) => ({
+      texto: e.texto,
+      mp3: path.join(dirPublic, rutas[i].audio),
+      json: path.join(dirPublic, rutas[i].subtitulos),
+    })),
+  };
+  const r = spawnSync(python, [path.join(dirVideo, 'scripts', 'voz.py')], {
+    input: JSON.stringify(tareas),
+    stdio: ['pipe', 'inherit', 'inherit'],
+  });
+  if (r.status !== 0) throw new Error(`Falló la generación de voz (código ${r.status ?? r.error?.message})`);
+  return rutas;
+};
+
+/** Imagen de una escena en una orientación: ruta relativa a public/ y, si sale de un prompt, cómo generarla. */
+type ImagenPlan = {relativa?: string; generar?: {prompt: string; tamano: {ancho: number; alto: number}; escena: number}};
+
+/**
+ * Decide la imagen de cada escena para una orientación: la dada o una generada desde el prompt.
+ * Las generadas se guardan por id (compartidas entre idiomas) con un hash del prompt final:
+ * si cambia el prompt, el personaje o el estilo, se regenera; si no, se reutiliza sin pagar.
+ */
+const planificarImagenes = (g: GuionHistoria | GuionResumen, escenas: EscenaPlana[], orientacion: Orientacion): ImagenPlan[] => {
+  const tamano = estilo.imagenes[orientacion];
+  return escenas.map((e, i): ImagenPlan => {
+    if (e.imagen) {
+      if (!fs.existsSync(path.join(dirPublic, e.imagen))) {
+        throw new Error(`No existe la imagen de la escena ${i + 1}: ${path.join(dirPublic, e.imagen)}`);
+      }
+      return {relativa: e.imagen};
+    }
+    if (!e.prompt) return {}; // tarjeta de capítulo o portada sin imagen
+    const prompt = expandirPersonajes(e.prompt, g.personajes);
+    const hash = createHash('sha1').update(`${promptCompleto(prompt)}|${tamano.ancho}x${tamano.alto}|${estilo.imagenes.semilla}|${estilo.imagenes.pasos}`).digest('hex').slice(0, 10);
+    return {relativa: `escenas/${g.id}/${String(i + 1).padStart(2, '0')}_${hash}.jpg`, generar: {prompt, tamano, escena: i + 1}};
+  });
+};
+
+const trabajosNarrados = async (g: GuionHistoria | GuionResumen): Promise<Trabajo[]> => {
+  const escenas = g.formato === 'historia' ? escenasHistoria(g) : escenasResumen(g);
+  const orientaciones: Orientacion[] = g.formato === 'resumen' ? g.orientaciones : ['vertical'];
+  const imagenes = new Map(orientaciones.map((o) => [o, planificarImagenes(g, escenas, o)] as const));
+
+  // imágenes primero: si falla un proveedor no se gasta tiempo en la voz.
+  // El saldo de fal se consulta una sola vez, con el número de imágenes que de verdad faltan.
+  const porGenerar = orientaciones.flatMap((o) => imagenes.get(o)!.filter((p) => p.generar).map((p) => ({...p, o})));
+  const nuevas = porGenerar.filter((p) => !fs.existsSync(path.join(dirPublic, p.relativa!))).length;
+  const estado = await prepararProveedores(nuevas);
+  for (const p of porGenerar) {
+    const usado = await generarImagen(p.generar!.prompt, p.generar!.tamano, path.join(dirPublic, p.relativa!), {estado});
+    console.log(`  imagen ${p.generar!.escena} (${p.o}): ${usado === 'cache' ? 'reutilizada' : `generada con ${usado}`}`);
+  }
+  const audios = generarVoz(g, escenas);
+
+  return orientaciones.map((o) => ({
+    id: o === 'horizontal' ? 'NarradoHorizontal' : 'Narrado',
+    nombre: g.formato === 'resumen' ? `${g.id}_${g.idioma}_${o}.mp4` : `${g.id}_${g.idioma}.mp4`,
+    descripcion: `${escenas.length} escena(s), ${o}`,
+    inputProps: {
+      musica: g.musica,
+      escenas: escenas.map((e, i) => ({
+        tipo: e.tipo,
+        imagen: imagenes.get(o)![i].relativa,
+        titulo: e.titulo,
+        subtitulo: e.subtitulo,
+        ...audios[i],
+      })),
+    },
+  }));
+};
+
+let trabajos: Trabajo[];
+try {
+  trabajos = guion.formato === 'reel' ? trabajosReels(guion) : await trabajosNarrados(guion);
+} catch (e) {
+  console.error(`[error] ${e instanceof Error ? e.message : e}`);
+  process.exit(1);
+}
+
+console.log('Preparando bundle de Remotion...');
+const serveUrl = await bundle({
+  entryPoint: path.join(dirVideo, 'src', 'index.ts'),
+  rootDir: dirVideo,
+});
+fs.mkdirSync(salida, {recursive: true});
+
+const total = trabajos.length;
+let exitos = 0;
+console.log(`Se generarán ${total} video(s) desde ${rutaGuion}.\n`);
+
+/** Lleva la mezcla al volumen de estilo.audio; el video se copia sin recodificar. */
+const normalizarAudio = (entrada: string, destino: string) => {
+  const {lufs, picoDb} = estilo.audio;
+  const r = spawnSync(
+    'ffmpeg',
+    ['-v', 'error', '-y', '-i', entrada, '-c:v', 'copy', '-af', `loudnorm=I=${lufs}:TP=${picoDb}:LRA=11`,
+      '-ar', '48000', '-c:a', 'aac', '-b:a', '192k', destino],
+    {stdio: ['ignore', 'inherit', 'inherit']},
+  );
+  if (r.status !== 0) throw new Error(`ffmpeg no pudo normalizar el audio (${r.error?.message ?? `código ${r.status}`})`);
+};
+
+for (const [i, t] of trabajos.entries()) {
+  console.log(`[${i + 1}/${total}] generando ${t.nombre}: ${t.descripcion}`);
+  const temporal = path.join(os.tmpdir(), `misreels-${process.pid}-${t.nombre}`);
+  try {
+    const composition = await selectComposition({serveUrl, id: t.id, inputProps: t.inputProps});
+    await renderMedia({composition, serveUrl, codec: 'h264', outputLocation: temporal, inputProps: t.inputProps});
+    normalizarAudio(temporal, path.join(salida, t.nombre));
+    exitos++;
+  } catch (e) {
+    // no abortar todo el lote por un video
+    console.error(`  [error] No se pudo generar ${t.nombre}: ${e instanceof Error ? e.message : e}`);
+  } finally {
+    fs.rmSync(temporal, {force: true});
+  }
+}
+
+console.log(`\nListo: ${exitos}/${total} video(s) generados en ${salida}`);
+process.exitCode = exitos === total ? 0 : 1;

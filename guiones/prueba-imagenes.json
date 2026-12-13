@@ -1,0 +1,18 @@
+{
+  "formato": "historia",
+  "idioma": "es",
+  "id": "prueba-imagenes",
+  "personajes": {
+    "Marco": "a rugged man in his fifties, short grey hair, grey stubble beard, scar over left eyebrow, olive green headband, sleeveless black tactical vest, bandaged forearms"
+  },
+  "escenas": [
+    {
+      "texto": "Marco llevaba tres días caminando por la selva.",
+      "prompt": "{Marco} walking toward the viewer along a muddy path in an ancient jungle with twisted roots and giant ferns, sunset glow behind him, full body shot"
+    },
+    {
+      "texto": "Esa noche encontró refugio en una vieja cabaña.",
+      "prompt": "{Marco} resting inside a rusty corrugated-metal hut with hanging dried herbs and glowing lanterns, a pot boiling on a small stove, medium shot"
+    }
+  ]
+}

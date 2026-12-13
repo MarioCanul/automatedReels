@@ -1,0 +1,173 @@
+// Genera imágenes de escena con una cadena de proveedores (estilo.imagenes.proveedores):
+// si uno falla (cuota, saldo, sin credenciales) se prueba el siguiente. Todos reciben
+// el mismo prompt con el prefijo/sufijo de estilo fijo, para que el estilo no varíe.
+// Credenciales por variables de entorno (o .env): FAL_KEY, FAL_BILLING_KEY (opcional, solo para el saldo),
+// CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN.
+import fs from 'node:fs';
+import path from 'node:path';
+import {estilo} from '../src/estilo.ts';
+
+type Proveedor = (prompt: string, ancho: number, alto: number, semilla: number) => Promise<Uint8Array>;
+type Entorno = Record<string, string | undefined>;
+
+// Sin "parameter properties" (constructor(readonly x)): Node solo quita tipos y no las admite.
+class ErrorHttp extends Error {
+  status: number;
+  constructor(mensaje: string, status: number) {
+    super(mensaje);
+    this.status = status;
+  }
+}
+
+const exigirOk = async (r: Response, quien: string) => {
+  if (!r.ok) throw new ErrorHttp(`${quien} HTTP ${r.status}: ${(await r.text()).slice(0, 200)}`, r.status);
+  return r;
+};
+
+// Errores que no se arreglan reintentando en el mismo render (credenciales, saldo, permisos).
+const ERRORES_DE_CUENTA = new Set([401, 402, 403]);
+
+const crearProveedores = (f: typeof fetch, env: Entorno): Record<string, Proveedor | null> => ({
+  // FLUX.1 schnell en fal.ai (~$0.003 por megapíxel).
+  fal: env.FAL_KEY
+    ? async (prompt, ancho, alto, semilla) => {
+        const r = await exigirOk(
+          await f('https://fal.run/fal-ai/flux-1/schnell', {
+            method: 'POST',
+            headers: {Authorization: `Key ${env.FAL_KEY}`, 'Content-Type': 'application/json'},
+            body: JSON.stringify({prompt, image_size: {width: ancho, height: alto}, seed: semilla, num_images: 1, num_inference_steps: estilo.imagenes.pasos}),
+          }),
+          'fal',
+        );
+        const {images} = (await r.json()) as {images?: {url: string}[]};
+        if (!images?.[0]?.url) throw new Error('fal no devolvió ninguna imagen');
+        const img = await exigirOk(await f(images[0].url), 'fal (descarga)');
+        return new Uint8Array(await img.arrayBuffer());
+      }
+    : null,
+  // FLUX.1 schnell en Cloudflare Workers AI (10 000 neuronas gratis al día).
+  // shortcut: este modelo no acepta tamaño ni semilla (sale cuadrada y se recorta al encuadre);
+  // pasar a flux-2-klein cuando se documenten sus campos multipart.
+  cloudflare:
+    env.CLOUDFLARE_ACCOUNT_ID && env.CLOUDFLARE_API_TOKEN
+      ? async (prompt) => {
+          const url = `https://api.cloudflare.com/client/v4/accounts/${env.CLOUDFLARE_ACCOUNT_ID}/ai/run/@cf/black-forest-labs/flux-1-schnell`;
+          const r = await exigirOk(
+            await f(url, {
+              method: 'POST',
+              headers: {Authorization: `Bearer ${env.CLOUDFLARE_API_TOKEN}`, 'Content-Type': 'application/json'},
+              body: JSON.stringify({prompt, steps: estilo.imagenes.pasos}),
+            }),
+            'cloudflare',
+          );
+          const j = (await r.json()) as {result?: {image?: string}; image?: string};
+          const b64 = j.result?.image ?? j.image;
+          if (!b64) throw new Error('cloudflare no devolvió ninguna imagen');
+          return Buffer.from(b64, 'base64');
+        }
+      : null,
+});
+
+export const promptCompleto = (prompt: string) => `${estilo.imagenes.prefijo} ${prompt}. ${estilo.imagenes.sufijo}`;
+
+/** Sustituye {Nombre} por la descripción visual fija del personaje, para que se vea igual en todas las escenas. */
+export const expandirPersonajes = (prompt: string, personajes: Record<string, string>) =>
+  prompt.replace(/\{([^}]+)\}/g, (_, nombre: string) => {
+    const descripcion = personajes[nombre];
+    if (!descripcion) throw new Error(`El prompt usa {${nombre}} pero no está definido en "personajes"`);
+    return descripcion;
+  });
+
+/** Proveedores descartados durante un render (compartido entre todas sus imágenes). */
+export type EstadoProveedores = {desactivados: Set<string>};
+type Dependencias = {fetch?: typeof fetch; env?: Entorno; log?: (m: string) => void};
+
+/**
+ * Saldo de fal en USD, o null si no se puede saber. Usa FAL_BILLING_KEY: una key aparte con el
+ * preset BILLING (solo lectura), porque la key de generar (preset API) no puede leer la facturación.
+ */
+export const consultarSaldoFal = async (f: typeof fetch, env: Entorno, log: (m: string) => void) => {
+  if (!env.FAL_BILLING_KEY) return null;
+  try {
+    const r = await f('https://api.fal.ai/v1/account/billing?expand=credits', {
+      headers: {Authorization: `Key ${env.FAL_BILLING_KEY}`},
+    });
+    if (!r.ok) {
+      log(`  [aviso] no se pudo consultar el saldo de fal (HTTP ${r.status}); ¿la key tiene el preset BILLING?`);
+      return null;
+    }
+    const saldo = ((await r.json()) as {credits?: {current_balance?: unknown}}).credits?.current_balance;
+    return typeof saldo === 'number' ? saldo : null;
+  } catch (e) {
+    log(`  [aviso] no se pudo consultar el saldo de fal (${e instanceof Error ? e.message : e})`);
+    return null;
+  }
+};
+
+/**
+ * Se llama una vez por render con el número de imágenes que hay que generar (sin las de caché).
+ * Si el saldo de fal no cubre su coste más la reserva, fal queda desactivado y se usa el siguiente proveedor.
+ */
+export const prepararProveedores = async (
+  nuevas: number,
+  {fetch: f = fetch, env = process.env as Entorno, log = console.log}: Dependencias = {},
+): Promise<EstadoProveedores> => {
+  const estado: EstadoProveedores = {desactivados: new Set()};
+  if (nuevas === 0 || !env.FAL_KEY) return estado;
+  const saldo = await consultarSaldoFal(f, env, log);
+  const necesario = nuevas * estilo.imagenes.costoFalPorImagen + estilo.imagenes.reservaFal;
+  if (saldo === null) {
+    log('  saldo fal desconocido → se intentará fal');
+  } else if (saldo < necesario) {
+    estado.desactivados.add('fal');
+    log(`  saldo fal $${saldo.toFixed(2)} insuficiente para ${nuevas} imagen(es) (hacen falta $${necesario.toFixed(2)} con la reserva) → se usa el siguiente proveedor`);
+  } else {
+    log(`  saldo fal $${saldo.toFixed(2)} → usando fal para ${nuevas} imagen(es)`);
+  }
+  return estado;
+};
+
+/**
+ * Genera la imagen en `destino` si no existe (caché: no se paga dos veces).
+ * Devuelve el proveedor usado o 'cache'. Si un proveedor falla por credenciales o saldo,
+ * queda desactivado en `estado` para el resto del render.
+ */
+export const generarImagen = async (
+  prompt: string,
+  tamano: {ancho: number; alto: number},
+  destino: string,
+  {
+    fetch: f = fetch,
+    env = process.env as Entorno,
+    log = console.log,
+    estado = {desactivados: new Set()} as EstadoProveedores,
+  }: Dependencias & {estado?: EstadoProveedores} = {},
+): Promise<string> => {
+  if (fs.existsSync(destino)) return 'cache';
+  const disponibles = crearProveedores(f, env);
+  const errores: string[] = [];
+  for (const nombre of estilo.imagenes.proveedores) {
+    const proveedor = disponibles[nombre];
+    if (!proveedor) {
+      errores.push(`${nombre}: sin credenciales`);
+      continue;
+    }
+    if (estado.desactivados.has(nombre)) {
+      errores.push(`${nombre}: desactivado en este render`);
+      continue;
+    }
+    try {
+      const bytes = await proveedor(promptCompleto(prompt), tamano.ancho, tamano.alto, estilo.imagenes.semilla);
+      fs.mkdirSync(path.dirname(destino), {recursive: true});
+      fs.writeFileSync(destino, bytes);
+      return nombre;
+    } catch (e) {
+      const mensaje = e instanceof Error ? e.message : String(e);
+      errores.push(`${nombre}: ${mensaje}`);
+      const deCuenta = e instanceof ErrorHttp && ERRORES_DE_CUENTA.has(e.status);
+      if (deCuenta) estado.desactivados.add(nombre);
+      log(`  [aviso] ${nombre} falló (${mensaje.slice(0, 80)}); ${deCuenta ? 'desactivado en este render; ' : ''}probando el siguiente proveedor`);
+    }
+  }
+  throw new Error(`Ningún proveedor pudo generar la imagen:\n  ${errores.join('\n  ')}`);
+};

@@ -1,84 +1,64 @@
 # MisReels
 
-Generador de reels verticales (9:16, 1080×1920) para redes sociales. A partir de un **video de fondo**, una **pista de música** y un **CSV con frases**, produce un MP4 profesional **por cada fila del CSV** — con texto legible (contorno + sombra), tipografía personalizable y logo/marca de agua opcional.
+Fábrica de videos para redes sociales con un **estilo único**. Desde un guion JSON genera:
 
-Construido en Python con [MoviePy](https://zulko.github.io/moviepy/) 2.x.
+- **Reels de frase** (9:16): fondo de video, música, frase con contorno y sombra, logo.
+- **Historias narradas** (9:16): imágenes por escena, voz, subtítulos palabra por palabra, música de fondo.
+- **Resúmenes de libros** (9:16 y/o 16:9): lo mismo que las historias, más portada y títulos de capítulo.
+
+En español e inglés. Construido con [Remotion](https://www.remotion.dev/) (React/TypeScript), voz con [edge-tts](https://github.com/rany2/edge-tts) e imágenes FLUX vía fal.ai o Cloudflare Workers AI.
 
 ## Requisitos
 
-- Python 3.13 (incluido en el `venv/` del proyecto)
-- FFmpeg (se instala automáticamente vía `imageio-ffmpeg`)
+- Node.js 22.18 o superior
+- ffmpeg en el PATH
+- Python 3.13 (para la voz)
 
 ## Instalación
 
 ```bash
-# Crear el entorno (si no existe)
+cd video && npm install && cd ..
 python -m venv venv
-
-# Instalar dependencias
 ./venv/Scripts/python.exe -m pip install -r requirements.txt
 ```
 
-> En macOS/Linux usa `./venv/bin/python` en lugar de `./venv/Scripts/python.exe`.
+En Windows, enlaza las carpetas de medios dentro de `video/public/` (PowerShell, desde `video/`):
+
+```powershell
+foreach ($d in "fondos","musica","assets") { New-Item -ItemType Junction -Path "public\$d" -Target "..\$d" }
+```
+
+Para generar imágenes con IA, copia `.env.example` como `.env` y rellena al menos un proveedor: fal.ai (de pago, ~$0.003 por imagen) o Cloudflare Workers AI (cuota gratis diaria). Con `FAL_BILLING_KEY` (key de fal con preset BILLING) se consulta el saldo antes de generar y, si no alcanza, se usa Cloudflare. `.env` está en `.gitignore` y `npm run render` lo carga solo.
 
 ## Uso
 
-1. Coloca uno o más videos `.mp4` en `fondos/` (se usa el primero por orden alfabético).
-2. Coloca tu música en `musica/musica.mp3` (o cambia la ruta en `config.yaml`).
-3. (Opcional) Pon una fuente `.ttf` en `assets/fonts/` y un logo en `assets/logo.png`.
-4. Escribe tus frases en `textos.csv`, una por línea bajo la columna `texto`.
-5. Genera los reels:
+1. Pon tus medios: videos de fondo en `fondos/`, música en `musica/musica.mp3`, logo en `assets/logo.png`.
+2. Escribe un guion en `guiones/` (ver ejemplos: `ejemplo-reels.json`, `prueba-historia.json`, `prueba-resumen.json`).
+3. Renderiza:
 
 ```bash
-./venv/Scripts/python.exe generar.py
+cd video
+npm run render -- ../guiones/ejemplo-reels.json
 ```
 
-Cada fila del CSV produce un archivo independiente en `salida/`: `reel_01.mp4`, `reel_02.mp4`, … (nunca se sobrescriben).
+Los videos quedan en `salida/`, con el volumen normalizado a −14 LUFS.
 
-Para usar otra configuración:
+Con Claude Code basta con pedir el video ("haz un resumen de *Meditaciones* en vertical y horizontal"): la skill `crear-video` escribe el guion, te lo enseña, renderiza y revisa el resultado.
 
-```bash
-./venv/Scripts/python.exe generar.py mi-config.yaml
-```
+## Estilo
 
-## El CSV
+Todo el aspecto (fuente, colores, subtítulos, logo, voces, estilo de las imágenes IA, volumen) está en `video/src/estilo.ts`. Un cambio ahí afecta a todos los videos; los guiones solo aportan contenido.
 
-Una sola columna obligatoria llamada `texto`. Las filas vacías se ignoran.
-
-```csv
-texto
-La disciplina vence a la motivación
-Empieza antes de sentirte listo
-Nunca subestimes el interés compuesto
-```
-
-## Configuración (`config.yaml`)
-
-Todo el estilo y los ajustes se controlan desde `config.yaml`, sin tocar código. Si falta una clave, se usa un valor por defecto. Secciones principales:
-
-| Sección | Controla |
-|---|---|
-| `entrada` | Carpeta de fondos, archivo de música, ruta del CSV |
-| `salida` | Carpeta de salida y prefijo del nombre (`reel` → `reel_01.mp4`) |
-| `render` | Ancho, alto, fps, duración máxima, codecs |
-| `texto` | Fuente, tamaño, color, posición vertical, contorno y sombra |
-| `branding` | Logo/marca de agua: activado, ruta, posición, escala y opacidad |
-
-El branding viene **desactivado** por defecto; actívalo con `branding.activado: true` y una imagen en `assets/`. Si la fuente `.ttf` configurada no existe, se usa la fuente por defecto del sistema (con un aviso).
-
-## Estructura del proyecto
+## Estructura
 
 ```
 MisReels/
-├── config.yaml          # configuración central
-├── requirements.txt     # dependencias
-├── generar.py           # orquestador del batch
-├── reels/               # módulos (config, csv_loader, background, audio, text, branding, renderer)
-├── textos.csv           # frases de entrada
-├── fondos/              # videos de fondo (.mp4)
-├── musica/              # música
-├── assets/              # fuentes (.ttf) y logo
-└── salida/              # reels generados
+├── guiones/            # un JSON por video o lote
+├── video/              # proyecto Remotion
+│   ├── src/            # estilo.ts, esquema.ts, composiciones y componentes
+│   ├── scripts/        # render.ts, voz.py, imagenes.ts
+│   └── public/         # enlaces a medios + voz e imágenes generadas (no versionado)
+├── assets/             # fuentes (versionadas) y logo
+├── fondos/  musica/    # medios de entrada (no versionados)
+└── salida/             # videos generados (no versionado)
 ```
-
-> Las carpetas de medios (`fondos/`, `musica/`, `salida/`, `assets/`) están en `.gitignore` y no se versionan; las fuentes en `assets/fonts/` sí.

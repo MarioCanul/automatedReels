@@ -1,0 +1,97 @@
+// Estilo único de TODOS los videos. Las composiciones solo leen valores de aquí:
+// no cambiar sin pedido explícito, para que ningún video "invente" un estilo.
+// Rutas relativas a video/public/ (enlaces a assets/, fondos/ y musica/ de la raíz).
+
+export const estilo = {
+  video: {ancho: 1080, alto: 1920, fps: 30},
+  fuente: {
+    familia: 'Montserrat',
+    archivo: 'assets/fonts/Montserrat-BoldItalic.ttf',
+    peso: '700',
+    estilo: 'italic',
+  },
+  texto: {
+    color: 'white',
+    tamano: 70, // tamaño máximo; punto de partida del autoajuste
+    tamanoMin: 30, // el autoajuste no baja de aquí
+    anchoCaja: 1000, // ancho máximo de la caja de texto (envuelve líneas)
+    interlineado: 1.2,
+    posicionVertical: 'center' as 'top' | 'center' | 'bottom',
+    margen: 200, // margen vertical (top/bottom) y límite de alto para el autoajuste
+    contorno: {color: 'black', grosor: 3},
+    sombra: {activada: true, color: 'black', offset: [4, 4], opacidad: 0.6},
+  },
+  logo: {
+    activado: true,
+    archivo: 'assets/logo.png',
+    posicion: 'bottom-right' as 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right',
+    escala: 0.15, // fracción del lado corto del video
+    opacidad: 0.8,
+    margen: 40,
+  },
+  voz: {
+    es: 'es-MX-JorgeNeural', // voces de edge-tts; listar con: edge-tts --list-voices
+    en: 'en-US-ChristopherNeural',
+    velocidad: '+0%',
+  },
+  subtitulos: {
+    tamano: 72,
+    color: 'white',
+    colorActivo: '#FFD400', // palabra que se está diciendo
+    anchoCaja: 950,
+    margenInferior: 380, // px desde abajo (deja sitio a la interfaz de TikTok/Reels)
+    agruparMs: 1200, // palabras dentro de esta ventana se muestran juntas
+    horizontal: {anchoCaja: 1500, margenInferior: 110}, // 16:9 (YouTube)
+  },
+  tarjetas: {
+    // portada del libro y títulos de capítulo
+    fondo: '#111111',
+    colorAcento: '#FFD400',
+    tamanoTitulo: 96,
+    tamanoSubtitulo: 52,
+    anchoPortada: 0.55, // fracción del lado corto del video
+    etiquetaCapitulo: {es: 'Capítulo', en: 'Chapter'},
+  },
+  imagenes: {
+    // Se añade a TODOS los prompts, en todos los proveedores, para que el estilo no varíe.
+    // Derivado de las imágenes de referencia del usuario: ilustración tipo cómic/novela gráfica,
+    // arte conceptual de videojuego de aventura, luz cálida de fuego contra sombras frías.
+    prefijo:
+      'Highly detailed digital illustration, semi-realistic comic book and graphic novel style, ' +
+      'adventure video game concept art.',
+    // Luz descrita de forma genérica: nombrar objetos (faroles, fuego) hacía que aparecieran en todas las escenas.
+    sufijo:
+      'Bold dark ink outlines, smooth painterly rendering with cel shading, soft volumetric glow, ' +
+      'rich saturated colors, dramatic cinematic lighting: warm glowing orange light sources ' +
+      'contrasting with cool teal, green and blue shadows, floating glowing particles, atmospheric depth, ' +
+      'richly detailed textured environment, rugged weathered expressive characters. ' +
+      'No text, no letters, no watermark, no logo, no UI.',
+    semilla: 4242, // misma semilla en todas las escenas = resultados más homogéneos
+    pasos: 8, // pasos de inferencia de FLUX schnell: más pasos, más detalle (máximo 12 en fal y 8 en Cloudflare)
+    // fal cobra por megapíxel redondeando hacia arriba: <= 1 000 000 px para pagar 1 MP (múltiplos de 16)
+    vertical: {ancho: 752, alto: 1328},
+    horizontal: {ancho: 1328, alto: 752},
+    proveedores: ['fal', 'cloudflare'], // orden de intento; si uno falla (cuota, saldo, sin key) se usa el siguiente
+    costoFalPorImagen: 0.003, // USD por imagen de 1 MP (FLUX.1 schnell)
+    reservaFal: 0.5, // USD: no usar fal si tras el render quedaría menos saldo que esto
+  },
+  narrado: {
+    // historias y resúmenes
+    musica: 'musica/musica.mp3',
+    volumenMusica: 0.12, // la música queda por debajo de la voz
+    zoom: 0.12, // Ken Burns: acercamiento total durante cada escena
+    fundidoFrames: 12, // entrada de cada escena desde negro
+    pausaMs: 400, // silencio tras la voz de cada escena
+  },
+  audio: {
+    // Volumen final de todos los videos (loudnorm de ffmpeg tras el render).
+    // -14 LUFS es la referencia de YouTube, TikTok e Instagram.
+    lufs: -14,
+    picoDb: -1.5, // techo de picos (true peak) para que no distorsione
+  },
+  reel: {
+    fondo: 'fondos/fondo.mp4',
+    musica: 'musica/musica.mp3',
+    duracionMax: 10, // segundos; se recorta a la duración del fondo si es menor
+  },
+} as const;

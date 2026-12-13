@@ -1,0 +1,45 @@
+{
+  "formato": "historia",
+  "idioma": "en",
+  "id": "duda-metodica",
+  "duracionObjetivo": 60,
+  "musica": "musica/reflexion",
+  "ambientacion": "Holland in the 1630s, 17th-century Dutch town with brick houses with stepped gables, canals and windmills, candlelit wooden interiors with leaded windows, cold winter weather, people in black doublets and white linen collars",
+  "personajes": {
+    "Filosofo": "a thin pale man in his early forties with dark wavy shoulder-length hair, a thin dark mustache and a small tuft of beard under the lip, intense dark eyes, wearing a black doublet with a wide plain white linen collar"
+  },
+  "escenas": [
+    {
+      "texto": "What if everything you think you know were false? In the seventeenth century, René Descartes decided to take that question seriously.",
+      "prompt": "{Filosofo} sitting alone at a bare wooden desk in a small room heated by a large tiled stove, staring intently at a single candle flame, frosted window with a winter night outside, close-up"
+    },
+    {
+      "texto": "His method: doubt everything that can be doubted. If an idea allows even the slightest doubt, it is thrown out.",
+      "prompt": "{Filosofo} dropping old leather-bound books one by one onto a growing pile on the floor of a cluttered study, morning light through a leaded window, medium shot"
+    },
+    {
+      "texto": "First, the senses. Sometimes they deceive us: an oar looks broken under the water. So how can we trust them?",
+      "prompt": "a wooden oar dipped into a calm canal appearing bent at the water surface, brick houses with stepped gables reflected in the water, soft overcast daylight, close-up"
+    },
+    {
+      "texto": "Then, dreams. While we dream, everything feels real. Can you prove, with total certainty, that you are not dreaming right now?",
+      "prompt": "{Filosofo} asleep in an armchair by a dying fire, above him a dreamlike floating town of canals and windmills dissolving into mist, blue moonlight, wide shot"
+    },
+    {
+      "texto": "Finally, imagine an evil demon deceiving you about everything, even that two plus three makes five.",
+      "prompt": "a towering shadowy figure with glowing amber eyes looming over {Filosofo} who looks up from his desk in alarm, flickering candlelight, dramatic low angle, medium shot"
+    },
+    {
+      "texto": "But in the middle of that total doubt, something appears that he cannot deny: if he doubts, he is thinking. And if he thinks, he exists.",
+      "prompt": "{Filosofo} rising from his desk with a look of sudden realization, warm golden dawn light flooding through the window behind him, medium shot"
+    },
+    {
+      "texto": "I think, therefore I am. Methodical doubt does not seek to destroy knowledge, but to find a solid foundation on which to build it.",
+      "prompt": "{Filosofo} placing a single large cornerstone on bare ground at sunrise, the wooden scaffolding of a grand stone building rising behind him, wide shot"
+    },
+    {
+      "texto": "Next time something seems obvious to you, ask yourself: do I really know it, or do I just believe it?",
+      "prompt": "{Filosofo} looking directly at the viewer with a calm, warm, thoughtful smile, soft candlelight on his face, dark wood-paneled study behind him, close-up"
+    }
+  ]
+}

@@ -13,6 +13,9 @@ El proyecto está migrando de MoviePy (`reels/`, `generar.py`) a **Remotion** en
 - `video/src/estilo.ts` — **estilo único** de todos los videos (fuente, texto, contorno, sombra, logo). Las composiciones solo leen valores de aquí; no cambiarlo sin pedido explícito.
 - `video/src/esquema.ts` — esquemas zod de los guiones. Los videos se describen con un JSON en `guiones/` (nunca con JSX por video); si no valida, no se renderiza.
 - Composición `Reel` (`video/src/Reel.tsx`) = equivalente del pipeline MoviePy.
+- Composición `Historia` (`video/src/Historia.tsx`): escenas de imagen (Ken Burns) + voz + subtítulos palabra por palabra + música baja. Guion `formato: "historia"`; las imágenes van en `video/public/` (p. ej. `escenas/<id>/01.jpg`).
+- Voz: `video/scripts/voz.py` (edge-tts, con el Python del `venv/`). Los tiempos por palabra vienen del propio TTS, **sin Whisper**. `render.ts` lo llama antes de renderizar y deja MP3 + JSON (`Caption[]`) en `video/public/generado/<id>_<idioma>/`. Voces por idioma en `estilo.voz`.
+- Bilingüe: un guion por idioma con el mismo `id`; la salida es `salida/<id>_<idioma>.mp4`.
 - `video/public/` son junctions de Windows a `assets/`, `fondos/` y `musica/` (ignorados por git). En un clon nuevo, recrearlos con PowerShell desde `video/`:
   `foreach ($d in "fondos","musica","assets") { New-Item -ItemType Junction -Path "public\$d" -Target "..\$d" }`
 - Skill de Remotion en `.claude/skills/remotion-best-practices` (versión fijada a Remotion 4.0.549).
@@ -21,6 +24,7 @@ El proyecto está migrando de MoviePy (`reels/`, `generar.py`) a **Remotion** en
 cd video
 npm install
 npm run render -- ../guiones/ejemplo-reels.json   # un MP4 por item en salida/
+npm run render -- ../guiones/prueba-historia.json # historia: genera voz y renderiza
 npm run studio                                    # previsualizar
 npm run typecheck
 npx remotion still Reel salida.png --frame=60     # fotograma para revisión

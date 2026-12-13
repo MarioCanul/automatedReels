@@ -29,6 +29,26 @@ export const estilo = {
     opacidad: 0.8,
     margen: 40,
   },
+  voz: {
+    es: 'es-MX-JorgeNeural', // voces de edge-tts; listar con: edge-tts --list-voices
+    en: 'en-US-ChristopherNeural',
+    velocidad: '+0%',
+  },
+  subtitulos: {
+    tamano: 72,
+    color: 'white',
+    colorActivo: '#FFD400', // palabra que se está diciendo
+    anchoCaja: 950,
+    margenInferior: 380, // px desde abajo (deja sitio a la interfaz de TikTok/Reels)
+    agruparMs: 1200, // palabras dentro de esta ventana se muestran juntas
+  },
+  historia: {
+    musica: 'musica/musica.mp3',
+    volumenMusica: 0.12, // la música queda por debajo de la voz
+    zoom: 0.12, // Ken Burns: acercamiento total durante cada escena
+    fundidoFrames: 12, // entrada de cada escena desde negro
+    pausaMs: 400, // silencio tras la voz de cada escena
+  },
   reel: {
     fondo: 'fondos/fondo.mp4',
     musica: 'musica/musica.mp3',

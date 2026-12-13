@@ -5,7 +5,7 @@ import {fuenteLista} from '../fuente.ts';
 
 const t = estilo.texto;
 
-const estiloBase = (color: string, colorContorno: string): React.CSSProperties => ({
+export const estiloBase = (color: string, colorContorno: string): React.CSSProperties => ({
   width: t.anchoCaja,
   fontFamily: estilo.fuente.familia,
   fontWeight: estilo.fuente.peso,

@@ -1,0 +1,10 @@
+{
+  "formato": "historia",
+  "idioma": "en",
+  "id": "prueba-escultor",
+  "escenas": [
+    {"texto": "Long ago, in a village by the sea, there lived an old sculptor.", "imagen": "escenas/prueba/01.jpg"},
+    {"texto": "Every morning he carved the marble slowly, convinced that patience reveals what the stone hides.", "imagen": "escenas/prueba/02.jpg"},
+    {"texto": "And so, strike by strike, he learned that his hardest work was himself.", "imagen": "escenas/prueba/03.jpg"}
+  ]
+}

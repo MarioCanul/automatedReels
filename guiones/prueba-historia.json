@@ -1,0 +1,10 @@
+{
+  "formato": "historia",
+  "idioma": "es",
+  "id": "prueba-escultor",
+  "escenas": [
+    {"texto": "Hace mucho tiempo, en un pueblo junto al mar, vivía un anciano escultor.", "imagen": "escenas/prueba/01.jpg"},
+    {"texto": "Cada mañana tallaba el mármol sin prisa, convencido de que la paciencia revela lo que la piedra esconde.", "imagen": "escenas/prueba/02.jpg"},
+    {"texto": "Y así, golpe a golpe, entendió que la obra más difícil era él mismo.", "imagen": "escenas/prueba/03.jpg"}
+  ]
+}

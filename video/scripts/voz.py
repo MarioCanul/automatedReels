@@ -16,6 +16,32 @@ import sys
 import edge_tts
 
 TICKS_POR_MS = 10_000  # edge-tts da offsets en unidades de 100 ns
+SIGNOS_ANTES = "¿¡«“\"'("
+SIGNOS_DESPUES = ".,;:!?…»”\"')"
+
+
+def con_puntuacion(texto, palabras):
+    """Pega a cada palabra del TTS (que llegan sin signos) la puntuación que tiene en el texto.
+
+    >>> con_puntuacion("¿Hola, mundo? Sí.", ["Hola", "mundo", "Sí"])
+    ['¿Hola,', 'mundo?', 'Sí.']
+    >>> con_puntuacion("Tiene 3 hijos.", ["Tiene", "tres", "hijos"])
+    ['Tiene', 'tres', 'hijos.']
+    """
+    salida, pos = [], 0
+    for p in palabras:
+        i = texto.find(p, pos)
+        if i < 0:  # el TTS normalizó la palabra (números, abreviaturas): se deja tal cual
+            salida.append(p)
+            continue
+        ini, fin = i, i + len(p)
+        while ini > pos and texto[ini - 1] in SIGNOS_ANTES:
+            ini -= 1
+        while fin < len(texto) and texto[fin] in SIGNOS_DESPUES:
+            fin += 1
+        salida.append(texto[ini:fin])
+        pos = fin
+    return salida
 
 
 async def generar(texto, voz, velocidad, ruta_mp3, ruta_json):
@@ -39,6 +65,9 @@ async def generar(texto, voz, velocidad, ruta_mp3, ruta_json):
                 })
     if not subtitulos:
         raise RuntimeError(f"edge-tts no devolvió tiempos por palabra para la voz {voz}")
+    palabras = con_puntuacion(texto, [s["text"].lstrip() for s in subtitulos])
+    for s, palabra in zip(subtitulos, palabras):
+        s["text"] = (" " if s["text"].startswith(" ") else "") + palabra
     with open(ruta_json, "w", encoding="utf-8") as f:
         json.dump(subtitulos, f, ensure_ascii=False, indent=1)
 

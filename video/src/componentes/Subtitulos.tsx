@@ -12,10 +12,19 @@ export const Subtitulos: React.FC<{subtitulos: Caption[]}> = ({subtitulos}) => {
   const frame = useCurrentFrame();
   const {fps, width, height} = useVideoConfig();
   const medidas = width > height ? s.horizontal : s;
-  const {pages} = useMemo(
-    () => createTikTokStyleCaptions({captions: subtitulos, combineTokensWithinMilliseconds: s.agruparMs}),
-    [subtitulos],
-  );
+  const pages = useMemo(() => {
+    // Agrupar por frase: una página nunca mezcla el final de una frase con el inicio de la siguiente.
+    const frases: Caption[][] = [[]];
+    for (const c of subtitulos) {
+      frases[frases.length - 1].push(c);
+      if (/[.!?…]["'»”)]*$/.test(c.text)) frases.push([]);
+    }
+    const p = frases
+      .filter((f) => f.length > 0)
+      .flatMap((f) => createTikTokStyleCaptions({captions: f, combineTokensWithinMilliseconds: s.agruparMs}).pages);
+    // La última página de cada frase sigue visible durante la pausa, hasta la siguiente.
+    return p.map((pag, i) => (i + 1 < p.length ? {...pag, durationMs: p[i + 1].startMs - pag.startMs} : pag));
+  }, [subtitulos]);
 
   const ms = (frame / fps) * 1000;
   const pagina = pages.find((p) => ms >= p.startMs && ms < p.startMs + p.durationMs);

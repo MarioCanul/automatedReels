@@ -90,6 +90,9 @@ export const estilo = {
     fundidoFrames: 12, // entrada de cada escena desde negro
     pausaMs: 400, // silencio tras la voz de cada escena
     fundidoMusicaFrames: 45, // fundido cruzado entre pistas (y en cada vuelta del bucle)
+    // Efectos al empezar cada escena (no la primera). Archivo o carpeta: de una carpeta, cada transición
+    // toma el siguiente. Si no existe, no suena nada.
+    sfx: {escena: 'sfx/escena', capitulo: 'sfx/capitulo', volumen: 0.35},
   },
   audio: {
     // Volumen final de todos los videos (loudnorm de ffmpeg tras el render).

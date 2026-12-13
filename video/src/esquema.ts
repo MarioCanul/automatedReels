@@ -95,6 +95,7 @@ export const esquemaNarrado = z.object({
         imagen: z.string().optional(), // obligatoria en tipo imagen
         titulo: z.string().optional(), // portada y capítulo
         subtitulo: z.string().optional(), // autor o "Capítulo N"
+        sfx: z.string().optional(), // efecto de transición al empezar la escena
         audio: z.string(),
         subtitulos: z.string(),
       }),

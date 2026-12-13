@@ -12,7 +12,7 @@ Fábrica de videos para redes sociales hecha con **Remotion 4.0.549** (React/Typ
 
 Español e inglés: un guion por idioma con el mismo `id`.
 
-**Para crear cualquier video, seguir la skill `.claude/skills/crear-video`** (formatos de guion, reglas de prompts y revisión). La skill de Remotion está en `.claude/skills/remotion-best-practices` (fijada a la versión 4.0.549).
+**Para pedir un video, usar siempre la skill `.claude/skills/crear-video`** (formatos de guion, prompts y revisión). La skill `.claude/skills/remotion-best-practices` (de terceros, fijada a la versión 4.0.549; no editarla) es solo para cambiar composiciones o componentes de `video/src/`: ignorar sus pasos de "crear video" y "render".
 
 ## Comandos
 
@@ -23,6 +23,7 @@ npm install
 npm run render -- ../guiones/ejemplo-reels.json   # reels: un MP4 por item en salida/
 npm run render -- ../guiones/prueba-historia.json # historia: genera voz y renderiza
 npm run render -- ../guiones/prueba-resumen.json  # resumen en vertical y horizontal
+npm run render -- ../guiones/<guion>.json --estimar # solo duración, imágenes por generar y coste: no gasta nada
 npm run studio                                    # previsualizar
 npm run typecheck
 npm test                                          # cadena de proveedores de imágenes (sin red)
@@ -46,7 +47,8 @@ Requisitos: Node 22.18+ (ejecuta `.ts` directamente), ffmpeg en el PATH (normali
 
 - **Código, comentarios y mensajes en español.**
 - Un ajuste nuevo va en `estilo.ts` (o en el esquema, si es por video), nunca como valor fijo en un componente.
-- `video/public/` no se versiona: contiene junctions de Windows a `assets/`, `fondos/` y `musica/`, más lo generado (`generado/`, `escenas/`). En un clon nuevo, recrear las junctions con PowerShell desde `video/`:
-  `foreach ($d in "fondos","musica","assets") { New-Item -ItemType Junction -Path "public\$d" -Target "..\$d" }`
-- Medios (`fondos/`, `musica/`, `salida/`, `assets/` salvo `assets/fonts/`) fuera de git.
+- `video/public/` no se versiona: contiene junctions de Windows a `assets/`, `fondos/`, `musica/` y `sfx/` (opcional), más lo generado (`generado/`, `escenas/`). En un clon nuevo, recrear las junctions con PowerShell desde `video/`:
+  `foreach ($d in "fondos","musica","assets","sfx") { New-Item -ItemType Junction -Path "public\$d" -Target "..\$d" }`
+- Si se borra una carpeta enlazada (p. ej. `sfx/`), borrar también su junction desde `video/` (`cmd /c rmdir public\sfx`): una junction rota hace fallar el bundle de Remotion.
+- Medios (`fondos/`, `musica/`, `sfx/`, `salida/`, `assets/` salvo `assets/fonts/`) fuera de git.
 - Rutas de imagen, audio y fondo en guiones y props: relativas a `video/public/`.

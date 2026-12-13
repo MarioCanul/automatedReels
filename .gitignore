@@ -1,6 +1,7 @@
 # Medios (videos, música, imágenes, salidas) — no subir
 fondos/
 musica/
+sfx/
 salida/
 assets/*
 # permitir las fuentes (.ttf)
@@ -13,7 +14,7 @@ __pycache__/
 
 # Proyecto Remotion
 video/node_modules/
-# video/public/ son enlaces (junctions) a assets/, fondos/ y musica/; se recrean en local
+# video/public/ son enlaces (junctions) a assets/, fondos/, musica/ y sfx/; se recrean en local
 video/public/
 
 # Credenciales locales (nunca subir)

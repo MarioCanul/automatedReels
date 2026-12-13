@@ -1,5 +1,6 @@
 // Renderiza un guion JSON (validado con zod) a MP4 en salida/.
-// Uso: npm run render -- <ruta/al/guion.json>
+// Uso: npm run render -- <ruta/al/guion.json> [--estimar]
+// --estimar: valida, estima duración, imágenes por generar y coste, y sale sin gastar nada.
 import {spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import fs from 'node:fs';
@@ -11,7 +12,7 @@ import {renderMedia, selectComposition} from '@remotion/renderer';
 import {estilo} from '../src/estilo.ts';
 import {esquemaGuion, type GuionHistoria, type GuionReels, type GuionResumen} from '../src/esquema.ts';
 import {expandirPersonajes, generarImagen, prepararProveedores, promptCompleto} from './imagenes.ts';
-import {AUDIO, VIDEO, estimarSegundos, listarMedios, rotar, segundosFijosPorEscena} from './recursos.ts';
+import {AUDIO, VIDEO, estimarSegundos, listarMedios, listarOpcional, rotar, segundosFijosPorEscena} from './recursos.ts';
 
 const dirVideo = path.resolve(import.meta.dirname, '..');
 const dirPublic = path.join(dirVideo, 'public');
@@ -19,8 +20,9 @@ const salida = path.resolve(dirVideo, '..', 'salida');
 const python = path.resolve(dirVideo, '..', 'venv', 'Scripts', 'python.exe');
 
 const arg = process.argv[2];
-if (!arg) {
-  console.error('Uso: npm run render -- <guion.json>');
+const soloEstimar = process.argv.includes('--estimar');
+if (!arg || arg.startsWith('--')) {
+  console.error('Uso: npm run render -- <guion.json> [--estimar]');
   process.exit(1);
 }
 // npm cambia el cwd a video/: resolver contra la carpeta desde donde se llamó.
@@ -153,12 +155,27 @@ const trabajosNarrados = async (g: GuionHistoria | GuionResumen): Promise<Trabaj
   // El saldo de fal se consulta una sola vez, con el número de imágenes que de verdad faltan.
   const porGenerar = orientaciones.flatMap((o) => imagenes.get(o)!.filter((p) => p.generar).map((p) => ({...p, o})));
   const nuevas = porGenerar.filter((p) => !fs.existsSync(path.join(dirPublic, p.relativa!))).length;
+  if (soloEstimar) {
+    console.log(`Imágenes por generar: ${nuevas} de ${porGenerar.length} (~${(nuevas * estilo.imagenes.costoFalPorImagen).toFixed(3)} USD en fal)`);
+    process.exit(0);
+  }
   const estado = await prepararProveedores(nuevas);
   for (const p of porGenerar) {
     const usado = await generarImagen(p.generar!.prompt, p.generar!.tamano, path.join(dirPublic, p.relativa!), {estado});
     console.log(`  imagen ${p.generar!.escena} (${p.o}): ${usado === 'cache' ? 'reutilizada' : `generada con ${usado}`}`);
   }
   const audios = generarVoz(g, escenas);
+
+  // Efecto en cada transición (no en la primera escena); sin la carpeta sfx/ no suena nada.
+  const {sfx} = estilo.narrado;
+  const efectos = {
+    imagen: rotar(listarOpcional(dirPublic, sfx.escena, AUDIO), g.id),
+    capitulo: rotar(listarOpcional(dirPublic, sfx.capitulo, AUDIO), g.id),
+  };
+  const efectoDe = (e: EscenaPlana, i: number) => {
+    const lista = e.tipo === 'portada' || i === 0 ? [] : efectos[e.tipo];
+    return lista.length ? lista[i % lista.length] : undefined;
+  };
 
   return orientaciones.map((o) => ({
     id: o === 'horizontal' ? 'NarradoHorizontal' : 'Narrado',
@@ -171,6 +188,7 @@ const trabajosNarrados = async (g: GuionHistoria | GuionResumen): Promise<Trabaj
         imagen: imagenes.get(o)![i].relativa,
         titulo: e.titulo,
         subtitulo: e.subtitulo,
+        sfx: efectoDe(e, i),
         ...audios[i],
       })),
     },
@@ -183,6 +201,11 @@ try {
 } catch (e) {
   console.error(`[error] ${e instanceof Error ? e.message : e}`);
   process.exit(1);
+}
+if (soloEstimar) {
+  // reels: no hay imágenes ni voz que pagar; solo qué se generaría
+  for (const t of trabajos) console.log(`  ${t.nombre}: ${t.descripcion}`);
+  process.exit(0);
 }
 
 console.log('Preparando bundle de Remotion...');

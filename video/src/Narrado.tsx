@@ -49,6 +49,7 @@ export const Narrado: React.FC<PropsNarrado> = ({musica, escenas, cargado, music
           <Sequence key={i} from={inicio} durationInFrames={frames}>
             <Visual escena={escena} frames={frames} />
             <Audio src={staticFile(escena.audio)} />
+            {escena.sfx && <Audio src={staticFile(escena.sfx)} volume={estilo.narrado.sfx.volumen} />}
             {/* en las tarjetas el texto ya está en pantalla */}
             {escena.tipo === 'imagen' && <Subtitulos subtitulos={subtitulos} />}
           </Sequence>

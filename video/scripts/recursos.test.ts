@@ -40,9 +40,12 @@ test('rotar es determinista y conserva todos los elementos', () => {
   assert.ok(inicios.size > 1, 'claves distintas deben empezar en pistas distintas');
 });
 
-/** Textos narrados de un guion, en orden (en los resúmenes: intro, tarjeta de cada capítulo y sus escenas). */
+/**
+ * Textos narrados de un guion de calibración, en orden (en los resúmenes: intro, tarjeta de cada capítulo y sus escenas).
+ * Los guiones viven en scripts/calibracion/: son copias fijas de videos de producción ya medidos, no se renderizan.
+ */
 const textosDe = (archivo: string): {textos: string[]; idioma: 'es' | 'en'} => {
-  const g = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, '..', '..', 'guiones', archivo), 'utf8'));
+  const g = JSON.parse(fs.readFileSync(path.join(import.meta.dirname, 'calibracion', archivo), 'utf8'));
   if (g.formato === 'historia') return {textos: g.escenas.map((e: {texto: string}) => e.texto), idioma: g.idioma};
   const etiqueta = g.idioma === 'es' ? 'Capítulo' : 'Chapter';
   const textos = [g.libro.intro, ...g.capitulos.flatMap((c: {titulo: string; escenas: {texto: string}[]}, i: number) =>

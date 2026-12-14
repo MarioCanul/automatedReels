@@ -18,15 +18,41 @@ Todo video se describe con **un guion JSON en `guiones/`** y se renderiza con `n
 ## Flujo
 
 1. **Aclara** lo mínimo: formato (`reel`, `historia`, `resumen`), tema o libro, idiomas (`es`, `en` o ambos), **duración** (historias y resúmenes), **tono** (para elegir música y fondo) y, en los resúmenes, las orientaciones (`vertical`, `horizontal`). Si el usuario no da duración, propón una (1 min para historias cortas, 3–5 min para resúmenes).
+   **Pregunta siempre cómo cierra el video**, también en los reels:
+   - **Reflexión**: una pregunta o idea dirigida al espectador («¿estás viviendo tu vida, o la que otros esperan de ti?»).
+   - **Enseñanza**: lo que el libro o la historia quiere enseñar, dicho con claridad.
+   - **Sin cierre**: termina con el final de la historia.
+
+   En un reel (1–3 frases, ~10 s) el cierre ocupa casi todo el texto: tiene que entenderse sin conocer la historia. Nombra el libro o el personaje solo si la frase se sostiene sola; si lo que el usuario quiere es contar la historia, propón una historia corta en lugar del reel. En historias y resúmenes, el cierre es la última escena (o el último capítulo) y cuenta en la duración.
 2. **Prepara la ficha visual** ([references/prompts.md](references/prompts.md)) antes de escribir un solo prompt.
 3. **Escribe el guion** en `guiones/<id>.json` (y `guiones/<id>-en.json` con el **mismo `id`** si va en inglés: así se reutilizan las imágenes ya generadas). Enséñaselo al usuario y espera su aprobación antes de renderizar, porque las imágenes cuestan dinero.
 4. **Estima y renderiza** desde `video/`:
    - Primero `npm run render -- ../guiones/<id>.json --estimar`: valida el guion e imprime la duración estimada y las imágenes por generar con su coste, sin gastar nada. Si sale un ⚠ (más de un 15 % fuera del objetivo), ajusta el texto y repite.
-   - Luego, el mismo comando sin `--estimar`. Las imágenes generadas se guardan en caché (no se pagan dos veces) y la voz se genera sola.
+   - Luego `--solo-imagenes`: genera las imágenes que falten y deja un mosaico por orientación en `salida/revision/<id>_<orientacion>.jpg` (el orden de escenas sale en la consola). Ábrelo y revisa personajes, estilo y texto raro **antes** de gastar en voz y render; si una imagen falla, cambia solo su `prompt` y repite.
+   - Por último, el mismo comando sin opciones. Las imágenes ya están en caché (no se pagan dos veces) y la voz solo se regenera en las escenas cuyo texto cambió. `--estimar` y el render dicen en qué plataformas cabe cada orientación, y el MP4 sale con ese sufijo (ver «Nombres de salida»).
+   - Tras cambiar prompts varias veces, `--limpiar` borra de la caché las imágenes que ya no usa ningún guion con ese `id`.
 5. **Revisa** antes de entregar con una hoja de contactos (un fotograma representativo cada ~8 s, 12 por hoja; un video largo saca varias):
    `ffmpeg -v error -y -i ../salida/<archivo>.mp4 -vf "thumbnail=240,scale=270:-1,tile=6x2" -fps_mode vfr <scratchpad>/hoja_%02d.jpg`
-   Abre las hojas y compara **los personajes entre escenas** (cara, pelo, ropa), el estilo, que los subtítulos no tapen nada importante y que no haya texto raro en las imágenes. Si una imagen falla, cambia solo su `prompt` y vuelve a renderizar.
-6. **Entrega** las rutas de `salida/` y lo que revisaste.
+   Abre las hojas y comprueba que los subtítulos no tapen nada importante, los cortes entre escenas y las tarjetas. Si una imagen falla, cambia solo su `prompt` y vuelve a renderizar.
+6. **Textos para publicar**: escribe `salida/<id>_<idioma>_publicacion.md` (uno por idioma, que sirve para todas las orientaciones; en los reels, `<prefijo>_<idioma>_publicacion.md`) en el idioma del video, con una sección **solo para cada plataforma del sufijo** de sus MP4, en el mismo orden:
+   - **YouTube** (`yt`): título de hasta 70 caracteres (gancho primero, sin clickbait falso), descripción de 2–4 frases y 3–5 hashtags; en el vertical, añade `#Shorts`.
+   - **TikTok** (`tt`) e **Instagram** (`ig`): un pie de 1–3 frases que abra con el gancho, una pregunta para comentarios y 5–8 hashtags (mezcla amplios y de nicho).
+   - **Facebook** (`fb`): un pie de 2–3 frases más conversacional, una pregunta para comentarios y 2–4 hashtags.
+   - En los resúmenes, menciona libro y autor, y aclara que es un resumen con ideas propias, no el texto original.
+7. **Entrega** las rutas de `salida/` (videos y textos) y lo que revisaste.
+
+## Nombres de salida
+
+Cada MP4 termina con las plataformas que admiten su orientación y su **duración real**, separadas por `_` en este orden: `yt` (YouTube), `tt` (TikTok), `ig` (Instagram), `fb` (Facebook). Los límites están en `estilo.plataformas`:
+
+| | Vertical | Horizontal |
+|---|---|---|
+| `yt` | sin límite (hasta 3 min sale como Short) | sin límite |
+| `tt` | hasta 5 min | — |
+| `ig` | hasta 3 min | — |
+| `fb` | hasta 3 min (Reel) | hasta 5 min |
+
+Ejemplos: un reel → `estoicismo_01_yt_tt_ig_fb.mp4`; un resumen de 2:30 → `<id>_es_vertical_yt_tt_ig_fb.mp4` y `<id>_es_horizontal_yt_fb.mp4`; más de 5 min → solo `_yt`. Al volver a renderizar se sustituye la versión anterior aunque cambie el sufijo.
 
 ## Formatos
 
@@ -35,7 +61,7 @@ Todo video se describe con **un guion JSON en `guiones/`** y se renderiza con `n
 {"formato": "reel", "idioma": "es", "prefijo": "estoicismo", "fondo": "fondos/naturaleza", "musica": "musica/calma",
  "items": [{"texto": "..."}, {"texto": "...", "fondo": "fondos/cielo/nubes.mp4"}]}
 ```
-Un MP4 por item: `salida/<prefijo>_NN.mp4`. Textos de 1 a 3 frases. Con una carpeta, cada item toma el siguiente archivo, así el lote no repite fondo; un item puede fijar el suyo.
+Un MP4 por item: `salida/<prefijo>_NN_<plataformas>.mp4`. Textos de 1 a 3 frases. Con una carpeta, cada item toma el siguiente archivo, así el lote no repite fondo; un item puede fijar el suyo.
 
 ### Historia (`formato: "historia"`)
 ```json
@@ -49,7 +75,7 @@ Un MP4 por item: `salida/<prefijo>_NN.mp4`. Textos de 1 a 3 frases. Con una carp
   ]
 }
 ```
-Salida: `salida/<id>_<idioma>.mp4`. El número de escenas sale de la duración (ver «Duración»); de 1 a 3 frases de narración por escena.
+Salida: `salida/<id>_<idioma>_<plataformas>.mp4`. El número de escenas sale de la duración (ver «Duración»); de 1 a 3 frases de narración por escena.
 
 ### Resumen de libro (`formato: "resumen"`)
 ```json
@@ -62,7 +88,7 @@ Salida: `salida/<id>_<idioma>.mp4`. El número de escenas sale de la duración (
   "capitulos": [{"titulo": "...", "escenas": [{"texto": "...", "prompt": "..."}]}]
 }
 ```
-Antes de cada capítulo se añade sola una tarjeta ("Capítulo N" + título) que la voz lee. `portada` es opcional: es una imagen que aporta el usuario, colocada en `video/public/`. Salida: `salida/<id>_<idioma>_<orientacion>.mp4`. De 3 a 7 capítulos, de 2 a 5 escenas por capítulo (ajústalo a la duración). Resume las ideas con tus palabras: no copies párrafos del libro.
+Antes de cada capítulo se añade sola una tarjeta ("Capítulo N" + título) que la voz lee. `portada` es opcional: es una imagen que aporta el usuario, colocada en `video/public/`. Salida: `salida/<id>_<idioma>_<orientacion>_<plataformas>.mp4`. De 3 a 7 capítulos, de 2 a 5 escenas por capítulo (ajústalo a la duración). Resume las ideas con tus palabras: no copies párrafos del libro.
 
 Una escena puede llevar `imagen` (ruta en `video/public/`) en lugar de `prompt`.
 
@@ -70,19 +96,20 @@ Una escena puede llevar `imagen` (ruta en `video/public/`) en lugar de `prompt`.
 
 La duración sale de lo largo que sea el texto narrado. Calcúlala al escribir y ponla en `duracionObjetivo` (segundos): el render la comprueba antes de generar imágenes.
 
-- Ritmo de la voz: **150 palabras/min** con escenas de ~20 palabras, en español y en inglés. Cada escena suma además ~2 s fijos (silencios y pausa): muchas escenas cortas alargan el video más de lo que dicen sus palabras. El render hace la cuenta exacta.
-- Escenas de **unos 8 s ≈ 20 palabras** (entre 12 y 30). Más largas aburren con la misma imagen; más cortas encarecen las imágenes.
+- Ritmo real: **~130 palabras/min** con escenas de ~20 palabras (en inglés, algo más rápido). Cada signo de puntuación suma ~0,5 s de pausa y cada escena ~2 s fijos (silencios y pausa): muchas escenas cortas o frases muy cortadas alargan el video más de lo que dicen sus palabras. `--estimar` hace la cuenta exacta (`estilo.voz.estimacion`, error real por debajo del 4 %).
+- Escenas de **unos 9 s ≈ 20 palabras** (entre 12 y 30). Más largas aburren con la misma imagen; más cortas encarecen las imágenes.
 - En los resúmenes, la intro y cada tarjeta de capítulo también se narran: cuéntalas.
 
-| Duración | Palabras (es) | Escenas de ~8 s |
+| Duración | Palabras (es) | Escenas de ~9 s |
 |---|---|---|
-| 30 s | ~75 | 4 |
-| 1 min | ~150 | 7–8 |
-| 2 min | ~300 | 15 |
-| 4 min | ~600 | 30 |
-| 8 min | ~1200 | 60 |
+| 30 s | ~65 | 3–4 |
+| 1 min | ~130 | 7 |
+| 2 min | ~265 | 13 |
+| 3 min (máximo de Instagram y Facebook en vertical) | ~400 | 20 |
+| 4 min | ~530 | 27 |
+| 8 min | ~1070 | 53 |
 
-Coste orientativo: cada escena con `prompt` es una imagen por orientación (0.003 USD en fal). Un resumen de 4 min en las dos orientaciones son unas 60 imágenes, unos 0.18 USD.
+Coste orientativo: cada escena con `prompt` es una imagen por orientación (0.003 USD en fal). Un resumen de 4 min en las dos orientaciones son unas 55 imágenes, unos 0.17 USD.
 
 ## Música y fondos
 

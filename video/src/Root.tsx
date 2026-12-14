@@ -46,11 +46,13 @@ const comun = {width: estilo.video.ancho, height: estilo.video.alto, fps};
 const musicaEjemplo = 'musica/musica.mp3';
 
 // Props de ejemplo para el Studio: generadas por npm run render -- ../guiones/prueba-historia.json
+// shortcut: los nombres llevan el hash del prompt; si cambian los prompts de prueba-historia.json, actualizarlos aquí.
+const imagenesEjemplo = ['01_b1d58d4be0', '02_4d90a342ea', '03_24ed4e3516'];
 const ejemploNarrado: PropsNarrado = {
   musica: [musicaEjemplo],
   escenas: [1, 2, 3].map((n) => ({
     tipo: 'imagen' as const,
-    imagen: `escenas/prueba/0${n}.jpg`,
+    imagen: `escenas/prueba-escultor/${imagenesEjemplo[n - 1]}.jpg`,
     audio: `generado/prueba-escultor_es/0${n}.mp3`,
     subtitulos: `generado/prueba-escultor_es/0${n}.json`,
   })),

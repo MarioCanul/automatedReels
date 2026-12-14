@@ -35,10 +35,13 @@ export const estilo = {
     es: 'es-MX-JorgeNeural', // voces de edge-tts; listar con: edge-tts --list-voices
     en: 'en-US-ChristopherNeural',
     velocidad: '+0%',
-    // Para estimar la duración antes de generar: cada audio dura ~0,3 s por palabra más ~1,8 s fijos
-    // (silencios al inicio y al final). Medido con 23 escenas de ambas voces; escenas de 20 palabras ≈ 8 s.
-    segundosPorPalabra: 0.3,
-    segundosPorEscena: 1.8,
+    // Para estimar la duración antes de generar: segundos de cada audio de voz por palabra, por signo de
+    // puntuación (la voz hace pausa en comas, puntos y preguntas) y fijos por escena (silencios del TTS).
+    // Ajustado con 83 audios reales (13/12/2026): error ≤ 4 % en videos de 1 a 3 min.
+    estimacion: {
+      es: {porPalabra: 0.24, porSigno: 0.51, porEscena: 1.74},
+      en: {porPalabra: 0.2, porSigno: 0.45, porEscena: 2.43},
+    },
   },
   subtitulos: {
     tamano: 72,
@@ -93,6 +96,14 @@ export const estilo = {
     // Efectos al empezar cada escena (no la primera). Archivo o carpeta: de una carpeta, cada transición
     // toma el siguiente. Si no existe, no suena nada.
     sfx: {escena: 'sfx/escena', capitulo: 'sfx/capitulo', volumen: 0.35},
+  },
+  // Plataformas donde se publica cada video, en el orden del sufijo de su nombre (p. ej. _yt_tt_ig_fb):
+  // duración máxima en segundos por orientación; sin esa orientación, la plataforma no recibe el video.
+  plataformas: {
+    yt: {vertical: Infinity, horizontal: Infinity}, // YouTube (un vertical de hasta 3 min sale como Short)
+    tt: {vertical: 300}, // TikTok
+    ig: {vertical: 180}, // Instagram Reels
+    fb: {vertical: 180, horizontal: 300}, // Facebook (en vertical, como Reel)
   },
   audio: {
     // Volumen final de todos los videos (loudnorm de ffmpeg tras el render).

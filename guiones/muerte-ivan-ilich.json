@@ -1,0 +1,110 @@
+{
+  "formato": "resumen",
+  "idioma": "es",
+  "id": "muerte-ivan-ilich",
+  "orientaciones": [
+    "vertical",
+    "horizontal"
+  ],
+  "duracionObjetivo": 150,
+  "musica": "musica/reflexion",
+  "ambientacion": "St. Petersburg in the 1880s, Imperial Russia, neoclassical townhouses, snowy streets and horse-drawn sleighs, upper-class interiors with heavy curtains, dark wood furniture and parquet floors, people in 19th-century Russian clothing",
+  "personajes": {
+    "Ivan": "a man in his mid-forties with neatly combed dark brown hair receding at the temples, a short trimmed dark beard, a pale narrow face and grey eyes, wearing a dark navy frock coat, a white high-collared shirt and a black silk cravat",
+    "IvanEnfermo": "a gaunt sallow man in his mid-forties with dark brown hair receding at the temples, an untrimmed short dark beard, hollow cheeks and grey eyes, wearing a loose cream linen nightshirt under a dark green wool dressing gown",
+    "Praskovia": "a woman in her early forties with dark hair pinned up in a tight bun, a stern pale face, wearing an elegant high-necked burgundy silk dress with a white lace collar",
+    "Guerasim": "a strong young peasant man in his early twenties with rosy cheeks, light blond hair cut straight around the head, a short fair beard and kind blue eyes, wearing a red belted Russian peasant shirt, dark trousers tucked into black boots and a white apron",
+    "Vasia": "a thin thirteen-year-old schoolboy with tousled light brown hair and a pale face, wearing a dark grey school uniform with brass buttons"
+  },
+  "libro": {
+    "titulo": "La muerte de Iván Ilich",
+    "autor": "León Tolstói",
+    "intro": "La muerte de Iván Ilich, de León Tolstói. La historia de un hombre que descubrió, demasiado tarde, cómo había vivido."
+  },
+  "capitulos": [
+    {
+      "titulo": "Una vida correcta",
+      "escenas": [
+        {
+          "texto": "San Petersburgo, finales del siglo diecinueve. Iván Ilich es un juez respetado, ambicioso y siempre agradable con quien le conviene.",
+          "prompt": "{Ivan} walking along a snowy embankment with a leather briefcase, neoclassical palaces and a frozen river behind him, horse-drawn sleighs passing, cold morning light, wide shot"
+        },
+        {
+          "texto": "Se casa con Praskovia porque es lo apropiado. Pronto el matrimonio se enfría, y él se refugia en el trabajo.",
+          "prompt": "{Ivan} and {Praskovia} sitting at a dining table in an elegant dining room, turned away from each other in cold silence, each looking in a different direction, grey daylight, medium shot"
+        },
+        {
+          "texto": "En el tribunal disfruta del poder: trata a los acusados como expedientes, sin verlos nunca como personas.",
+          "prompt": "{Ivan} behind a raised judge's bench in a grand courtroom, coldly reading documents while a poor old man in a worn coat stands before him holding his cap, medium shot"
+        },
+        {
+          "texto": "Su sueño se cumple con un gran ascenso y una casa elegante, que él mismo decora con orgullo.",
+          "prompt": "{Ivan} proudly straightening a large gilded mirror in a newly furnished elegant drawing room with velvet armchairs and potted palms, bright daylight, medium shot"
+        }
+      ]
+    },
+    {
+      "titulo": "El golpe",
+      "escenas": [
+        {
+          "texto": "Al colgar unas cortinas, resbala de una escalera y se golpea el costado. Al principio, apenas le da importancia.",
+          "prompt": "{Ivan} standing on a tall wooden stepladder adjusting heavy dark green velvet curtains at a tall window of an elegant empty drawing room, bright daylight, wide shot"
+        },
+        {
+          "texto": "Pero pronto aparece un sabor extraño en la boca y un dolor sordo que no lo deja ni de día ni de noche.",
+          "prompt": "{Ivan} sitting in a leather armchair late at night, one hand pressed against his side, grimacing in pain, a single desk lamp on a bare wooden desk beside him, close-up"
+        },
+        {
+          "texto": "Los médicos discuten sobre su riñón y su intestino con la misma frialdad con la que él juzgaba a otros.",
+          "prompt": "{Ivan} sitting tensely in a leather chair in a doctor's study while a bald middle-aged doctor with gold-rimmed spectacles and a black frock coat talks indifferently, bookshelves behind, grey winter light, medium shot"
+        },
+        {
+          "texto": "Iván empieza a sospechar lo que nadie se atreve a decir en voz alta: se está muriendo.",
+          "prompt": "{IvanEnfermo} standing alone by a frosted window in a dim bedroom, staring out at the snowy street, his face pale and frightened, blue winter twilight, medium shot"
+        }
+      ]
+    },
+    {
+      "titulo": "La mentira",
+      "escenas": [
+        {
+          "texto": "Lo que más lo atormenta es la mentira: todos fingen que solo está enfermo y que pronto se curará.",
+          "prompt": "{IvanEnfermo} lying on a sofa under a wool blanket while {Praskovia} and a bald doctor with gold-rimmed spectacles stand over him with forced cheerful smiles, afternoon light, medium shot"
+        },
+        {
+          "texto": "Su esposa y su hija siguen con sus visitas y sus noches de teatro, molestas por su sufrimiento.",
+          "prompt": "{IvanEnfermo} alone in an armchair in a dim study, watching through an open doorway as {Praskovia} and a young woman in a pale blue evening gown put on fur coats to leave for the theater, warm light from the hallway, medium shot"
+        },
+        {
+          "texto": "Solo Guerasim, un joven criado campesino, es sincero. Lo cuida sin asco y le dice: todos vamos a morir.",
+          "prompt": "{IvanEnfermo} walking slowly across a bedroom, leaning on the strong shoulder of {Guerasim}, who holds him by the arm, gentle morning light through lace curtains, full body shot"
+        },
+        {
+          "texto": "Durante horas le sostiene las piernas en alto, y solo entonces Iván siente algo de alivio.",
+          "prompt": "{Guerasim} kneeling beside a sofa and gently supporting the legs of {IvanEnfermo}, who lies under a wool blanket, both calm, a single candle on a side table, night, medium shot"
+        }
+      ]
+    },
+    {
+      "titulo": "La luz",
+      "escenas": [
+        {
+          "texto": "Frente a la muerte, Iván repasa su vida y descubre que solo su infancia le parece feliz de verdad.",
+          "prompt": "a small boy of six in a white sailor suit running through a sunny birch grove on a country estate in summer, wildflowers in the grass, golden afternoon light, wide shot"
+        },
+        {
+          "texto": "Todo lo demás le parece de pronto falso. ¿Y si no había vivido como debía?",
+          "prompt": "{IvanEnfermo} lying on white pillows in a bed, eyes wide open staring at the ceiling, troubled face, pale dawn light from the window, close-up"
+        },
+        {
+          "texto": "Durante tres días grita sin parar. Al final, su hijo le besa la mano llorando, y algo cambia dentro de él.",
+          "prompt": "{IvanEnfermo} lying on his back in bed with his head on a white pillow and half-closed eyes, while {Vasia} kneels beside the bed in tears and kisses his hand, a dim bedroom at night with a candle on the nightstand, medium shot"
+        },
+        {
+          "texto": "Siente compasión por los suyos y deja de temer. Donde esperaba la muerte, encuentra una luz.",
+          "prompt": "{IvanEnfermo} lying peacefully in bed with eyes closed and a faint smile, warm golden light flooding through the window onto him, medium shot"
+        }
+      ]
+    }
+  ]
+}

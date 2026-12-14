@@ -1,6 +1,6 @@
 # Tipos de video y configuración
 
-MisReels hace tres tipos de video. Cada uno se describe con un **guion JSON** en `guiones/` y se renderiza con `npm run render -- ../guiones/<archivo>.json` desde `video/` (con `--estimar` al final solo valida e imprime duración, imágenes por generar y coste, sin gastar nada). El aspecto (fuente, colores, subtítulos, logo, voces, estilo de las imágenes) es el mismo en todos y vive en `video/src/estilo.ts`; el guion solo aporta el contenido.
+MisReels hace tres tipos de video. Cada uno se describe con un **guion JSON** en `guiones/` y se renderiza con `npm run render -- ../guiones/<archivo>.json` desde `video/` (con `--estimar` al final solo valida e imprime duración, imágenes por generar y coste, sin gastar nada; con `--solo-imagenes` genera las imágenes y un mosaico de revisión en `salida/revision/`, sin voz ni render; con `--limpiar` borra de la caché las imágenes que ya no usa ningún guion con ese `id`). El aspecto (fuente, colores, subtítulos, logo, voces, estilo de las imágenes) es el mismo en todos y vive en `video/src/estilo.ts`; el guion solo aporta el contenido.
 
 Con Claude Code no hace falta escribir el JSON: basta con pedirlo ("haz un resumen de 4 minutos de *El arte de la guerra*, vertical y horizontal, tono épico") y la skill `crear-video` escribe el guion, te lo enseña y lo renderiza.
 
@@ -15,8 +15,8 @@ Con Claude Code no hace falta escribir el JSON: basta con pedirlo ("haz un resum
 | Voz | No | Sí (edge-tts) | Sí |
 | Subtítulos | No: la frase está en pantalla | Palabra por palabra, la actual en amarillo | Igual que historia |
 | Música | Una pista por reel | Varias pistas encadenadas, baja bajo la voz | Igual que historia |
-| Duración | Hasta `duracionMax` (10 s) o lo que dure el fondo | La del texto narrado (~150 palabras/min) | Igual que historia |
-| Salida | `salida/<prefijo>_NN.mp4`, uno por frase | `salida/<id>_<idioma>.mp4` | `salida/<id>_<idioma>_<orientacion>.mp4` |
+| Duración | Hasta `duracionMax` (10 s) o lo que dure el fondo | La del texto narrado (~130 palabras/min) | Igual que historia |
+| Salida | `salida/<prefijo>_NN_<plataformas>.mp4`, uno por frase | `salida/<id>_<idioma>_<plataformas>.mp4` | `salida/<id>_<idioma>_<orientacion>_<plataformas>.mp4` |
 | Coste | 0 | 0.003 USD por escena con `prompt` (fal) | 0.003 USD por escena con `prompt` y orientación |
 
 Todos llevan el logo arriba a la derecha y salen con el volumen normalizado a −14 LUFS (el de YouTube, TikTok e Instagram). Idiomas: `es` y `en`.
@@ -107,7 +107,7 @@ Como la historia, con estos campos más:
 
 | Campo | Obligatorio | Por defecto | Qué hace |
 |---|---|---|---|
-| `orientaciones` | no | `["vertical"]` | `vertical` (Shorts, Reels, TikTok) y/o `horizontal` (YouTube). Una salida por orientación |
+| `orientaciones` | no | `["vertical"]` | `vertical` (Shorts, TikTok, Reels de Instagram y Facebook) y/o `horizontal` (YouTube y Facebook). Una salida por orientación |
 | `libro.titulo`, `libro.autor` | sí | — | Se muestran en la tarjeta de portada |
 | `libro.portada` | no | — | Imagen de la portada, relativa a `video/public/` |
 | `libro.intro` | sí | — | Lo que dice la voz sobre la portada |
@@ -116,15 +116,16 @@ Como la historia, con estos campos más:
 
 ## Duración
 
-La duración de historias y resúmenes sale del texto: con escenas de ~20 palabras (~8 s) la voz narra unas **150 palabras por minuto** (español e inglés). Cada escena suma ~2 s fijos (silencios y pausa), así que muchas escenas cortas alargan el video. El render estima la duración antes de generar imágenes (≈ 0,3 s por palabra + 2,2 s por escena) y avisa si se aleja más de un 15 % de `duracionObjetivo`.
+La duración de historias y resúmenes sale del texto: con escenas de ~20 palabras (~9 s) la voz narra unas **130 palabras por minuto** (en inglés, algo más rápido). Cada signo de puntuación suma ~0,5 s y cada escena ~2 s fijos (silencios y pausa), así que muchas escenas cortas alargan el video. El render estima la duración antes de generar imágenes (español: 0,24 s por palabra + 0,51 s por signo + 2,1 s por escena) avisa si se aleja más de un 15 % de `duracionObjetivo` y dice en qué plataformas cabría cada orientación.
 
 | Duración | Palabras | Escenas |
 |---|---|---|
-| 30 s | ~75 | 4 |
-| 1 min | ~150 | 7–8 |
-| 2 min | ~300 | 15 |
-| 4 min | ~600 | 30 |
-| 8 min | ~1200 | 60 |
+| 30 s | ~65 | 3–4 |
+| 1 min | ~130 | 7 |
+| 2 min | ~265 | 13 |
+| 3 min (máximo de Instagram y Facebook en vertical) | ~400 | 20 |
+| 4 min | ~530 | 27 |
+| 8 min | ~1070 | 53 |
 
 En los resúmenes, la intro y las tarjetas de capítulo también se narran.
 
@@ -155,10 +156,11 @@ Cambia todos los videos a la vez. Solo debe tocarse cuando se quiere un cambio d
 | `subtitulos` | Subtítulos de historias y resúmenes | 72 px, palabra actual en `#FFD400`, a 380 px del borde inferior |
 | `tarjetas` | Portada y capítulos | Fondo `#111111`, acento `#FFD400` |
 | `logo` | Marca de agua | `assets/logo.png`, arriba a la derecha (en 9:16, a 200 px del borde para librar la interfaz de las apps), 15 % del lado corto, opacidad 0,8 |
-| `voz` | Voces y ritmo | `es-MX-JorgeNeural`, `en-US-ChristopherNeural`; estimación de 0,3 s por palabra + 1,8 s por escena |
+| `voz` | Voces y ritmo | `es-MX-JorgeNeural`, `en-US-ChristopherNeural`; estimación por idioma con palabras, signos y escenas, calibrada con audios reales (error < 4 %) |
 | `imagenes` | Estilo de las imágenes IA | Ilustración tipo cómic y novela gráfica, luz cálida contra sombras frías; FLUX schnell, 8 pasos, fal → Cloudflare |
 | `narrado` | Historias y resúmenes | Música al 12 %, zoom 12 %, fundidos de entrada y entre pistas; efectos de transición de `sfx/` al 35 % |
 | `reel` | Reels | Fondo `fondos`, música `musica`, 10 s máximo |
+| `plataformas` | Sufijo del nombre de cada MP4 | `yt` sin límite; `tt` vertical hasta 5 min; `ig` vertical hasta 3 min; `fb` vertical hasta 3 min y horizontal hasta 5 min |
 | `audio` | Volumen final | −14 LUFS, picos a −1,5 dB |
 
 ## Imágenes con IA
@@ -173,7 +175,7 @@ Cambia todos los videos a la vez. Solo debe tocarse cuando se quiere un cambio d
 
 Cada idioma es **un video aparte**, con su propia voz y sus subtítulos grabados en la imagen:
 
-- **Historias y resúmenes:** un guion por idioma con el **mismo `id`** (`habitos-atomicos.json` y `habitos-atomicos-en.json`). El segundo reutiliza las imágenes del primero sin pagarlas otra vez. Salen `<id>_es.mp4` y `<id>_en.mp4` (o con `_vertical` / `_horizontal`).
+- **Historias y resúmenes:** un guion por idioma con el **mismo `id`** (`habitos-atomicos.json` y `habitos-atomicos-en.json`). El segundo reutiliza las imágenes del primero sin pagarlas otra vez. Salen `<id>_es_<plataformas>.mp4` y `<id>_en_<plataformas>.mp4` (o con `_vertical` / `_horizontal` antes de las plataformas).
 - **Reels:** un guion por idioma con distinto `prefijo` (`estoicismo` y `estoicismo-en`).
 - La versión en inglés no dura exactamente lo mismo que la española: cada voz tiene su ritmo.
 
@@ -181,13 +183,14 @@ Como los subtítulos están grabados en la imagen, **no sirven** las funciones d
 
 ### Qué subir a cada plataforma
 
-| Plataforma | Archivo | Duración recomendada | Notas |
-|---|---|---|---|
-| YouTube Shorts | vertical | hasta 3 min (límite actual) | Para resúmenes cortos e historias |
-| YouTube (video normal) | horizontal (resumen) | sin límite práctico | Para resúmenes largos. Studio permite traducir título y descripción |
-| Instagram Reels | vertical | hasta 3 min | Admite más, pero los de más de 3 min no se recomiendan a quien no te sigue |
-| Facebook Reels | vertical | hasta 90 s si se publica por API; desde la app, más | |
-| TikTok | vertical | 1–3 min | Subiendo el archivo admite videos mucho más largos (según la cuenta) |
+El nombre de cada MP4 ya lo dice: termina con las plataformas que admiten su orientación y su duración real, en este orden: `yt` (YouTube), `tt` (TikTok), `ig` (Instagram), `fb` (Facebook). Por ejemplo, `habitos-atomicos_es_vertical_yt_tt_ig_fb.mp4` o `habitos-atomicos_es_horizontal_yt_fb.mp4`. Los límites se ajustan en `estilo.plataformas`:
+
+| Código | Plataforma | Vertical | Horizontal | Notas |
+|---|---|---|---|---|
+| `yt` | YouTube | sin límite | sin límite | Un vertical de hasta 3 min sale como Short. Studio permite traducir título y descripción |
+| `tt` | TikTok | hasta 5 min | — | Admite más subiendo el archivo, pero los videos largos van solo a YouTube |
+| `ig` | Instagram Reels | hasta 3 min | — | Los de más de 3 min no se recomiendan a quien no te sigue |
+| `fb` | Facebook | hasta 3 min (Reel) | hasta 5 min | |
 
 Los límites cambian a menudo: confírmalos en cada plataforma antes de planificar una serie. Todos los videos salen a −14 LUFS, el volumen que usan estas plataformas, así que no los bajan ni los suben.
 

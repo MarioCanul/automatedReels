@@ -45,6 +45,8 @@ npm run render -- ../guiones/ejemplo-reels.json
 
 Los videos quedan en `salida/`, con el volumen normalizado a −14 LUFS.
 
+Para subirlos a YouTube y Facebook: `npm run publicar -- ../guiones/<guion>.json` (vista previa) y luego con `--confirmar`. Las credenciales se configuran una vez: [docs/publicar.md](docs/publicar.md).
+
 Con Claude Code basta con pedir el video ("haz un resumen de *Meditaciones* en vertical y horizontal"): la skill `crear-video` escribe el guion, te lo enseña, renderiza y revisa el resultado.
 
 ## Estilo

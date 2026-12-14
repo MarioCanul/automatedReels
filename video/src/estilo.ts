@@ -101,6 +101,12 @@ export const estilo = {
     ig: {vertical: 180}, // Instagram Reels
     fb: {vertical: 180, horizontal: 300}, // Facebook (en vertical, como Reel)
   },
+  // npm run publicar (scripts/publicar.ts). Un proyecto de Google sin auditar deja en privado lo que suba,
+  // aunque aquí diga 'public': se cambia a mano en YouTube Studio o se pide la auditoría.
+  publicacion: {
+    youtube: {privacidad: 'public', categoria: '27'}, // 27 = Educación
+    facebook: {versionGraph: 'v27.0'}, // versión de la Graph API de Meta (caduca a los ~2 años)
+  },
   audio: {
     // Volumen final de todos los videos (loudnorm de ffmpeg tras el render).
     // -14 LUFS es la referencia de YouTube, TikTok e Instagram.

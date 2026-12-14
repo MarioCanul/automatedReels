@@ -39,7 +39,9 @@ Todo video se describe con **un guion JSON en `guiones/`** y se renderiza con `n
    - **Facebook** (`fb`): un pie de 2–3 frases más conversacional, una pregunta para comentarios y 2–4 hashtags.
    - En los resúmenes, menciona libro y autor, y aclara que es un resumen con ideas propias, no el texto original.
    - Formato de títulos, hashtags y aviso de IA: sección «Textos de publicación» de [references/canal.md](references/canal.md).
+   - `npm run publicar` lee este archivo: cada red va bajo `## YouTube`, `## TikTok`, `## Instagram` o `## Facebook`. En YouTube, una línea `**Título:** …` y, debajo de una línea `**Descripción:**`, la descripción completa (con el aviso de IA y los hashtags). En Facebook, la sección entera es el texto que se publica.
 7. **Entrega** las rutas de `salida/` (videos y textos) y lo que revisaste.
+8. **Publica** solo cuando el usuario lo pida («súbelo», «publícalo»): desde `video/`, `npm run publicar -- ../guiones/<id>.json` (vista previa, sin publicar). Si no hay ✗, repite con `--confirmar` en el mismo turno, porque la orden del usuario ya es la confirmación, y entrega los enlaces. Sube a YouTube y Facebook según el sufijo del MP4; TikTok e Instagram se suben a mano. Si una red sale «omitido, faltan…», remite a [docs/publicar.md](../../../docs/publicar.md). Recuerda que en YouTube el video queda privado hasta que el proyecto de Google pase la auditoría.
 
 ## Nombres de salida
 

@@ -1,0 +1,132 @@
+// Subida a YouTube y Facebook con sus API oficiales (solo fetch, sin dependencias).
+// Credenciales en .env: ver docs/publicar.md. Lo usa publicar.ts.
+import fs from 'node:fs';
+import path from 'node:path';
+import {estilo} from '../src/estilo.ts';
+import type {Orientacion} from './plan.ts';
+
+export type Textos = {youtube?: {titulo?: string; descripcion?: string}; facebook?: string};
+export type Publicado = {url: string; fecha: string; nota?: string};
+
+/** Secciones `## YouTube` y `## Facebook` de salida/<…>_publicacion.md (formato del paso 6 de la skill). */
+export const leerPublicacion = (md: string): Textos => {
+  const secciones = new Map<string, string>();
+  for (const bloque of md.replace(/\r\n/g, '\n').split(/^## /m).slice(1)) {
+    const [cabecera, ...resto] = bloque.split('\n');
+    secciones.set(cabecera.trim().toLowerCase(), resto.join('\n').trim());
+  }
+  const yt = secciones.get('youtube');
+  return {
+    youtube: yt === undefined ? undefined : {titulo: /^\*\*Título:\*\*[ \t]*(.+)$/m.exec(yt)?.[1].trim(), descripcion: yt.split(/^\*\*Descripción:\*\*[ \t]*$/m)[1]?.trim()},
+    facebook: secciones.get('facebook'),
+  };
+};
+
+/** El título lleva #Shorts para el vertical; en el horizontal sobra. */
+export const tituloPara = (titulo: string, o: Orientacion) => (o === 'horizontal' ? titulo.replace(/\s*#Shorts\b/gi, '').trim() : titulo);
+
+/** Hashtags de la descripción como etiquetas de YouTube (sin #Shorts). */
+export const etiquetasDe = (texto: string) => [...new Set([...texto.matchAll(/#([\p{L}\p{N}_]+)/gu)].map((m) => m[1]))].filter((t) => t.toLowerCase() !== 'shorts');
+
+/** Límites de YouTube que harían fallar la subida. */
+export const problemasYoutube = (t: Textos['youtube']): string[] => {
+  if (!t) return ['falta la sección «## YouTube»'];
+  const p: string[] = [];
+  if (!t.titulo) p.push('falta la línea «**Título:** …»');
+  else if (t.titulo.length > 100 || /[<>]/.test(t.titulo)) p.push('el título pasa de 100 caracteres o lleva < >');
+  if (!t.descripcion) p.push('falta «**Descripción:**» con el texto debajo');
+  else if (Buffer.byteLength(t.descripcion) > 5000 || /[<>]/.test(t.descripcion)) p.push('la descripción pasa de 5000 bytes o lleva < >');
+  return p;
+};
+
+/** Pone CLAVE=valor en el texto de un .env: sustituye la línea si existe, si no la añade al final. */
+export const conVariable = (texto: string, clave: string, valor: string) => {
+  const re = new RegExp(`^${clave}=.*$`, 'm');
+  return re.test(texto) ? texto.replace(re, () => `${clave}=${valor}`) : `${texto}${texto && !texto.endsWith('\n') ? '\n' : ''}${clave}=${valor}\n`;
+};
+
+/** Variables de entorno que faltan para cada red. */
+export const faltan = {
+  youtube: () => ['YOUTUBE_CLIENT_ID', 'YOUTUBE_CLIENT_SECRET', 'YOUTUBE_REFRESH_TOKEN'].filter((v) => !process.env[v]),
+  facebook: () => ['FACEBOOK_PAGE_ID', 'FACEBOOK_PAGE_TOKEN'].filter((v) => !process.env[v]),
+};
+
+const fallo = async (red: string, paso: string, r: Response) => new Error(`${red} (${paso}): HTTP ${r.status} ${(await r.text()).slice(0, 400)}`);
+
+const tokenYoutube = async () => {
+  const r = await fetch('https://oauth2.googleapis.com/token', {
+    method: 'POST',
+    body: new URLSearchParams({
+      client_id: process.env.YOUTUBE_CLIENT_ID!,
+      client_secret: process.env.YOUTUBE_CLIENT_SECRET!,
+      refresh_token: process.env.YOUTUBE_REFRESH_TOKEN!,
+      grant_type: 'refresh_token',
+    }),
+  });
+  if (!r.ok) throw new Error(`YouTube: el permiso caducó o se revocó (${(await fallo('YouTube', 'token', r)).message}). Repite: npm run publicar -- --autorizar-youtube`);
+  return ((await r.json()) as {access_token: string}).access_token;
+};
+
+/** Subida reanudable de YouTube: crea el video con sus datos y luego envía el archivo. */
+export const subirYoutube = async (archivo: string, t: {titulo: string; descripcion: string}, idioma: string, o: Orientacion): Promise<Publicado> => {
+  const token = await tokenYoutube();
+  const cfg = estilo.publicacion.youtube;
+  const inicio = await fetch('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      'Content-Type': 'application/json; charset=UTF-8',
+      'X-Upload-Content-Length': String(fs.statSync(archivo).size),
+      'X-Upload-Content-Type': 'video/mp4',
+    },
+    body: JSON.stringify({
+      snippet: {title: t.titulo, description: t.descripcion, tags: etiquetasDe(t.descripcion), categoryId: cfg.categoria, defaultLanguage: idioma, defaultAudioLanguage: idioma},
+      // containsSyntheticMedia: el aviso de «contenido alterado o sintético» (imágenes y voz generadas)
+      status: {privacyStatus: cfg.privacidad, selfDeclaredMadeForKids: false, containsSyntheticMedia: true},
+    }),
+  });
+  const sesion = inicio.headers.get('location');
+  if (!inicio.ok || !sesion) throw await fallo('YouTube', 'inicio', inicio);
+  const subida = await fetch(sesion, {method: 'PUT', headers: {Authorization: `Bearer ${token}`, 'Content-Type': 'video/mp4'}, body: await fs.openAsBlob(archivo)});
+  if (!subida.ok) throw await fallo('YouTube', 'subida', subida);
+  const v = (await subida.json()) as {id: string; status?: {privacyStatus?: string}};
+  return {
+    url: o === 'vertical' ? `https://youtube.com/shorts/${v.id}` : `https://youtu.be/${v.id}`,
+    fecha: new Date().toISOString(),
+    nota: v.status?.privacyStatus && v.status.privacyStatus !== cfg.privacidad ? `quedó como ${v.status.privacyStatus}` : undefined,
+  };
+};
+
+const graph = (ruta: string, host = 'graph.facebook.com') => `https://${host}/${estilo.publicacion.facebook.versionGraph}/${ruta}`;
+
+/** Los Reels de la API admiten de 3 a 90 s; lo demás va como video normal de la página. */
+export const esReel = (o: Orientacion, segundos: number | null) => o === 'vertical' && segundos !== null && segundos >= 3 && segundos <= 90;
+
+/** Reel (subida en tres pasos) o video de la página, según esReel. */
+export const subirFacebook = async (archivo: string, texto: string, reel: boolean): Promise<Publicado> => {
+  const pagina = process.env.FACEBOOK_PAGE_ID!;
+  const token = process.env.FACEBOOK_PAGE_TOKEN!;
+  const video = await fs.openAsBlob(archivo, {type: 'video/mp4'});
+  if (!reel) {
+    const form = new FormData();
+    form.set('access_token', token);
+    form.set('description', texto);
+    form.set('source', video, path.basename(archivo));
+    const r = await fetch(graph(`${pagina}/videos`, 'graph-video.facebook.com'), {method: 'POST', body: form});
+    if (!r.ok) throw await fallo('Facebook', 'video', r);
+    const {id} = (await r.json()) as {id: string};
+    return {url: `https://www.facebook.com/${pagina}/videos/${id}`, fecha: new Date().toISOString()};
+  }
+  const inicio = await fetch(graph(`${pagina}/video_reels`), {method: 'POST', body: new URLSearchParams({upload_phase: 'start', access_token: token})});
+  if (!inicio.ok) throw await fallo('Facebook', 'inicio del reel', inicio);
+  const {video_id, upload_url} = (await inicio.json()) as {video_id: string; upload_url: string};
+  const subida = await fetch(upload_url, {method: 'POST', headers: {Authorization: `OAuth ${token}`, offset: '0', file_size: String(video.size), 'Content-Type': 'application/octet-stream'}, body: video});
+  if (!subida.ok) throw await fallo('Facebook', 'subida del reel', subida);
+  const fin = await fetch(graph(`${pagina}/video_reels`), {
+    method: 'POST',
+    // is_ai_generated: el aviso de Meta de contenido creado con IA
+    body: new URLSearchParams({upload_phase: 'finish', video_id, video_state: 'PUBLISHED', description: texto, is_ai_generated: 'true', access_token: token}),
+  });
+  if (!fin.ok) throw await fallo('Facebook', 'publicación del reel', fin);
+  return {url: `https://www.facebook.com/reel/${video_id}`, fecha: new Date().toISOString()};
+};

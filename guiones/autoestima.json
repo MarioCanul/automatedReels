@@ -1,0 +1,12 @@
+{
+  "formato": "reel",
+  "idioma": "es",
+  "prefijo": "autoestima",
+  "fondo": "fondos/fondo.mp4",
+  "musica": "musica/inspiradora",
+  "items": [
+    {
+      "texto": "Te hablas como nunca le hablarías a alguien que quieres. ¿Y si hoy empezaras a tratarte como tratas a quien amas?"
+    }
+  ]
+}

@@ -1,0 +1,33 @@
+{
+  "formato": "historia",
+  "idioma": "es",
+  "id": "autoestima-espejo",
+  "duracionObjetivo": 40,
+  "musica": "musica/inspiradora",
+  "ambientacion": "a contemporary mid-sized city in the present day, a modest apartment with houseplants, wooden furniture and warm textiles",
+  "personajes": {
+    "Lucia": "a woman in her late twenties with shoulder-length wavy dark brown hair, warm olive skin and brown eyes, wearing an oversized mustard-yellow knit sweater and blue jeans"
+  },
+  "escenas": [
+    {
+      "texto": "Cada mañana, Lucía se miraba al espejo y se repetía lo mismo: no eres suficiente, nunca lo serás.",
+      "prompt": "{Lucia} looking at her own reflection in a small bathroom mirror at dawn, tired and sad expression, cold blue morning light, close-up"
+    },
+    {
+      "texto": "Esa noche, su mejor amiga la llamó llorando porque había fallado en algo muy importante para ella.",
+      "prompt": "{Lucia} sitting on the edge of her bed at night holding a phone to her ear, worried face, warm glow of a bedside lamp, medium shot"
+    },
+    {
+      "texto": "Lucía le habló con paciencia y ternura: un error no te define, eres valiente por haberlo intentado.",
+      "prompt": "{Lucia} smiling gently while talking on the phone next to a large window, city lights glowing in the night outside, medium shot"
+    },
+    {
+      "texto": "Al colgar, se quedó en silencio. Nunca se había hablado a sí misma con esa misma ternura.",
+      "prompt": "{Lucia} sitting alone on the floor of her dim living room hugging her knees, thoughtful expression, warm orange streetlight coming through the window, wide shot"
+    },
+    {
+      "texto": "Te hablas como nunca le hablarías a alguien que quieres. ¿Y si hoy empezaras a tratarte como tratas a quien amas?",
+      "prompt": "{Lucia} standing on a rooftop at sunrise with eyes closed and a calm smile, golden light on her face, city skyline behind her, medium shot"
+    }
+  ]
+}

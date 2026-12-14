@@ -84,6 +84,7 @@ export const esquemaGuion = z.discriminatedUnion('formato', [
   esquemaGuionHistoria,
   esquemaGuionResumen,
 ]);
+export type Guion = z.infer<typeof esquemaGuion>;
 
 /** Props de las composiciones narradas (Narrado y NarradoHorizontal). `cargado` lo rellena calculateMetadata. */
 export const esquemaNarrado = z.object({

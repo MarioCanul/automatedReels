@@ -1,4 +1,4 @@
-import React, {useMemo} from 'react';
+import React, {useLayoutEffect, useMemo, useRef} from 'react';
 import {AbsoluteFill, useCurrentFrame, useVideoConfig} from 'remotion';
 import {createTikTokStyleCaptions, type Caption} from '@remotion/captions';
 import {estilo} from '../estilo.ts';
@@ -28,11 +28,22 @@ export const Subtitulos: React.FC<{subtitulos: Caption[]}> = ({subtitulos}) => {
 
   const ms = (frame / fps) * 1000;
   const pagina = pages.find((p) => ms >= p.startMs && ms < p.startMs + p.durationMs);
+
+  // Revisión: una página con demasiadas líneas tapa la imagen. render.ts recoge este aviso para el informe.
+  const caja = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (!caja.current || !pagina) return;
+    const lineas = Math.round(caja.current.offsetHeight / (s.tamano * estilo.texto.interlineado));
+    if (lineas > estilo.revision.maxLineasSubtitulo) {
+      console.warn(`[aviso] Subtítulo de ${lineas} líneas (máx. ${estilo.revision.maxLineasSubtitulo}): "${pagina.text.trim()}"`);
+    }
+  }, [pagina?.startMs]);
   if (!pagina) return null;
 
   return (
     <AbsoluteFill style={{justifyContent: 'flex-end', alignItems: 'center', paddingBottom: medidas.margenInferior}}>
       <div
+        ref={caja}
         style={{
           ...estiloBase(s.color, estilo.texto.contorno.color),
           width: medidas.anchoCaja,

@@ -17,6 +17,7 @@ Todo video se describe con **un guion JSON en `guiones/`** y se renderiza con `n
 
 ## Flujo
 
+0. **Lee [references/canal.md](references/canal.md)** (identidad de Entre Líneas, series, fórmula, voz y ganchos) antes de proponer tema, gancho o cierre, y otra vez al escribir los textos de publicación.
 1. **Aclara** lo mínimo: formato (`reel`, `historia`, `resumen`), tema o libro, idiomas (`es`, `en` o ambos), **duración** (historias y resúmenes), **tono** (para elegir música y fondo) y, en los resúmenes, las orientaciones (`vertical`, `horizontal`). Si el usuario no da duración, propón una (1 min para historias cortas, 3–5 min para resúmenes).
    **Pregunta siempre cómo cierra el video**, también en los reels:
    - **Reflexión**: una pregunta o idea dirigida al espectador («¿estás viviendo tu vida, o la que otros esperan de ti?»).
@@ -37,6 +38,7 @@ Todo video se describe con **un guion JSON en `guiones/`** y se renderiza con `n
    - **TikTok** (`tt`) e **Instagram** (`ig`): un pie de 1–3 frases que abra con el gancho, una pregunta para comentarios y 5–8 hashtags (mezcla amplios y de nicho).
    - **Facebook** (`fb`): un pie de 2–3 frases más conversacional, una pregunta para comentarios y 2–4 hashtags.
    - En los resúmenes, menciona libro y autor, y aclara que es un resumen con ideas propias, no el texto original.
+   - Formato de títulos, hashtags y aviso de IA: sección «Textos de publicación» de [references/canal.md](references/canal.md).
 7. **Entrega** las rutas de `salida/` (videos y textos) y lo que revisaste.
 
 ## Nombres de salida

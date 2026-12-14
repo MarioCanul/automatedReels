@@ -1,0 +1,33 @@
+{
+  "formato": "historia",
+  "idioma": "es",
+  "id": "lo-que-aprendi-de-los-mios",
+  "duracionObjetivo": 40,
+  "musica": "musica/reflexion",
+  "ambientacion": "a modern Latin American family home and neighborhood, cozy lived-in interiors, warm wooden furniture, houseplants",
+  "personajes": {
+    "Lucia": "a woman in her mid thirties with shoulder-length wavy chestnut hair, warm brown eyes and a gentle face, wearing a mustard-yellow knit sweater"
+  },
+  "escenas": [
+    {
+      "texto": "¿Alguna vez te has descubierto repitiendo un gesto de tu madre o una frase de tu padre?",
+      "prompt": "{Lucia} stirring a pot of soup on the stove in a cozy home kitchen, smiling softly to herself as if remembering someone, medium shot"
+    },
+    {
+      "texto": "Hace casi dos mil años, el emperador Marco Aurelio empezó su libro más íntimo con una lista.",
+      "prompt": "{Lucia} curled up on a sofa reading an old leather-bound book with a plain cover, a cup of coffee on the side table, medium shot"
+    },
+    {
+      "texto": "No anotó sus victorias. Anotó lo que aprendió de los suyos: de su madre, la sencillez y la generosidad.",
+      "prompt": "a seven-year-old girl with dark pigtails and a red t-shirt kneading bread dough at a wooden kitchen table, her grandmother with short silver hair and a lilac cardigan standing behind her and guiding her small hands, flour on the table, both smiling, medium close-up"
+    },
+    {
+      "texto": "Lo que eres hoy también está hecho de ellos: de sus manos, sus silencios y sus abrazos.",
+      "prompt": "an elderly man in his seventies with white hair, a grey mustache and a blue plaid shirt sitting at a wooden kitchen table, {Lucia} sitting beside him and resting her hand on his, both smiling at each other, medium shot"
+    },
+    {
+      "texto": "Si hoy escribieras tu propia lista, ¿qué le agradecerías a tu familia?",
+      "prompt": "{Lucia} sitting on the front steps of her house at sunset, holding a small closed notebook against her chest and smiling, medium shot"
+    }
+  ]
+}

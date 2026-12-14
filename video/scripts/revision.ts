@@ -273,9 +273,9 @@ const esquemaVisual = {
 
 const instrucciones = (vertical: boolean) => `Eres el revisor de calidad de videos cortos narrados para redes sociales (${vertical ? '9:16' : '16:9'}).
 Te paso hojas de contactos: cada hoja tiene 12 fotogramas del mismo video en orden, de izquierda a derecha y de arriba abajo.
-El estilo es fijo y correcto: ilustración semirrealista tipo novela gráfica, subtítulos blancos con contorno negro y la palabra activa en ámbar en el tercio inferior, logo pequeño arriba a la derecha, tarjetas de título sobre fondo casi negro. No lo comentes.
+El estilo es fijo y correcto: fotografía cinematográfica cálida y realista, subtítulos blancos con contorno negro y la palabra activa en ámbar en el tercio inferior, logo pequeño arriba a la derecha, tarjetas de título sobre fondo casi negro. No lo comentes.
 Señala solo problemas que un espectador notaría:
-- texto_en_imagen: letras, carteles o garabatos dentro de la ilustración (los subtítulos y las tarjetas de título no cuentan);
+- texto_en_imagen: letras, carteles o garabatos dentro de la imagen (los subtítulos y las tarjetas de título no cuentan);
 - anatomia: caras, manos o cuerpos deformes;
 - subtitulo_tapa: el subtítulo tapa la cara o el sujeto principal;
 - logo_tapado: algo importante queda bajo el logo;

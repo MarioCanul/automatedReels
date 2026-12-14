@@ -19,17 +19,18 @@ Antes de escribir los prompts, decide y escribe en el guion:
 Estructura: **sujeto + acción + entorno + momento/luz + encuadre**, en una o dos frases concretas.
 
 - **Personajes recurrentes:** defínelos una vez en `personajes`, con rasgos visuales fijos (edad, pelo, cara, ropa con colores, un accesorio distintivo), y úsalos con `{Nombre}`. Nunca los vuelvas a describir a mano en el prompt.
-- **Entornos con atmósfera:** selva, campamentos, ruinas, cuevas, talleres, ciudades destruidas. El estilo brilla con una fuente de luz en la escena (fuego, brasas, luz del atardecer filtrándose, hongos luminosos): **varíala** entre escenas.
+- **Escenas cotidianas y cercanas:** cocinas, salas, patios, mesas compartidas, calles de barrio, parques, la playa al atardecer. El estilo es fotografía cálida: brilla con gestos (manos, abrazos, miradas) y una fuente de luz natural en la escena (sol de tarde, una lámpara, el reflejo de una ventana): **varíala** entre escenas para que no todas tengan ventana.
 - **Encuadre:** `wide shot` para paisajes y para abrir un capítulo; `medium shot` para la acción; `close-up` para la emoción. En vertical, el sujeto va centrado.
 - **Varía** el plano y el lugar entre escenas seguidas, pero mantén coherentes la época y el mundo de la historia.
-- **Ideas abstractas** (resúmenes): conviértelas en una escena concreta con un personaje. Por ejemplo, "la constancia" → `an old blacksmith hammering glowing metal in a dim forge at dawn, sparks flying, medium shot`.
+- **Ideas abstractas** (resúmenes): conviértelas en una escena concreta con un personaje. Por ejemplo, "la constancia" → `an old man watering a small vegetable garden at dawn, the same worn watering can as every day, medium shot`.
+- **Época:** el mundo de hoy por defecto, para que el espectador se reconozca. Un filósofo antiguo se cuenta con la voz; la imagen puede mostrar a alguien de hoy viviendo esa idea. Si una escena tiene que ser de otra época, ponlo en `ambientacion` y que todo el video sea de esa época.
 
 Buenos ejemplos:
-- `a woman in her forties with dark braided hair, green dress and leather apron, smiling warmly inside a rusty corrugated-metal hut with hanging dried herbs and lanterns, sunset light through a barred window, medium shot`
-- `{Marco} running toward the viewer along a muddy path in an ancient jungle with twisted roots and carnivorous plants, sunset glow behind him, full body shot`
-- `a crashed spaceship burning on a cracked stone platform at the edge of a jungle, ruined skyscrapers smoking in the distance, fighter jets in a stormy sky, wide shot`
+- `a grandmother with short silver hair and a lilac cardigan teaching her young granddaughter to knead bread at a wooden kitchen table, flour on their hands, afternoon light, close-up`
+- `{Lucia} sitting on the front steps of a small house at sunset, hugging her knees and smiling at something off-camera, medium shot`
+- `an elderly father and his adult son walking side by side along a quiet beach at dusk, seen from behind, wide shot`
 
-Malos ejemplos: `a cartoon soldier` (incluye estilo y es vago), `Rambo in the jungle` (personaje con derechos), `a sign that says CHAPTER 1` (texto en la imagen).
+Malos ejemplos: `a cartoon mother` (incluye estilo y es vago), `Marco Aurelio as Russell Crowe` (persona real), `a mug that says BEST DAD` (texto en la imagen), `a family without phones` (describe lo que no se ve).
 
 ## Proveedores de imágenes
 

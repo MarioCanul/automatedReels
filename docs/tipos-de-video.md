@@ -157,7 +157,7 @@ Cambia todos los videos a la vez. Solo debe tocarse cuando se quiere un cambio d
 | `tarjetas` | Portada y capítulos | Fondo `#111111`, acento `#FFD400` |
 | `logo` | Marca de agua | `assets/logo.png`, arriba a la derecha (en 9:16, a 200 px del borde para librar la interfaz de las apps), 15 % del lado corto, opacidad 0,8 |
 | `voz` | Voces y ritmo | `es-MX-JorgeNeural`, `en-US-ChristopherNeural`; estimación por idioma con palabras, signos y escenas, calibrada con audios reales (error < 4 %) |
-| `imagenes` | Estilo de las imágenes IA | Ilustración tipo cómic y novela gráfica, luz cálida contra sombras frías; FLUX schnell, 8 pasos, fal → Cloudflare |
+| `imagenes` | Estilo de las imágenes IA | Fotografía cinematográfica cálida y cotidiana (luz dorada, poca profundidad de campo, tonos ámbar); FLUX schnell, 8 pasos, fal → Cloudflare |
 | `narrado` | Historias y resúmenes | Música al 12 %, zoom 12 %, fundidos de entrada y entre pistas; efectos de transición de `sfx/` al 35 % |
 | `reel` | Reels | Fondo `fondos`, música `musica`, 10 s máximo |
 | `plataformas` | Sufijo del nombre de cada MP4 | `yt` sin límite; `tt` vertical hasta 5 min; `ig` vertical hasta 3 min; `fb` vertical hasta 3 min y horizontal hasta 5 min |

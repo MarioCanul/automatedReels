@@ -63,17 +63,13 @@ export const estilo = {
   },
   imagenes: {
     // Se añade a TODOS los prompts, en todos los proveedores, para que el estilo no varíe.
-    // Derivado de las imágenes de referencia del usuario: ilustración tipo cómic/novela gráfica,
-    // arte conceptual de videojuego de aventura, luz cálida de fuego contra sombras frías.
-    prefijo:
-      'Highly detailed digital illustration, semi-realistic comic book and graphic novel style, ' +
-      'adventure video game concept art.',
-    // Luz descrita de forma genérica: nombrar objetos (faroles, fuego) hacía que aparecieran en todas las escenas.
+    // Fotografía cálida y cotidiana: el estilo de los videos más vistos del canal (familia, nostalgia, esperanza).
+    prefijo: 'Cinematic photorealistic photograph, candid and natural, shot on a full-frame camera with a 35mm lens.',
+    // Luz descrita de forma genérica: nombrar objetos (faroles, fuego, ventanas) hacía que aparecieran en todas las escenas.
     sufijo:
-      'Bold dark ink outlines, smooth painterly rendering with cel shading, soft volumetric glow, ' +
-      'rich saturated colors, dramatic cinematic lighting: warm glowing orange light sources ' +
-      'contrasting with cool teal, green and blue shadows, floating glowing particles, atmospheric depth, ' +
-      'richly detailed textured environment, rugged weathered expressive characters. ' +
+      'Warm golden natural light, soft glow, shallow depth of field with creamy bokeh, ' +
+      'warm amber and soft cream tones with gentle muted shadows, subtle film grain, ' +
+      'intimate emotional atmosphere, realistic skin texture, natural expressions, lived-in everyday details. ' +
       'No text, no letters, no watermark, no logo, no UI.',
     semilla: 4242, // misma semilla en todas las escenas = resultados más homogéneos
     pasos: 8, // pasos de inferencia de FLUX schnell: más pasos, más detalle (máximo 12 en fal y 8 en Cloudflare)

@@ -6,7 +6,7 @@
     "vertical",
     "horizontal"
   ],
-  "duracionObjetivo": 25,
+  "duracionObjetivo": 29,
   "ambientacion": "the Roman Empire in the 2nd century, a military camp on the Danube frontier, wooden palisades, pine forests, cold misty river",
   "personajes": {
     "Emperador": "a Roman man in his fifties with short curly grey hair, a short curly grey beard and calm thoughtful eyes, wearing a simple white wool tunic and a dark red cloak"
@@ -14,14 +14,14 @@
   "libro": {
     "titulo": "Meditaciones",
     "autor": "Marco Aurelio",
-    "intro": "Meditaciones, de Marco Aurelio. Tres ideas para vivir con calma."
+    "intro": "Meditaciones, de Marco Aurelio. Dos ideas para vivir con calma."
   },
   "capitulos": [
     {
       "titulo": "Lo que depende de ti",
       "escenas": [
         {
-          "texto": "No controlas lo que pasa, pero sí cómo respondes a ello.",
+          "texto": "No controlas lo que pasa a tu alrededor, pero sí cómo respondes a ello.",
           "prompt": "{Emperador} standing calmly at the edge of a muddy military camp during a storm, soldiers rushing around him, medium shot"
         }
       ]
@@ -30,7 +30,7 @@
       "titulo": "La brevedad de la vida",
       "escenas": [
         {
-          "texto": "Todo es pasajero. Por eso cada día merece tu mejor versión.",
+          "texto": "Todo es pasajero, incluso lo que hoy te preocupa. Por eso cada día merece tu mejor versión.",
           "prompt": "{Emperador} writing on a wax tablet with a stylus, sitting at a rough wooden table inside a plain dark leather tent at night, lit by a small clay oil lamp, close-up"
         }
       ]

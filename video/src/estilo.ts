@@ -117,4 +117,34 @@ export const estilo = {
     musica: 'musica',
     duracionMax: 10, // segundos; se recorta a la duración del fondo si es menor
   },
+  // Validación del guion y revisión automática de cada video (no cambia cómo se ven: solo qué se avisa).
+  revision: {
+    toleranciaDuracion: 0.15, // fracción: aviso si la estimación (o la duración real) se aleja más del objetivo
+    palabrasEscena: {min: 12, max: 30}, // una escena más corta encarece imágenes; más larga aburre con la misma imagen
+    frasesReel: 3, // máximo de frases en un reel
+    maxLineasSubtitulo: 3, // una página de subtítulos con más líneas tapa la imagen
+    // Palabras que no deben ir en un prompt: el estilo lo pone estilo.imagenes, y el texto sale mal dibujado.
+    promptEstilo: ['cartoon', 'comic', 'anime', 'manga', 'realistic', 'photorealistic', 'oil painting', 'watercolor', 'pixar', 'disney', 'ghibli'],
+    promptTexto: ['sign that says', 'text', 'letters', 'caption', 'title', 'words', 'logo'],
+    promptNegacion: ['without', 'no', 'not', "n't"], // el modelo resuelve "sin X" quitando o cambiando cosas
+    imagen: {
+      oscura: 18, // brillo medio (0–255) por debajo del cual la imagen se considera casi negra
+      plana: 40, // rango de brillo (máx − mín) por debajo del cual la imagen se considera vacía
+      parecidas: 6, // distancia de Hamming de su huella de 64 bits: menos = casi idénticas
+    },
+    video: {
+      lufs: 1, // ± LU respecto a estilo.audio.lufs
+      negroSegundos: 0.5, // tramo negro (más largo que el fundido de entrada)
+      congeladoSegundos: 3, // imagen sin movimiento (el zoom Ken Burns siempre mueve algo)
+      silencioSegundos: 2, // silencio (la pausa entre escenas es de 0,4 s)
+    },
+    // Revisión visual con Claude de hojas de contactos (se omite sin ANTHROPIC_API_KEY ni `ant auth login`).
+    visual: {
+      activada: true,
+      modelo: 'claude-opus-5-5',
+      segundosPorFotograma: 8, // un fotograma representativo cada ~8 s, 12 por hoja (6×2)
+      costoPorHoja: 0.02, // USD aproximados por hoja enviada (imagen + respuesta)
+      precioMTok: {entrada: 4, salida: 20}, // USD por millón de tokens del modelo, para el coste real del informe
+    },
+  },
 } as const;

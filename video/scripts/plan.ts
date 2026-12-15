@@ -19,10 +19,21 @@ export type EscenaPlana = {
   prompt?: string;
   titulo?: string;
   subtitulo?: string;
+  planos?: {desde: string; imagen?: string; prompt?: string}[]; // cortes extra dentro de la escena
 };
 
-/** Imagen de una escena en una orientación: ruta relativa a public/ y, si sale de un prompt, cómo generarla. */
-export type ImagenPlan = {relativa?: string; generar?: {prompt: string; tamano: {ancho: number; alto: number}; escena: number}};
+/**
+ * Imagen de un plano en una orientación: ruta relativa a public/ y, si sale de un prompt, cómo generarla.
+ * `escena` (desde 0) y `plano` (0 = el de la escena; 1, 2… los de `planos`, con su `desde`) la ubican.
+ * Las tarjetas sin imagen también tienen su entrada, sin `relativa`.
+ */
+export type ImagenPlan = {
+  escena: number;
+  plano: number;
+  desde?: string;
+  relativa?: string;
+  generar?: {prompt: string; tamano: {ancho: number; alto: number}; escena: number; etiqueta: string};
+};
 
 const escenasHistoria = (g: GuionHistoria): EscenaPlana[] => g.escenas.map((e) => ({tipo: 'imagen', ...e}));
 
@@ -46,26 +57,34 @@ export const camposDe = (g: GuionNarrado): string[] =>
 export const escenasDe = (g: GuionNarrado) => (g.formato === 'historia' ? escenasHistoria(g) : escenasResumen(g));
 export const orientacionesDe = (g: GuionNarrado): Orientacion[] => g.orientaciones;
 
+/** Fichas de personajes y lugares juntas: las dos se usan con {Nombre} en los prompts. */
+export const fichasDe = (g: GuionNarrado) => ({...g.lugares, ...g.personajes});
+
 /**
- * Decide la imagen de cada escena para una orientación: la dada o una generada desde el prompt.
- * Las generadas se guardan por id (compartidas entre idiomas) con un hash del prompt final:
- * si cambia el prompt, el personaje o el estilo, se regenera; si no, se reutiliza sin pagar.
+ * Decide la imagen de cada plano de cada escena para una orientación: la dada o una generada desde el prompt,
+ * en orden (escena 1 plano 1, escena 1 plano 2…). Las generadas se guardan por id (compartidas entre idiomas)
+ * con un hash del prompt final: si cambia el prompt, una ficha o el estilo, se regenera; si no, se reutiliza sin
+ * pagar. El primer plano se llama NN_<hash>.jpg (como siempre) y los extra NN-P_<hash>.jpg.
  */
 export const planificarImagenes = (dirPublic: string, g: GuionNarrado, escenas: EscenaPlana[], orientacion: Orientacion): ImagenPlan[] => {
   const tamano = estilo.imagenes[orientacion];
-  return escenas.map((e, i): ImagenPlan => {
-    if (e.imagen) {
-      if (!fs.existsSync(path.join(dirPublic, e.imagen))) {
-        throw new Error(`No existe la imagen de la escena ${i + 1}: ${path.join(dirPublic, e.imagen)}`);
+  const uno = (i: number, plano: number, fuente: {imagen?: string; prompt?: string; desde?: string}): ImagenPlan => {
+    const base = {escena: i, plano, desde: fuente.desde};
+    const etiqueta = plano ? `${i + 1}.${plano + 1}` : `${i + 1}`;
+    if (fuente.imagen) {
+      if (!fs.existsSync(path.join(dirPublic, fuente.imagen))) {
+        throw new Error(`No existe la imagen de la escena ${etiqueta}: ${path.join(dirPublic, fuente.imagen)}`);
       }
-      return {relativa: e.imagen};
+      return {...base, relativa: fuente.imagen};
     }
-    if (!e.prompt) return {}; // tarjeta de capítulo o portada sin imagen
-    const expandido = expandirPersonajes(e.prompt, g.personajes);
+    if (!fuente.prompt) return base; // tarjeta de capítulo o portada sin imagen
+    const expandido = expandirPersonajes(fuente.prompt, fichasDe(g));
     const prompt = g.ambientacion ? `${expandido.replace(/\.\s*$/, '')}. Setting: ${g.ambientacion}` : expandido;
     const hash = createHash('sha1').update(`${promptCompleto(prompt)}|${tamano.ancho}x${tamano.alto}|${estilo.imagenes.semilla}|${estilo.imagenes.pasos}`).digest('hex').slice(0, 10);
-    return {relativa: `escenas/${g.id}/${String(i + 1).padStart(2, '0')}_${hash}.jpg`, generar: {prompt, tamano, escena: i + 1}};
-  });
+    const nombre = `${String(i + 1).padStart(2, '0')}${plano ? `-${plano + 1}` : ''}_${hash}.jpg`;
+    return {...base, relativa: `escenas/${g.id}/${nombre}`, generar: {prompt, tamano, escena: i + 1, etiqueta}};
+  };
+  return escenas.flatMap((e, i) => [uno(i, 0, e), ...(e.planos ?? []).map((pl, k) => uno(i, k + 1, pl))]);
 };
 
 /** Nombre base de cada MP4 (sin el sufijo de plataformas, que depende de la duración real). */
@@ -119,8 +138,8 @@ export const planificar = (dirPublic: string, g: Guion): Plan => {
   const nuevas = imagenes.reduce((s, i) => s + i.nuevas, 0);
   const campos = camposDe(g);
   const miniaturas = Object.fromEntries(
-    planificarImagenes(dirPublic, g, escenas, orientaciones[0]).flatMap((p, i) =>
-      p.relativa && fs.existsSync(path.join(dirPublic, p.relativa)) ? [[campos[i], p.relativa]] : [],
+    planificarImagenes(dirPublic, g, escenas, orientaciones[0]).flatMap((p) =>
+      p.plano === 0 && p.relativa && fs.existsSync(path.join(dirPublic, p.relativa)) ? [[campos[p.escena], p.relativa]] : [],
     ),
   );
   return {

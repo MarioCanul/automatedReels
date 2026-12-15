@@ -29,6 +29,8 @@ export type GuionReels = z.infer<typeof esquemaGuionReels>;
 
 const slug = z.string().regex(/^[a-z0-9-]+$/, 'solo minúsculas, números y -');
 const personajes = z.record(z.string(), z.string().trim().min(1)).default({});
+// Fichas de lugar, igual que los personajes: {Taller} en un prompt se sustituye por su descripción fija.
+const lugares = z.record(z.string(), z.string().trim().min(1)).default({});
 const orientacion = z.enum(['vertical', 'horizontal']);
 // Época, lugar y paleta del mundo, en inglés: se añade a todos los prompts del video para que sea homogéneo.
 const ambientacion = z.string().trim().min(1).optional();
@@ -37,12 +39,25 @@ const duracionObjetivo = z.number().positive().optional();
 // Movimiento de las imágenes: 'zoom' (acercamiento lento) o 'parallax' (2.5D con profundidad).
 const animacion = z.enum(['zoom', 'parallax']);
 
-/** Escena con voz: usa `imagen` (ruta relativa a video/public/) o la genera desde `prompt`. */
+/** Plano extra de una escena: empieza cuando la voz dice `desde` (palabra o frase del texto de la escena). */
+const planoGuion = z
+  .object({
+    desde: z.string().trim().min(1),
+    imagen: z.string().min(1).optional(),
+    prompt: z.string().trim().min(1).optional(),
+  })
+  .refine((p) => p.imagen || p.prompt, 'cada plano necesita "imagen" o "prompt"');
+
+/**
+ * Escena con voz: usa `imagen` (ruta relativa a video/public/) o la genera desde `prompt`. Es el primer plano;
+ * `planos` añade cortes dentro de la escena, cada uno al decir su `desde`.
+ */
 const escenaGuion = z
   .object({
     texto: z.string().trim().min(1), // lo que dice la voz (y los subtítulos)
     imagen: z.string().min(1).optional(),
     prompt: z.string().trim().min(1).optional(), // solo el contenido; el estilo lo añade estilo.imagenes
+    planos: z.array(planoGuion).optional(),
   })
   .refine((e) => e.imagen || e.prompt, 'cada escena necesita "imagen" o "prompt"');
 
@@ -57,6 +72,7 @@ export const esquemaGuionHistoria = z.object({
   duracionObjetivo,
   ambientacion,
   personajes, // {Nombre} en un prompt se sustituye por su descripción visual fija
+  lugares,
   escenas: z.array(escenaGuion).min(1),
 });
 export type GuionHistoria = z.infer<typeof esquemaGuionHistoria>;
@@ -72,6 +88,7 @@ export const esquemaGuionResumen = z.object({
   duracionObjetivo,
   ambientacion,
   personajes, // {Nombre} en un prompt se sustituye por su descripción visual fija
+  lugares,
   libro: z.object({
     titulo: z.string().trim().min(1),
     autor: z.string().trim().min(1),
@@ -100,7 +117,9 @@ export const esquemaNarrado = z.object({
       z.object({
         tipo: z.enum(['imagen', 'portada', 'capitulo']),
         imagen: z.string().optional(), // obligatoria en tipo imagen
-        profundidad: z.string().optional(), // mapa de profundidad (parallax); sin él se usa uno aproximado
+        profundidad: z.string().optional(), // mapa de profundidad (parallax); sin él, cámara sin capas
+        // planos extra: cada uno empieza al decir la voz su `desde`
+        planos: z.array(z.object({imagen: z.string(), profundidad: z.string().optional(), desde: z.string()})).optional(),
         titulo: z.string().optional(), // portada y capítulo
         subtitulo: z.string().optional(), // autor o "Capítulo N"
         sfx: z.string().optional(), // efecto de transición al empezar la escena

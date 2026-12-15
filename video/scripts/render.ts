@@ -154,7 +154,7 @@ const limpiarCache = (g: GuionNarrado) => {
 
 /** Une las imágenes de una orientación en un mosaico (en orden de escena) para revisarlas de un vistazo. */
 const crearMosaico = (g: GuionNarrado, o: Orientacion, planes: ImagenPlan[]) => {
-  const conImagen = planes.map((p, i) => ({p, escena: i + 1})).filter((x) => x.p.relativa);
+  const conImagen = planes.filter((p) => p.relativa).map((p) => ({p, escena: p.plano ? `${p.escena + 1}.${p.plano + 1}` : `${p.escena + 1}`}));
   if (!conImagen.length) return;
   const [ancho, alto, columnas] = o === 'vertical' ? [300, 530, 8] : [480, 270, 4];
   const lista = path.join(os.tmpdir(), `misreels-mosaico-${process.pid}.txt`);
@@ -192,18 +192,18 @@ const trabajosNarrados = async (g: GuionNarrado): Promise<Trabajo[]> => {
       // las que ya tienen mapa no se pagan; sin la imagen generada aún no se puede saber, así que se cuentan todas
       const conImagen = orientaciones.flatMap((o) => imagenes.get(o)!.filter((p) => p.relativa));
       const {costoPorMapa} = estilo.narrado.parallax.profundidad;
-      console.log(`Parallax: hasta ${conImagen.length} mapa(s) de profundidad (~${(conImagen.length * costoPorMapa).toFixed(3)} USD en fal; sin FAL_KEY se usa una profundidad aproximada)`);
+      console.log(`Parallax: hasta ${conImagen.length} mapa(s) de profundidad (~${(conImagen.length * costoPorMapa).toFixed(3)} USD en fal; sin FAL_KEY la cámara se mueve sin capas)`);
     }
     process.exit(0);
   }
   const estado = await prepararProveedores(nuevas);
   for (const p of porGenerar) {
     const usado = await generarImagen(p.generar!.prompt, p.generar!.tamano, path.join(dirPublic, p.relativa!), {estado});
-    console.log(`  imagen ${p.generar!.escena} (${p.o}): ${usado === 'cache' ? 'reutilizada' : `generada con ${usado}`}`);
+    console.log(`  imagen ${p.generar!.etiqueta} (${p.o}): ${usado === 'cache' ? 'reutilizada' : `generada con ${usado}`}`);
   }
   // antes de pagar voz y render: imágenes negras, vacías o repetidas
   for (const o of orientaciones) {
-    const comprobadas = imagenes.get(o)!.flatMap((p, i) => (p.relativa ? [{escena: i + 1, ruta: path.join(dirPublic, p.relativa)}] : []));
+    const comprobadas = imagenes.get(o)!.flatMap((p) => (p.relativa ? [{escena: p.escena + 1, ruta: path.join(dirPublic, p.relativa)}] : []));
     const res = revisarImagenes(comprobadas);
     revisionImagenes.set(o, res);
     for (const c of res.filter((c) => c.estado !== 'ok')) console.log(`  ⚠ ${c.titulo} (${o}): ${c.detalle}`);
@@ -212,20 +212,20 @@ const trabajosNarrados = async (g: GuionNarrado): Promise<Trabajo[]> => {
     for (const o of orientaciones) crearMosaico(g, o, imagenes.get(o)!);
     process.exit(0);
   }
-  // Parallax: un mapa de profundidad por imagen; si falta, la escena usa la profundidad aproximada.
+  // Parallax: un mapa de profundidad por imagen; si falta, la cámara se mueve sin capas.
   const profundidades = new Map<Orientacion, (string | undefined)[]>();
   if (g.animacion === 'parallax') {
     for (const o of orientaciones) {
       const lista: (string | undefined)[] = [];
-      for (const [i, p] of imagenes.get(o)!.entries()) {
-        if (!p.relativa || escenas[i].tipo !== 'imagen') {
+      for (const p of imagenes.get(o)!) {
+        if (!p.relativa || escenas[p.escena].tipo !== 'imagen') {
           lista.push(undefined);
           continue;
         }
         const ruta = rutaProfundidad(dirPublic, g.id, p.relativa);
         const usado = await generarProfundidad(path.join(dirPublic, p.relativa), path.join(dirPublic, ruta), {estado});
         lista.push(usado ? ruta : undefined);
-        console.log(`  profundidad ${i + 1} (${o}): ${usado === 'cache' ? 'reutilizada' : usado ? `generada con ${usado}` : 'aproximada'}`);
+        console.log(`  profundidad ${p.plano ? `${p.escena + 1}.${p.plano + 1}` : p.escena + 1} (${o}): ${usado === 'cache' ? 'reutilizada' : usado ? `generada con ${usado}` : 'sin mapa (cámara sin capas)'}`);
       }
       profundidades.set(o, lista);
     }
@@ -252,15 +252,21 @@ const trabajosNarrados = async (g: GuionNarrado): Promise<Trabajo[]> => {
     inputProps: {
       musica,
       animacion: g.animacion,
-      escenas: escenas.map((e, i) => ({
-        tipo: e.tipo,
-        imagen: imagenes.get(o)![i].relativa,
-        profundidad: profundidades.get(o)?.[i],
-        titulo: e.titulo,
-        subtitulo: e.subtitulo,
-        sfx: efectoDe(e, i),
-        ...audios[i],
-      })),
+      escenas: escenas.map((e, i) => {
+        // imágenes de la escena en orden: la primera es la de la escena; las demás, sus planos con su `desde`
+        const propias = imagenes.get(o)!.flatMap((p, k) => (p.escena === i ? [{p, profundidad: profundidades.get(o)?.[k]}] : []));
+        const [primera, ...extra] = propias;
+        return {
+          tipo: e.tipo,
+          imagen: primera.p.relativa,
+          profundidad: primera.profundidad,
+          planos: extra.length ? extra.map(({p, profundidad}) => ({imagen: p.relativa!, profundidad, desde: p.desde!})) : undefined,
+          titulo: e.titulo,
+          subtitulo: e.subtitulo,
+          sfx: efectoDe(e, i),
+          ...audios[i],
+        };
+      }),
     },
   }));
 };

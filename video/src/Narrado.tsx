@@ -1,4 +1,5 @@
 import React from 'react';
+import type {Caption} from '@remotion/captions';
 import {AbsoluteFill, Audio, Sequence, staticFile, useVideoConfig} from 'remotion';
 import {estilo} from './estilo.ts';
 import type {EscenaNarrada, PropsNarrado} from './esquema.ts';
@@ -7,17 +8,48 @@ import {EscenaParallax} from './componentes/EscenaParallax.tsx';
 import {Logo} from './componentes/Logo.tsx';
 import {Subtitulos} from './componentes/Subtitulos.tsx';
 import {Tarjeta} from './componentes/Tarjeta.tsx';
+import {cortesDe} from './planos.ts';
 
-const Visual: React.FC<{escena: EscenaNarrada; frames: number; animacion: PropsNarrado['animacion']; indice: number}> = ({
-  escena,
+type Animacion = PropsNarrado['animacion'];
+
+/** Una imagen con su animación; `entrada` = aparece desde negro (inicio de escena) o corte seco (plano). */
+const Imagen: React.FC<{src: string; profundidad?: string; frames: number; animacion: Animacion; indice: number; entrada: boolean}> = ({
+  src,
+  profundidad,
   frames,
   animacion,
   indice,
+  entrada,
+}) =>
+  animacion === 'parallax' ? (
+    <EscenaParallax src={src} profundidad={profundidad} duracion={frames} indice={indice} entrada={entrada} />
+  ) : (
+    <EscenaImagen src={src} duracion={frames} entrada={entrada} />
+  );
+
+const Visual: React.FC<{escena: EscenaNarrada; frames: number; subtitulos: Caption[]; animacion: Animacion; indice: number}> = ({
+  escena,
+  frames,
+  subtitulos,
+  animacion,
+  indice,
 }) => {
-  if (escena.tipo === 'imagen' && animacion === 'parallax') {
-    return <EscenaParallax src={escena.imagen!} profundidad={escena.profundidad} duracion={frames} indice={indice} />;
+  const {fps} = useVideoConfig();
+  if (escena.tipo === 'imagen') {
+    // planos: el primero desde el inicio y cada uno de los demás al decir la voz su `desde`
+    const planos = [{imagen: escena.imagen!, profundidad: escena.profundidad}, ...(escena.planos ?? [])];
+    const cortes = [0, ...cortesDe((escena.planos ?? []).map((p) => p.desde), subtitulos, fps, frames, estilo.narrado.planos.adelantoMs), frames];
+    return (
+      <>
+        {planos.map((p, k) => (
+          <Sequence key={k} from={cortes[k]} durationInFrames={cortes[k + 1] - cortes[k]}>
+            {/* el movimiento de cámara cambia en cada plano para que dos seguidos no se muevan igual */}
+            <Imagen src={p.imagen} profundidad={p.profundidad} frames={cortes[k + 1] - cortes[k]} animacion={animacion} indice={indice * 3 + k} entrada={k === 0} />
+          </Sequence>
+        ))}
+      </>
+    );
   }
-  if (escena.tipo === 'imagen') return <EscenaImagen src={escena.imagen!} duracion={frames} />;
   return <Tarjeta titulo={escena.titulo ?? ''} subtitulo={escena.subtitulo} portada={escena.imagen} />;
 };
 
@@ -56,7 +88,7 @@ export const Narrado: React.FC<PropsNarrado> = ({musica, animacion, escenas, car
         desde += frames;
         return (
           <Sequence key={i} from={inicio} durationInFrames={frames}>
-            <Visual escena={escena} frames={frames} animacion={animacion} indice={i} />
+            <Visual escena={escena} frames={frames} subtitulos={subtitulos} animacion={animacion} indice={i} />
             <Audio src={staticFile(escena.audio)} />
             {escena.sfx && <Audio src={staticFile(escena.sfx)} volume={estilo.narrado.sfx.volumen} />}
             {/* en las tarjetas el texto ya está en pantalla */}

@@ -49,10 +49,10 @@ export const estimarSegundos = (textos: string[], idioma: Idioma): number => {
 
 /**
  * Imágenes generadas de una carpeta de caché que ya no usa ningún guion. Solo considera las que
- * genera el render (NN_<hash>.jpg y mapas prof_<hash>.png): una imagen que puso el usuario (p. ej. portada.jpg) nunca es huérfana.
+ * genera el render (NN_<hash>.jpg, planos NN-P_<hash>.jpg y mapas prof_<hash>.png): una imagen que puso el usuario (p. ej. portada.jpg) nunca es huérfana.
  */
 export const huerfanas = (archivos: string[], usadas: Set<string>): string[] =>
-  archivos.filter((f) => /^(\d{2}_[0-9a-f]{10}\.jpg|prof_[0-9a-f]{10}\.png)$/.test(f) && !usadas.has(f));
+  archivos.filter((f) => /^(\d{2}(-\d+)?_[0-9a-f]{10}\.jpg|prof_[0-9a-f]{10}\.png)$/.test(f) && !usadas.has(f));
 
 type Orientacion = 'vertical' | 'horizontal';
 const limites: Record<string, Partial<Record<Orientacion, number>>> = estilo.plataformas;

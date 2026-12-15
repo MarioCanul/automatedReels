@@ -2,6 +2,7 @@ import React, {useEffect, useLayoutEffect, useRef, useState} from 'react';
 import {AbsoluteFill, cancelRender, continueRender, delayRender, interpolate, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {estilo} from '../estilo.ts';
 import {EscenaImagen} from './EscenaImagen.tsx';
+import {mascaraFrente} from './mascara.ts';
 
 const h = estilo.narrado;
 const p = h.parallax;
@@ -26,42 +27,35 @@ void main() {
   gl_Position = vec4(aPos, 0.0, 1.0);
 }`;
 
-// Cada píxel de pantalla busca de qué punto de la imagen viene: lo cercano (claro en el mapa) se desplaza
-// y se acerca más que lo lejano. Unas pocas iteraciones afinan la búsqueda y evitan bordes dobles.
+// Dos capas rígidas: el fondo (máscara 0) y el primer plano (máscara 1) se desplazan cada uno de una pieza,
+// en sentidos opuestos, y el primer plano se acerca un poco más. Cada píxel de pantalla busca de qué punto
+// de la imagen viene; unas pocas iteraciones resuelven la franja del borde entre capas.
 const fragmento = `#version 300 es
 precision highp float;
 in vec2 vUv;
 uniform sampler2D uImagen;
-uniform sampler2D uProfundidad;
-uniform bool uConMapa;
+uniform sampler2D uMascara;
+uniform bool uConMascara;
 uniform vec2 uCubrir;   // recorte tipo object-fit: cover
 uniform vec2 uCamara;   // desplazamiento de la cámara en este fotograma
 uniform float uZoom;    // acercamiento en este fotograma
 uniform float uBase;    // margen para que nunca se vea el borde
 uniform float uFoco;
-uniform float uSuavizado;
 out vec4 color;
-
-float profundidad(vec2 uv) {
-  if (uConMapa) return textureLod(uProfundidad, uv, uSuavizado).r;
-  // aproximada: el suelo (abajo) cerca, el cielo (arriba) lejos, y el centro algo más cerca que los bordes
-  float suelo = smoothstep(0.25, 1.0, uv.y);
-  float centro = 1.0 - clamp(length(uv - 0.5) * 1.6, 0.0, 1.0);
-  return 0.1 + 0.65 * suelo + 0.25 * centro;
-}
 
 void main() {
   vec2 pantalla = (vUv - 0.5) * uCubrir / uBase;
   vec2 uv = pantalla + 0.5;
   for (int i = 0; i < 4; i++) {
-    float d = profundidad(clamp(uv, 0.0, 1.0)) - uFoco;
-    float escala = 1.0 + uZoom * (0.5 + d);
+    float capa = uConMascara ? texture(uMascara, clamp(uv, 0.0, 1.0)).r : 0.0;
+    float d = capa - uFoco; // fondo: −foco; primer plano: 1 − foco
+    float escala = 1.0 + uZoom * (0.8 + 0.4 * capa);
     uv = (pantalla + uCamara * d) / escala + 0.5;
   }
   color = vec4(texture(uImagen, clamp(uv, 0.0, 1.0)).rgb, 1.0);
 }`;
 
-type Estado = {gl: WebGL2RenderingContext; programa: WebGLProgram; u: Record<string, WebGLUniformLocation | null>};
+type Estado = {gl: WebGL2RenderingContext; u: Record<string, WebGLUniformLocation | null>};
 
 const cargar = (src: string) =>
   new Promise<HTMLImageElement>((ok, mal) => {
@@ -71,6 +65,27 @@ const cargar = (src: string) =>
     img.src = staticFile(src);
   });
 
+/** Máscara de primer plano en pequeño, como canvas para subirla a la GPU. */
+const mascaraDe = (mapa: HTMLImageElement) => {
+  const ancho = p.mascara.ancho;
+  const alto = Math.max(1, Math.round((ancho * mapa.naturalHeight) / mapa.naturalWidth));
+  const lienzo = document.createElement('canvas');
+  lienzo.width = ancho;
+  lienzo.height = alto;
+  const ctx = lienzo.getContext('2d', {willReadFrequently: true})!;
+  ctx.drawImage(mapa, 0, 0, ancho, alto);
+  const datos = ctx.getImageData(0, 0, ancho, alto);
+  const gris = new Uint8Array(ancho * alto);
+  for (let i = 0; i < gris.length; i++) gris[i] = datos.data[i * 4];
+  const m = mascaraFrente(gris, ancho, alto, p.mascara.dilatar, p.mascara.suavizar);
+  for (let i = 0; i < m.length; i++) {
+    datos.data[i * 4] = datos.data[i * 4 + 1] = datos.data[i * 4 + 2] = m[i];
+    datos.data[i * 4 + 3] = 255;
+  }
+  ctx.putImageData(datos, 0, 0);
+  return lienzo;
+};
+
 const compilar = (gl: WebGL2RenderingContext, tipo: number, codigo: string) => {
   const s = gl.createShader(tipo)!;
   gl.shaderSource(s, codigo);
@@ -79,18 +94,17 @@ const compilar = (gl: WebGL2RenderingContext, tipo: number, codigo: string) => {
   return s;
 };
 
-const textura = (gl: WebGL2RenderingContext, unidad: number, img: HTMLImageElement, mipmaps: boolean) => {
+const textura = (gl: WebGL2RenderingContext, unidad: number, fuente: TexImageSource) => {
   gl.activeTexture(gl.TEXTURE0 + unidad);
   gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
-  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, fuente);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mipmaps ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
-  if (mipmaps) gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
 };
 
-const preparar = (lienzo: HTMLCanvasElement, img: HTMLImageElement, mapa: HTMLImageElement | null): Estado | null => {
+const preparar = (lienzo: HTMLCanvasElement, img: HTMLImageElement, mascara: HTMLCanvasElement | null): Estado | null => {
   const gl = lienzo.getContext('webgl2', {preserveDrawingBuffer: true, antialias: false});
   if (!gl) return null;
   const programa = gl.createProgram()!;
@@ -106,13 +120,13 @@ const preparar = (lienzo: HTMLCanvasElement, img: HTMLImageElement, mapa: HTMLIm
   gl.enableVertexAttribArray(aPos);
   gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
 
-  textura(gl, 0, img, false);
-  if (mapa) textura(gl, 1, mapa, true);
-  const nombres = ['uImagen', 'uProfundidad', 'uConMapa', 'uCubrir', 'uCamara', 'uZoom', 'uBase', 'uFoco', 'uSuavizado'];
+  textura(gl, 0, img);
+  if (mascara) textura(gl, 1, mascara);
+  const nombres = ['uImagen', 'uMascara', 'uConMascara', 'uCubrir', 'uCamara', 'uZoom', 'uBase', 'uFoco'];
   const u = Object.fromEntries(nombres.map((n) => [n, gl.getUniformLocation(programa, n)]));
   gl.uniform1i(u.uImagen, 0);
-  gl.uniform1i(u.uProfundidad, 1);
-  gl.uniform1i(u.uConMapa, mapa ? 1 : 0);
+  gl.uniform1i(u.uMascara, 1);
+  gl.uniform1i(u.uConMascara, mascara ? 1 : 0);
 
   // object-fit: cover, con la proporción de la imagen frente a la del video
   const proporcion = img.naturalWidth / img.naturalHeight / (lienzo.width / lienzo.height);
@@ -120,26 +134,27 @@ const preparar = (lienzo: HTMLCanvasElement, img: HTMLImageElement, mapa: HTMLIm
   // lo que más se desplaza un punto es desplazamiento × su distancia al foco: ese margen nunca deja ver el borde
   gl.uniform1f(u.uBase, 1 + 2 * p.desplazamiento * Math.max(p.foco, 1 - p.foco) + 0.01);
   gl.uniform1f(u.uFoco, p.foco);
-  gl.uniform1f(u.uSuavizado, p.suavizado);
-  return {gl, programa, u};
+  return {gl, u};
 };
 
 /**
- * Imagen a pantalla completa con parallax 2.5D: la cámara se desplaza y lo cercano se mueve más que lo lejano,
- * según el mapa de profundidad (o una profundidad aproximada si no hay). Entra desde negro como EscenaImagen.
- * Sin WebGL (no debería pasar en el render, que lo activa) vuelve al zoom de siempre.
+ * Imagen a pantalla completa con parallax 2.5D por capas: la cámara se desplaza y el primer plano se mueve
+ * contra el fondo, cada uno de una pieza, según la máscara sacada del mapa de profundidad. Sin mapa, la cámara
+ * se mueve igual pero sin capas. Con `entrada`, aparece desde negro como EscenaImagen; sin ella, corte seco
+ * (los planos dentro de una escena). Sin WebGL (no debería pasar en el render, que lo activa) vuelve al zoom.
  */
-export const EscenaParallax: React.FC<{src: string; profundidad?: string; duracion: number; indice: number}> = ({
+export const EscenaParallax: React.FC<{src: string; profundidad?: string; duracion: number; indice: number; entrada?: boolean}> = ({
   src,
   profundidad,
   duracion,
   indice,
+  entrada = true,
 }) => {
   const frame = useCurrentFrame();
   const {width, height} = useVideoConfig();
   const lienzo = useRef<HTMLCanvasElement>(null);
   const estado = useRef<Estado | null>(null);
-  const [imagenes, setImagenes] = useState<{img: HTMLImageElement; mapa: HTMLImageElement | null} | null>(null);
+  const [imagenes, setImagenes] = useState<{img: HTMLImageElement; mascara: HTMLCanvasElement | null} | null>(null);
   const [sinWebgl, setSinWebgl] = useState(false);
   const [espera] = useState(() => delayRender(`Parallax: cargando ${src}`));
   const liberado = useRef(false);
@@ -151,7 +166,7 @@ export const EscenaParallax: React.FC<{src: string; profundidad?: string; duraci
 
   useEffect(() => {
     Promise.all([cargar(src), profundidad ? cargar(profundidad) : null])
-      .then(([img, mapa]) => setImagenes({img, mapa}))
+      .then(([img, mapa]) => setImagenes({img, mascara: mapa ? mascaraDe(mapa) : null}))
       .catch((e) => cancelRender(e));
   }, [src, profundidad]);
 
@@ -159,7 +174,7 @@ export const EscenaParallax: React.FC<{src: string; profundidad?: string; duraci
   useLayoutEffect(() => {
     if (!imagenes || !lienzo.current) return;
     try {
-      estado.current = preparar(lienzo.current, imagenes.img, imagenes.mapa);
+      estado.current = preparar(lienzo.current, imagenes.img, imagenes.mascara);
     } catch (e) {
       cancelRender(e);
       return;
@@ -191,8 +206,8 @@ export const EscenaParallax: React.FC<{src: string; profundidad?: string; duraci
     liberar();
   }, [frame, duracion, indice, imagenes, espera]);
 
-  if (sinWebgl) return <EscenaImagen src={src} duracion={duracion} />;
-  const opacidad = interpolate(frame, [0, h.fundidoFrames], [0, 1], {extrapolateRight: 'clamp'});
+  if (sinWebgl) return <EscenaImagen src={src} duracion={duracion} entrada={entrada} />;
+  const opacidad = entrada ? interpolate(frame, [0, h.fundidoFrames], [0, 1], {extrapolateRight: 'clamp'}) : 1;
   return (
     <AbsoluteFill style={{opacity: opacidad}}>
       <canvas ref={lienzo} width={width} height={height} style={{width: '100%', height: '100%'}} />

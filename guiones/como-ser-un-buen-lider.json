@@ -6,35 +6,64 @@
   "animacion": "parallax",
   "duracionObjetivo": 48,
   "musica": "musica/inspiradora",
-  "ambientacion": "a small family-run carpentry workshop in a modern Latin American neighborhood, warm wood tones, sawdust in the air, tools hanging on the walls, everyday working life",
+  "ambientacion": "present-day Latin American town, everyday working life, natural materials and lived-in details",
   "personajes": {
     "Elena": "a woman in her early fifties with short salt-and-pepper hair and warm brown eyes, wearing a denim work apron over a mustard-yellow t-shirt",
-    "Diego": "a young man in his early twenties with short curly black hair and light stubble, wearing a grey t-shirt and a brown leather work apron"
+    "Diego": "a young man in his early twenties with short curly black hair and light stubble, wearing a grey t-shirt and a brown leather work apron",
+    "Sofia": "a fifteen-year-old girl with a long dark ponytail, wearing a bright green hoodie"
+  },
+  "lugares": {
+    "Taller": "a small carpentry workshop with whitewashed brick walls, a long oak workbench, hand tools hanging on a pegboard and sawdust on the floor"
   },
   "escenas": [
     {
       "texto": "¿Recuerdas a esa persona que te hizo sentir capaz, cuando tú todavía no lo creías?",
-      "prompt": "{Diego} standing at a workbench and looking unsure at a half-finished wooden chair, {Elena} smiling at him from the background, medium shot"
+      "prompt": "close-up of {Diego} frowning with doubt at a half-finished wooden chair in {Taller}, low-key light with deep shadows, cool tones",
+      "planos": [
+        {"desde": "que te hizo sentir", "prompt": "close-up of {Elena} smiling encouragingly in {Taller}, warm golden afternoon light, soft amber tones"},
+        {"desde": "cuando tú todavía", "prompt": "detail shot of a young man's hands hesitating above a chisel and a rough wooden plank on a workbench, low-key light, cool tones"}
+      ]
     },
     {
       "texto": "No te dio órdenes. Te escuchó, confió en ti y te dejó intentarlo, aunque te equivocaras.",
-      "prompt": "{Elena} standing beside {Diego} at a workbench, listening attentively while he points at a pencil sketch of a chair on a sheet of paper, afternoon sunlight from the open workshop door, medium shot"
+      "prompt": "medium shot of {Elena} leaning on the workbench of {Taller} with relaxed arms, listening calmly, warm golden afternoon light, soft amber tones",
+      "planos": [
+        {"desde": "Te escuchó", "prompt": "close-up of {Elena} nodding attentively, a gentle trusting look, warm golden afternoon light"},
+        {"desde": "te dejó intentarlo", "prompt": "medium shot of {Diego} cutting a wooden plank with a hand saw in {Taller}, fully concentrated, sawdust flying, warm golden afternoon light"},
+        {"desde": "aunque te equivocaras", "prompt": "detail shot of a crooked saw cut on a wooden plank, a young man's hand resting on it in frustration, cool dim light, muted colors"}
+      ]
     },
     {
       "texto": "Hace más de dos mil años, Lao Tse escribió que el mejor líder es aquel del que, al final, la gente dice: lo hicimos nosotros.",
-      "prompt": "a small group of friends hiking together up a stone path on a misty mountain at dawn, the first one turning back to offer a hand to the next, wide shot"
+      "prompt": "wide shot of misty green mountains at dawn with an ancient stone path winding up the slope, soft warm sunrise light, golden glow",
+      "planos": [
+        {"desde": "el mejor líder", "prompt": "medium shot of a small group of hikers climbing the stone path, the last one reaching back to help a friend up a step, seen from behind, soft warm sunrise light"},
+        {"desde": "la gente dice", "prompt": "wide shot of the group of hikers reaching the summit together with raised arms, seen from behind, sunrise over the clouds, golden glow, gentle lens flare"}
+      ]
     },
     {
       "texto": "Liderar no es estar arriba. Es caminar al lado, dar el ejemplo primero y cargar también con lo difícil.",
-      "prompt": "{Elena} and {Diego} carrying a heavy wooden table together through the workshop, one at each end, both smiling with the effort, medium shot"
+      "prompt": "wide shot of {Taller} with {Elena} working at the same long workbench as two young apprentices, warm golden afternoon light, soft amber tones",
+      "planos": [
+        {"desde": "Es caminar al lado", "prompt": "medium shot of {Elena} on the left and {Diego} on the right walking side by side through {Taller} carrying wooden planks on their shoulders, seen from behind, warm golden afternoon light"},
+        {"desde": "dar el ejemplo", "prompt": "detail shot of a middle-aged woman's hands showing how to hold a chisel against a piece of oak, sawdust around, warm golden afternoon light"},
+        {"desde": "cargar también", "prompt": "medium shot of {Elena} on the left and {Diego} on the right lifting a heavy wooden table together, straining and smiling, warm golden afternoon light"}
+      ]
     },
     {
       "texto": "Un buen líder no crea seguidores: ayuda a otros a descubrir que ellos también pueden guiar.",
-      "prompt": "{Diego} patiently teaching a teenage girl with a dark ponytail and a green hoodie how to sand a piece of wood at a workbench, {Elena} watching proudly from a doorway in the background, medium shot"
+      "prompt": "wide shot of {Taller} full of young apprentices each working at their own bench, bright warm daylight, rich warm colors",
+      "planos": [
+        {"desde": "ayuda a otros", "prompt": "medium shot of {Diego} patiently guiding the hands of {Sofia} as she sands a piece of wood in {Taller}, bright warm daylight"},
+        {"desde": "que ellos también", "prompt": "close-up of {Sofia} smiling proudly while holding up a small wooden box she made, bright warm daylight, rich warm colors"}
+      ]
     },
     {
       "texto": "Y tú, ¿a quién estás ayudando hoy a creer en sí mismo?",
-      "prompt": "{Elena} and {Diego} sitting on a wooden bench outside the workshop at sunset, looking at a finished wooden chair in front of them, wide shot"
+      "prompt": "close-up of {Elena} looking into the camera with a warm gentle smile, soft warm sunrise light, golden glow",
+      "planos": [
+        {"desde": "ayudando hoy", "prompt": "wide shot of {Elena} and {Diego} sitting on a wooden bench outside {Taller} at sunset, seen from behind, a finished wooden chair in front of them, soft warm golden light, gentle lens flare"}
+      ]
     }
   ]
 }

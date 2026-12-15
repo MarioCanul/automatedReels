@@ -75,7 +75,7 @@ export const promptCompleto = (prompt: string) => `${estilo.imagenes.prefijo} ${
 export const expandirPersonajes = (prompt: string, personajes: Record<string, string>) =>
   prompt.replace(/\{([^}]+)\}/g, (_, nombre: string) => {
     const descripcion = personajes[nombre];
-    if (!descripcion) throw new Error(`El prompt usa {${nombre}} pero no está definido en "personajes"`);
+    if (!descripcion) throw new Error(`El prompt usa {${nombre}} pero no está definido en "personajes" ni en "lugares"`);
     return descripcion;
   });
 
@@ -188,7 +188,7 @@ export const rutaProfundidad = (dirPublic: string, id: string, imagen: string) =
 
 /**
  * Genera en `destino` el mapa de profundidad de `imagen` (Depth Anything en fal; claro = cerca).
- * Devuelve 'cache', 'fal' o null si no se pudo: sin mapa, el parallax usa una profundidad aproximada,
+ * Devuelve 'cache', 'fal' o null si no se pudo: sin mapa, el parallax mueve la cámara sin capas,
  * así que un fallo aquí nunca para el render.
  */
 export const generarProfundidad = async (
@@ -222,7 +222,7 @@ export const generarProfundidad = async (
   } catch (e) {
     const mensaje = e instanceof Error ? e.message : String(e);
     if (e instanceof ErrorHttp && ERRORES_DE_CUENTA.has(e.status)) estado.desactivados.add('fal');
-    log(`  [aviso] sin mapa de profundidad (${mensaje.slice(0, 80)}); se usa la profundidad aproximada`);
+    log(`  [aviso] sin mapa de profundidad (${mensaje.slice(0, 80)}); la cámara se moverá sin capas`);
     return null;
   }
 };

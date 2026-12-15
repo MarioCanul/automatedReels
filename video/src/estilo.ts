@@ -64,11 +64,13 @@ export const estilo = {
   imagenes: {
     // Se añade a TODOS los prompts, en todos los proveedores, para que el estilo no varíe.
     // Fotografía cálida y cotidiana: el estilo de los videos más vistos del canal (familia, nostalgia, esperanza).
+    // La luz y el color los pone cada prompt según la emoción del momento (ver la skill crear-video): el sufijo
+    // solo fija la cámara y la textura, para que una escena triste pueda ser fría y una esperanzadora, cálida.
     prefijo: 'Cinematic photorealistic photograph, candid and natural, shot on a full-frame camera with a 35mm lens.',
     // Luz descrita de forma genérica: nombrar objetos (faroles, fuego, ventanas) hacía que aparecieran en todas las escenas.
     sufijo:
-      'Warm golden natural light, soft glow, shallow depth of field with creamy bokeh, ' +
-      'warm amber and soft cream tones with gentle muted shadows, subtle film grain, ' +
+      'Natural cinematic light that matches the mood of the scene, soft glow, shallow depth of field with creamy bokeh, ' +
+      'gentle muted shadows, subtle film grain, ' +
       'intimate emotional atmosphere, realistic skin texture, natural expressions, lived-in everyday details. ' +
       'No text, no letters, no watermark, no logo, no UI.',
     semilla: 4242, // misma semilla en todas las escenas = resultados más homogéneos
@@ -90,19 +92,25 @@ export const estilo = {
     // primer plano se mueve más que el fondo, según un mapa de profundidad). El guion puede elegirlo.
     animacion: 'zoom' as 'zoom' | 'parallax',
     parallax: {
-      desplazamiento: 0.06, // fracción del encuadre que recorre la cámara durante la escena
-      zoom: 0.1, // acercamiento total; el primer plano se acerca más que el fondo
-      foco: 0.35, // profundidad que queda quieta (0 = lo más lejano, 1 = lo más cercano)
-      suavizado: 3, // nivel de mipmap con que se lee la profundidad: suaviza bordes y evita desgarros
+      // Por capas: la persona u objeto cercano y el fondo se mueven cada uno de una pieza (sin estirar caras
+      // ni manos); solo la franja del fondo que rodea al primer plano se estira un poco.
+      desplazamiento: 0.03, // fracción del encuadre que recorre la cámara durante la escena
+      zoom: 0.08, // acercamiento total; el primer plano se acerca algo más que el fondo
+      foco: 0.35, // reparto del movimiento: el fondo se mueve foco y el primer plano 1 − foco, en sentidos opuestos
+      // Máscara de primer plano sacada del mapa de profundidad: ancho de trabajo (px) y, en px de ese ancho,
+      // cuánto se ensancha (para que manos y pelo vayan con la persona) y cuánto se suaviza el borde.
+      mascara: {ancho: 160, dilatar: 3, suavizar: 3},
       // Trayectoria de cámara de cada escena, en ciclo (así escenas seguidas no se mueven igual).
       movimientos: ['derecha', 'acercar', 'izquierda', 'subir'] as const,
       // Mapa de profundidad por imagen (Depth Anything v2 en fal). Sin FAL_KEY o si falla, se usa una
-      // profundidad aproximada (abajo cerca, arriba lejos), sin coste.
+      // cámara sin capas (desplazamiento y zoom de una pieza), sin coste.
       profundidad: {modelo: 'fal-ai/image-preprocessors/depth-anything/v2', costoPorMapa: 0.001},
       // Renderizador WebGL de Chrome en el render: 'angle' usa la GPU (Windows). Se puede forzar con la
       // variable de entorno REMOTION_GL (p. ej. 'swangle' en una máquina sin GPU).
       gl: 'angle' as 'angle' | 'swangle' | 'egl' | 'swiftshader' | 'vulkan' | 'angle-egl',
     },
+    // Planos dentro de una escena: corte seco un poco antes de la palabra que lo motiva (se siente a tiempo).
+    planos: {adelantoMs: 120},
     fundidoFrames: 12, // entrada de cada escena desde negro
     pausaMs: 400, // silencio tras la voz de cada escena
     fundidoMusicaFrames: 45, // fundido cruzado entre pistas (y en cada vuelta del bucle)
@@ -140,6 +148,7 @@ export const estilo = {
   revision: {
     toleranciaDuracion: 0.15, // fracción: aviso si la estimación (o la duración real) se aleja más del objetivo
     palabrasEscena: {min: 12, max: 30}, // una escena más corta encarece imágenes; más larga aburre con la misma imagen
+    palabrasPlano: {min: 3}, // un plano de menos palabras dura menos de ~1 s: el corte se ve como un parpadeo
     frasesReel: 3, // máximo de frases en un reel
     maxLineasSubtitulo: 3, // una página de subtítulos con más líneas tapa la imagen
     // Palabras que no deben ir en un prompt: el estilo lo pone estilo.imagenes, y el texto sale mal dibujado.

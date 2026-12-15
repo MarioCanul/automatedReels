@@ -1,6 +1,6 @@
 # Tipos de video y configuración
 
-MisReels hace tres tipos de video. Cada uno se describe con un **guion JSON** en `guiones/` y se renderiza con `npm run render -- ../guiones/<archivo>.json` desde `video/` (con `--estimar` al final solo valida e imprime duración, imágenes por generar y coste, sin gastar nada; con `--solo-imagenes` genera las imágenes y un mosaico de revisión en `salida/revision/`, sin voz ni render; con `--limpiar` borra de la caché las imágenes que ya no usa ningún guion con ese `id`). El aspecto (fuente, colores, subtítulos, logo, voces, estilo de las imágenes) es el mismo en todos y vive en `video/src/estilo.ts`; el guion solo aporta el contenido.
+MisReels hace tres tipos de video. Cada uno se describe con un **guion JSON** en `guiones/` y se renderiza con `npm run render -- ../guiones/<archivo>.json` desde `video/` (con `--estimar` al final solo valida e imprime duración, imágenes por generar y coste, sin gastar nada; con `--solo-imagenes` genera las imágenes y un mosaico de revisión en `salida/revision/`, sin voz ni render; con `--limpiar` borra de la caché las imágenes que ya no usa ningún guion con ese `id`; con `--revisar` vuelve a revisar los MP4 ya hechos sin renderizar). Antes de gastar nada, el render valida el guion (esquema, archivos, prompts, `{Nombre}` sin definir, palabras por escena y por plano, duración) y se detiene si hay errores. El aspecto (fuente, colores, subtítulos, logo, voces, estilo de las imágenes) es el mismo en todos y vive en `video/src/estilo.ts`; el guion solo aporta el contenido.
 
 Con Claude Code no hace falta escribir el JSON: basta con pedirlo ("haz un resumen de 4 minutos de *El arte de la guerra*, vertical y horizontal, tono épico") y la skill `crear-video` escribe el guion, te lo enseña y lo renderiza.
 
@@ -10,14 +10,14 @@ Con Claude Code no hace falta escribir el JSON: basta con pedirlo ("haz un resum
 |---|---|---|---|
 | `formato` | `reel` | `historia` | `resumen` |
 | Para qué | Frases, citas, ideas sueltas | Cuentos, fábulas, relatos | Ideas principales de un libro |
-| Formato de imagen | 9:16 | 9:16 | 9:16 y/o 16:9 |
-| Fondo visual | Video de `fondos/` | Imagen por escena (IA o propia) con zoom lento | Igual que historia + portada y tarjetas de capítulo |
+| Formato de imagen | 9:16 | 9:16 y/o 16:9 | 9:16 y/o 16:9 |
+| Fondo visual | Video de `fondos/` | Imagen por escena (IA o propia), con planos opcionales; zoom Ken Burns o parallax 2.5D | Igual que historia + portada y tarjetas de capítulo |
 | Voz | No | Sí (edge-tts) | Sí |
 | Subtítulos | No: la frase está en pantalla | Palabra por palabra, la actual en amarillo | Igual que historia |
 | Música | Una pista por reel | Varias pistas encadenadas, baja bajo la voz | Igual que historia |
 | Duración | Hasta `duracionMax` (10 s) o lo que dure el fondo | La del texto narrado (~130 palabras/min) | Igual que historia |
-| Salida | `salida/<prefijo>_NN_<plataformas>.mp4`, uno por frase | `salida/<id>_<idioma>_<plataformas>.mp4` | `salida/<id>_<idioma>_<orientacion>_<plataformas>.mp4` |
-| Coste | 0 | 0.003 USD por escena con `prompt` (fal) | 0.003 USD por escena con `prompt` y orientación |
+| Salida | `salida/<prefijo>_NN_<plataformas>.mp4`, uno por frase | `salida/<id>_<idioma>_<plataformas>.mp4` (vertical) y `salida/<id>_<idioma>_horizontal_<plataformas>.mp4` | `salida/<id>_<idioma>_<orientacion>_<plataformas>.mp4` |
+| Coste | 0 | 0.003 USD por imagen con `prompt` (escena o plano) y orientación (fal); con parallax, +0.001 USD por mapa de profundidad | Igual que historia |
 
 Todos llevan el logo arriba a la derecha y salen con el volumen normalizado a −14 LUFS (el de YouTube, TikTok e Instagram). Idiomas: `es` y `en`.
 
@@ -55,14 +55,23 @@ Todos llevan el logo arriba a la derecha y salen con el volumen normalizado a �
   "formato": "historia",
   "idioma": "es",
   "id": "el-ultimo-soldado",
+  "orientaciones": ["vertical", "horizontal"],
+  "animacion": "parallax",
   "duracionObjetivo": 60,
   "musica": "musica/epica",
   "ambientacion": "overgrown post-apocalyptic jungle, ruins of a modern city, late 21st century",
   "personajes": {
     "Marco": "a rugged man in his fifties, short grey hair, scar over left eyebrow, olive green headband, sleeveless black tactical vest"
   },
+  "lugares": {
+    "Bunker": "collapsed concrete bunker covered in vines, rusted steel door, shafts of light through cracks"
+  },
   "escenas": [
-    {"texto": "Marco llevaba tres días sin dormir.", "prompt": "{Marco} sitting exhausted against a giant tree root at night, medium shot"},
+    {
+      "texto": "Marco llevaba tres días sin dormir. Dentro del búnker, solo el goteo del agua le hacía compañía.",
+      "prompt": "{Marco} sitting exhausted against a giant tree root at night, medium shot",
+      "planos": [{"desde": "Dentro del búnker", "prompt": "{Bunker}, water dripping from the ceiling, wide shot"}]
+    },
     {"texto": "Entonces oyó un ruido.", "imagen": "escenas/mis-fotos/ruido.jpg"}
   ]
 }
@@ -73,13 +82,28 @@ Todos llevan el logo arriba a la derecha y salen con el volumen normalizado a �
 | `formato` | sí | — | `"historia"` |
 | `idioma` | sí | — | `"es"` o `"en"`; elige la voz |
 | `id` | sí | — | Nombre de la salida y de la caché de imágenes (minúsculas, números, `-`). El guion en inglés usa el **mismo `id`** para reutilizar las imágenes |
+| `orientaciones` | no | `["vertical"]` | `vertical` (Shorts, TikTok, Reels de Instagram y Facebook) y/o `horizontal` (YouTube y Facebook). Una salida por orientación, cada una con sus imágenes a su tamaño |
+| `animacion` | no | `zoom` | Cómo se mueve cada imagen: `zoom` (Ken Burns) o `parallax` (2.5D por capas). Ver [Animación](#animación-zoom-o-parallax) |
 | `duracionObjetivo` | no | — | Segundos deseados. El render estima la duración antes de generar imágenes y avisa si se desvía más de un 15 % |
 | `musica` | no | `musica` | Pista o carpeta; de una carpeta se encadenan las pistas con fundido |
 | `ambientacion` | no | — | Época, lugar y clima del mundo, en inglés. Se añade a todos los prompts del video |
 | `personajes` | no | `{}` | Descripción visual fija de cada personaje; se usa con `{Nombre}` en los prompts |
-| `escenas[].texto` | sí | — | Lo que dice la voz (y los subtítulos) |
+| `lugares` | no | `{}` | Igual que `personajes`, para escenarios que se repiten (`{Bunker}`) |
+| `escenas[].texto` | sí | — | Lo que dice la voz (y los subtítulos); conviene de 12 a 30 palabras |
 | `escenas[].prompt` | uno de los dos | — | Descripción de la imagen en inglés (solo contenido, sin estilo) |
 | `escenas[].imagen` | uno de los dos | — | Imagen propia, relativa a `video/public/` |
+| `escenas[].planos` | no | — | Imágenes extra dentro de la escena. Ver [Planos](#planos-dentro-de-una-escena) |
+| `escenas[].planos[].desde` | sí | — | Palabra o frase del `texto`: el plano empieza cuando la voz la dice |
+| `escenas[].planos[].prompt` o `.imagen` | uno de los dos | — | Como en la escena |
+
+### Planos dentro de una escena
+
+La imagen de la escena es su primer plano; cada elemento de `planos` añade un corte seco cuando la voz dice su `desde` (unos 120 ms antes, para que se sienta a tiempo; `estilo.narrado.planos.adelantoMs`). Sirve para contar visualmente lo que dice el texto sin partir la escena en varias. El render comprueba que cada `desde` aparezca en el texto, en orden, y que cada plano dure al menos 3 palabras (un plano más corto se ve como un parpadeo). Cada plano con `prompt` es una imagen más que pagar.
+
+### Animación: zoom o parallax
+
+- **`zoom`** (por defecto): acercamiento lento de un 12 % durante cada escena (Ken Burns). Sin coste.
+- **`parallax`**: la cámara se desplaza y el primer plano (persona u objeto cercano) se mueve distinto que el fondo, cada uno de una pieza, sin estirar caras ni manos. Las capas salen de un mapa de profundidad (Depth Anything v2 en fal, 0.001 USD por imagen, en caché). Sin `FAL_KEY` o si falla, la cámara se mueve sin separar capas. Necesita WebGL: el render usa la GPU (`angle`); en una máquina sin GPU, `REMOTION_GL=swangle`. El movimiento de cámara cambia en cada plano siguiendo un ciclo (derecha, acercar, izquierda, subir), así que dos planos seguidos nunca se mueven igual.
 
 ## Resumen de libro
 
@@ -107,7 +131,6 @@ Como la historia, con estos campos más:
 
 | Campo | Obligatorio | Por defecto | Qué hace |
 |---|---|---|---|
-| `orientaciones` | no | `["vertical"]` | `vertical` (Shorts, TikTok, Reels de Instagram y Facebook) y/o `horizontal` (YouTube y Facebook). Una salida por orientación |
 | `libro.titulo`, `libro.autor` | sí | — | Se muestran en la tarjeta de portada |
 | `libro.portada` | no | — | Imagen de la portada, relativa a `video/public/` |
 | `libro.intro` | sí | — | Lo que dice la voz sobre la portada |
@@ -158,16 +181,19 @@ Cambia todos los videos a la vez. Solo debe tocarse cuando se quiere un cambio d
 | `logo` | Marca de agua | `assets/logo.png`, arriba a la derecha (en 9:16, a 200 px del borde para librar la interfaz de las apps), 15 % del lado corto, opacidad 0,8 |
 | `voz` | Voces y ritmo | `es-MX-JorgeNeural`, `en-US-ChristopherNeural`; estimación por idioma con palabras, signos y escenas, calibrada con audios reales (error < 4 %) |
 | `imagenes` | Estilo de las imágenes IA | Fotografía cinematográfica cálida y cotidiana (luz dorada, poca profundidad de campo, tonos ámbar); FLUX schnell, 8 pasos, fal → Cloudflare |
-| `narrado` | Historias y resúmenes | Música al 12 %, zoom 12 %, fundidos de entrada y entre pistas; efectos de transición de `sfx/` al 35 % |
+| `narrado` | Historias y resúmenes | Música al 12 %, animación `zoom` por defecto (12 %) o `parallax` (desplazamiento 3 %, zoom 8 %), corte de plano 120 ms antes de su palabra, fundidos de entrada y entre pistas; efectos de transición de `sfx/` al 35 % |
 | `reel` | Reels | Fondo `fondos`, música `musica`, 10 s máximo |
 | `plataformas` | Sufijo del nombre de cada MP4 | `yt` sin límite; `tt` vertical hasta 5 min; `ig` vertical hasta 3 min; `fb` vertical hasta 3 min y horizontal hasta 5 min |
 | `audio` | Volumen final | −14 LUFS, picos a −1,5 dB |
+| `revision` | Validación y revisión automática | 12–30 palabras por escena, 3 por plano, ±15 % de duración, máximo 3 líneas de subtítulo; imágenes negras, vacías o repetidas; volumen ±1 LU, tramos negros (0,5 s), congelados (3 s) y silencios (2 s); revisión visual con Claude (`claude-opus-5-5`, ~0.02 USD por hoja de contactos) |
+| `publicacion` | `npm run publicar` | YouTube público, categoría Educación; Graph API de Facebook `v27.0`. Ver [publicar.md](publicar.md) |
 
 ## Imágenes con IA
 
 - Las escenas con `prompt` se generan con fal.ai (de pago, saldo consultado antes de cada render) o, si no hay saldo o falla, con Cloudflare Workers AI (cuota gratis diaria). Las keys van en `.env`.
-- Se guardan en caché en `video/public/escenas/<id>/`: re-renderizar no vuelve a pagar, salvo que cambie el prompt, el personaje, la ambientación o el estilo.
-- El estilo artístico lo añade el código: los prompts solo describen el contenido, en inglés y sin texto dentro de la imagen.
+- Se guardan en caché en `video/public/escenas/<id>/` (`NN_<hash>.jpg` por escena, `NN-P_<hash>.jpg` por plano, `prof_<hash>.png` por mapa de profundidad): re-renderizar no vuelve a pagar, salvo que cambie el prompt, el personaje, el lugar, la ambientación, el estilo o la orientación.
+- El estilo artístico lo añade el código: los prompts solo describen el contenido, en inglés, sin palabras de estilo (`cartoon`, `realistic`…), sin texto dentro de la imagen y sin negaciones ("without X" suele dibujar X).
+- Tras generarlas y antes de pagar voz y render, se revisan: si una sale casi negra, vacía o casi idéntica a otra, el aviso nombra la escena o el plano (`3.2` = escena 3, plano 2) para cambiar su prompt. Con `--solo-imagenes` se ven todas en un mosaico.
 
 ## Idiomas y publicación en plataformas
 
@@ -175,7 +201,7 @@ Cambia todos los videos a la vez. Solo debe tocarse cuando se quiere un cambio d
 
 Cada idioma es **un video aparte**, con su propia voz y sus subtítulos grabados en la imagen:
 
-- **Historias y resúmenes:** un guion por idioma con el **mismo `id`** (`habitos-atomicos.json` y `habitos-atomicos-en.json`). El segundo reutiliza las imágenes del primero sin pagarlas otra vez. Salen `<id>_es_<plataformas>.mp4` y `<id>_en_<plataformas>.mp4` (o con `_vertical` / `_horizontal` antes de las plataformas).
+- **Historias y resúmenes:** un guion por idioma con el **mismo `id`** (`habitos-atomicos.json` y `habitos-atomicos-en.json`). El segundo reutiliza las imágenes del primero sin pagarlas otra vez. Salen `<id>_es_<plataformas>.mp4` y `<id>_en_<plataformas>.mp4` (en horizontal, con `_horizontal` antes de las plataformas; los resúmenes llevan siempre `_vertical` o `_horizontal`).
 - **Reels:** un guion por idioma con distinto `prefijo` (`estoicismo` y `estoicismo-en`).
 - La versión en inglés no dura exactamente lo mismo que la española: cada voz tiene su ritmo.
 

@@ -7,7 +7,7 @@ Guía para Claude Code (claude.ai/code) al trabajar en este repositorio.
 Fábrica de videos para redes sociales hecha con **Remotion 4.0.549** (React/TypeScript) en `video/`. A partir de un **guion JSON** en `guiones/` genera tres formatos con un **estilo único**:
 
 - **Reel de frase** (`formato: "reel"`): fondo de video + música + frase con contorno y sombra + logo. Un MP4 por frase.
-- **Historia narrada** (`formato: "historia"`): escenas con imagen (efecto Ken Burns), voz, subtítulos palabra por palabra y música baja.
+- **Historia narrada** (`formato: "historia"`): escenas con imagen (efecto Ken Burns o parallax 2.5D), voz, subtítulos palabra por palabra y música baja, en 9:16 y/o 16:9.
 - **Resumen de libro** (`formato: "resumen"`): igual que la historia, más portada y tarjetas de capítulo, en 9:16 y/o 16:9.
 
 Español e inglés: un guion por idioma con el mismo `id`.
@@ -30,7 +30,7 @@ npm run render -- ../guiones/<guion>.json --revisar # revisa los MP4 ya existent
 npm run publicar -- ../guiones/<guion>.json [--confirmar] # sube a YouTube y Facebook (sin --confirmar, solo vista previa); configuración en docs/publicar.md
 npm run studio                                    # previsualizar
 npm run typecheck
-npm test                                          # proveedores, recursos, validación y revisión (sin red)
+npm test                                          # proveedores, recursos, validación, planos, redes y revisión (sin red; la de imágenes usa ffmpeg)
 npx remotion still Reel salida.png --frame=60     # fotograma para revisión
 ```
 
@@ -42,7 +42,9 @@ Requisitos: Node 22.18+ (ejecuta `.ts` directamente), ffmpeg en el PATH (normali
 - `video/src/esquema.ts` — esquemas zod de los guiones y de las props. Un video se describe con JSON, nunca con JSX por video; si no valida, no se renderiza.
 - `video/src/Root.tsx` — composiciones `Reel`, `Narrado` (9:16) y `NarradoHorizontal` (16:9). Su `calculateMetadata` calcula la duración: el reel mide su fondo; las narradas miden cada MP3 de voz y cada pista de música, y cargan sus subtítulos.
 - `video/scripts/recursos.ts` — `musica` y `fondo` aceptan un archivo o una carpeta (`musica/<animo>/`, `fondos/<tema>/`): de una carpeta, los narrados encadenan sus pistas con fundido cruzado (rotadas según el `id`) y cada reel del lote toma el siguiente archivo. También estima la duración con palabras, signos de puntuación y escenas (`estilo.voz.estimacion`, por idioma, calibrado con audios reales): el render avisa antes de generar imágenes si se aleja más de un 15 % de `duracionObjetivo`. `plataformasPara` da el sufijo de plataformas del nombre de cada MP4 (`_yt_tt_ig_fb`; límites por orientación y duración en `estilo.plataformas`). `ambientacion` (por guion) se añade a todos los prompts de ese video.
-- `video/src/Reel.tsx`, `video/src/Narrado.tsx` y `video/src/componentes/` (`TextoFrase` con autoajuste, `Subtitulos`, `EscenaImagen`, `Tarjeta`, `Logo`).
+- `video/src/Reel.tsx`, `video/src/Narrado.tsx` y `video/src/componentes/` (`TextoFrase` con autoajuste, `Subtitulos`, `EscenaImagen`, `EscenaParallax`, `Tarjeta`, `Logo`).
+- Parallax (`"animacion": "parallax"` en historias y resúmenes; por defecto `estilo.narrado.animacion`): `EscenaParallax` dibuja la imagen con WebGL2 en dos capas rígidas (primer plano y fondo, sin estirar caras ni manos): la máscara sale del mapa de profundidad con Otsu, dilatada y suavizada (`src/componentes/mascara.ts`); el mapa lo da `imagenes.ts` → `generarProfundidad` (Depth Anything v2 en fal, caché `escenas/<id>/prof_<hash>.png` por contenido de la imagen). Sin `FAL_KEY` o si falla, la cámara se mueve sin capas. El render activa WebGL en Chrome (`estilo.narrado.parallax.gl`, `angle`; se fuerza con `REMOTION_GL`, p. ej. `swangle` sin GPU). Ajustes (desplazamiento, zoom, foco, máscara, movimientos de cámara) en `estilo.narrado.parallax`.
+- Planos (`"planos": [{"desde": "...", "prompt": "..."}]` en una escena): imágenes extra dentro de la escena, cada una con corte seco cuando la voz dice su `desde` (`src/planos.ts` → `cortesDe`, con los tiempos por palabra de edge-tts y `estilo.narrado.planos.adelantoMs`). Imágenes `NN-P_<hash>.jpg`; el movimiento de cámara avanza por plano en todo el video (`Narrado.tsx`), así que dos planos seguidos nunca se mueven igual; la revisión nombra cada plano como `3.2` (escena 3, plano 2). `validar.ts` comprueba que cada `desde` esté en el texto y deje tiempo al plano anterior. `lugares` son fichas como `personajes` (`{Taller}` en un prompt).
 - `video/scripts/validar.ts` — `validarGuion`: reglas previas al gasto (esquema, recursos, proveedores, prompts con estilo, texto o negaciones, `{Nombre}` sin definir, palabras por escena, duración frente a objetivo, guion hermano con otra ambientación). Cada problema lleva nivel (error/aviso/info) y la ruta del campo (`capitulos.1.escenas.0.prompt`). Umbrales en `estilo.revision`.
 - `video/scripts/plan.ts` — escenas, orientaciones, nombres de salida y `planificar` (duración, imágenes nuevas y en caché, coste, plataformas, miniaturas) sin generar nada.
 - `video/scripts/revision.ts` — revisión automática: imágenes (negras, vacías, casi idénticas por aHash), técnica del MP4 con ffmpeg (formato, duración, LUFS y pico, tramos negros, congelados y silencios, sin contar portada y tarjetas) y visual con Claude (`@anthropic-ai/sdk`, hojas de contactos; se omite sin `ANTHROPIC_API_KEY` ni `ant auth login`). Deja `salida/revision/<base>.json` y sus hojas.

@@ -67,6 +67,8 @@ test('huerfanas: solo imágenes generadas (NN_hash.jpg) que nadie usa; nunca las
   const archivos = ['01_aaaaaaaaaa.jpg', '02_bbbbbbbbbb.jpg', '02_cccccccccc.jpg', 'portada.jpg', 'notas.txt'];
   assert.deepEqual(huerfanas(archivos, new Set(['01_aaaaaaaaaa.jpg', '02_cccccccccc.jpg'])), ['02_bbbbbbbbbb.jpg']);
   assert.deepEqual(huerfanas(archivos, new Set()), ['01_aaaaaaaaaa.jpg', '02_bbbbbbbbbb.jpg', '02_cccccccccc.jpg']);
+  // los mapas de profundidad del parallax también se limpian
+  assert.deepEqual(huerfanas(['prof_aaaaaaaaaa.png', 'prof_bbbbbbbbbb.png', 'prof.png'], new Set(['prof_aaaaaaaaaa.png'])), ['prof_bbbbbbbbbb.png']);
 });
 
 test('plataformasPara: sufijo según orientación y duración, en el orden de estilo.plataformas', () => {

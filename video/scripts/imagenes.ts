@@ -3,6 +3,7 @@
 // el mismo prompt con el prefijo/sufijo de estilo fijo, para que el estilo no varíe.
 // Credenciales por variables de entorno (o .env): FAL_KEY, FAL_BILLING_KEY (opcional, solo para el saldo),
 // CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN.
+import {createHash} from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import {estilo} from '../src/estilo.ts';
@@ -74,7 +75,7 @@ export const promptCompleto = (prompt: string) => `${estilo.imagenes.prefijo} ${
 export const expandirPersonajes = (prompt: string, personajes: Record<string, string>) =>
   prompt.replace(/\{([^}]+)\}/g, (_, nombre: string) => {
     const descripcion = personajes[nombre];
-    if (!descripcion) throw new Error(`El prompt usa {${nombre}} pero no está definido en "personajes"`);
+    if (!descripcion) throw new Error(`El prompt usa {${nombre}} pero no está definido en "personajes" ni en "lugares"`);
     return descripcion;
   });
 
@@ -170,4 +171,58 @@ export const generarImagen = async (
     }
   }
   throw new Error(`Ningún proveedor pudo generar la imagen:\n  ${errores.join('\n  ')}`);
+};
+
+/**
+ * Mapa de profundidad de una imagen para el parallax, relativo a public/. El nombre sale del contenido de la
+ * imagen y del modelo: misma imagen, mismo mapa (se comparte entre idiomas y orientaciones iguales).
+ */
+export const rutaProfundidad = (dirPublic: string, id: string, imagen: string) => {
+  const hash = createHash('sha1')
+    .update(fs.readFileSync(path.join(dirPublic, imagen)))
+    .update(estilo.narrado.parallax.profundidad.modelo)
+    .digest('hex')
+    .slice(0, 10);
+  return `escenas/${id}/prof_${hash}.png`;
+};
+
+/**
+ * Genera en `destino` el mapa de profundidad de `imagen` (Depth Anything en fal; claro = cerca).
+ * Devuelve 'cache', 'fal' o null si no se pudo: sin mapa, el parallax mueve la cámara sin capas,
+ * así que un fallo aquí nunca para el render.
+ */
+export const generarProfundidad = async (
+  imagen: string,
+  destino: string,
+  {
+    fetch: f = fetch,
+    env = process.env as Entorno,
+    log = console.log,
+    estado = {desactivados: new Set()} as EstadoProveedores,
+  }: Dependencias & {estado?: EstadoProveedores} = {},
+): Promise<'cache' | 'fal' | null> => {
+  if (fs.existsSync(destino)) return 'cache';
+  if (!env.FAL_KEY || estado.desactivados.has('fal')) return null;
+  try {
+    const tipo = /\.png$/i.test(imagen) ? 'image/png' : 'image/jpeg';
+    const r = await exigirOk(
+      await f(`https://fal.run/${estilo.narrado.parallax.profundidad.modelo}`, {
+        method: 'POST',
+        headers: {Authorization: `Key ${env.FAL_KEY}`, 'Content-Type': 'application/json'},
+        body: JSON.stringify({image_url: `data:${tipo};base64,${fs.readFileSync(imagen).toString('base64')}`}),
+      }),
+      'fal (profundidad)',
+    );
+    const {image} = (await r.json()) as {image?: {url?: string}};
+    if (!image?.url) throw new Error('fal no devolvió el mapa de profundidad');
+    const mapa = await exigirOk(await f(image.url), 'fal (descarga de profundidad)');
+    fs.mkdirSync(path.dirname(destino), {recursive: true});
+    fs.writeFileSync(destino, new Uint8Array(await mapa.arrayBuffer()));
+    return 'fal';
+  } catch (e) {
+    const mensaje = e instanceof Error ? e.message : String(e);
+    if (e instanceof ErrorHttp && ERRORES_DE_CUENTA.has(e.status)) estado.desactivados.add('fal');
+    log(`  [aviso] sin mapa de profundidad (${mensaje.slice(0, 80)}); la cámara se moverá sin capas`);
+    return null;
+  }
 };

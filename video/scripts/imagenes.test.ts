@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {test} from 'node:test';
 import {estilo} from '../src/estilo.ts';
-import {generarImagen, prepararProveedores} from './imagenes.ts';
+import {generarImagen, generarProfundidad, prepararProveedores} from './imagenes.ts';
 
 const tamano = {ancho: 768, alto: 1344};
 const destino = () => path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'img-')), 'escena.jpg');
@@ -131,4 +131,41 @@ test('tras un 403 de fal, el resto del render ya no lo llama', async () => {
     assert.equal(await generarImagen('x', tamano, destino(), {fetch: fetchFalso, env: credenciales, log: silencio, estado}), 'cloudflare');
   }
   assert.equal(llamadasFal, 1);
+});
+
+test('profundidad: pide a fal el mapa de la imagen, lo guarda y luego lo reutiliza', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'prof-'));
+  const imagen = path.join(dir, 'escena.jpg');
+  fs.writeFileSync(imagen, 'JPEG');
+  const urls: string[] = [];
+  let cuerpo: any;
+  const fetchFalso = (async (url: string, init?: RequestInit) => {
+    urls.push(url);
+    if (url.startsWith('https://fal.run/')) {
+      cuerpo = JSON.parse(init!.body as string);
+      return Response.json({image: {url: 'https://cdn/prof.png'}});
+    }
+    return new Response('PNG');
+  }) as typeof fetch;
+  const destino = path.join(dir, 'prof_x.png');
+  assert.equal(await generarProfundidad(imagen, destino, {fetch: fetchFalso, env: {FAL_KEY: 'k'}, log: silencio}), 'fal');
+  assert.equal(urls[0], `https://fal.run/${estilo.narrado.parallax.profundidad.modelo}`);
+  assert.equal(cuerpo.image_url, `data:image/jpeg;base64,${Buffer.from('JPEG').toString('base64')}`);
+  assert.equal(fs.readFileSync(destino, 'utf8'), 'PNG');
+  assert.equal(await generarProfundidad(imagen, destino, {fetch: fetchFalso, env: {FAL_KEY: 'k'}, log: silencio}), 'cache');
+  assert.equal(urls.length, 2);
+});
+
+test('profundidad: sin FAL_KEY o sin saldo no para el render (profundidad aproximada)', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'prof-'));
+  const imagen = path.join(dir, 'escena.jpg');
+  fs.writeFileSync(imagen, 'JPEG');
+  const nada = (async () => assert.fail('no debería llamar a la red')) as typeof fetch;
+  assert.equal(await generarProfundidad(imagen, path.join(dir, 'a.png'), {fetch: nada, env: {}, log: silencio}), null);
+
+  const sinSaldo = (async () => new Response('Exhausted balance', {status: 402})) as typeof fetch;
+  const estado = {desactivados: new Set<string>()};
+  assert.equal(await generarProfundidad(imagen, path.join(dir, 'b.png'), {fetch: sinSaldo, env: {FAL_KEY: 'k'}, log: silencio, estado}), null);
+  assert.ok(estado.desactivados.has('fal'));
+  assert.ok(!fs.existsSync(path.join(dir, 'b.png')));
 });

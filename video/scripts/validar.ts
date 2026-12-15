@@ -4,7 +4,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import {estilo} from '../src/estilo.ts';
 import {esquemaGuion, type Guion} from '../src/esquema.ts';
-import {escenasDe} from './plan.ts';
+import {indicesDe, palabrasDe} from '../src/planos.ts';
+import {escenasDe, fichasDe} from './plan.ts';
 import {AUDIO, VIDEO, contarPalabras, contarSignos, estimarSegundos, listarMedios, plataformasPara, segundosFijosPorEscena} from './recursos.ts';
 
 export type Nivel = 'error' | 'aviso' | 'info';
@@ -34,7 +35,7 @@ export const revisarPrompt = (prompt: string, personajes: Record<string, string>
   const p: Problema[] = [];
   for (const [, nombre] of prompt.matchAll(/\{([^}]+)\}/g)) {
     if (!personajes[nombre]) {
-      p.push({nivel: 'error', campo, mensaje: `Usa {${nombre}} pero no está en "personajes".`, sugerencia: `Añade ${nombre} a personajes con su descripción visual.`});
+      p.push({nivel: 'error', campo, mensaje: `Usa {${nombre}} pero no está en "personajes" ni en "lugares".`, sugerencia: `Añade ${nombre} a personajes o lugares con su descripción visual.`});
     }
   }
   const estiloUsado = r.promptEstilo.filter((t) => contiene(prompt, t));
@@ -62,7 +63,7 @@ const revisarRecurso = (dirPublic: string, ruta: string, extensiones: string[], 
   }
 };
 
-type EscenaConCampo = {texto: string; imagen?: string; prompt?: string; campo: string};
+type EscenaConCampo = {texto: string; imagen?: string; prompt?: string; planos?: {desde: string; imagen?: string; prompt?: string}[]; campo: string};
 
 /** Valida un guion (JSON ya leído). Devuelve el guion si cumple el esquema y todos los problemas encontrados. */
 export const validarGuion = (datos: unknown, ctx: Contexto): {guion: Guion | null; problemas: Problema[]} => {
@@ -99,6 +100,7 @@ export const validarGuion = (datos: unknown, ctx: Contexto): {guion: Guion | nul
   }
 
   const {min, max} = r.palabrasEscena;
+  const fichas = fichasDe(g);
   for (const e of escenas) {
     const palabras = contarPalabras([e.texto]);
     if (palabras < min || palabras > max) {
@@ -107,15 +109,46 @@ export const validarGuion = (datos: unknown, ctx: Contexto): {guion: Guion | nul
     if (e.imagen && !fs.existsSync(path.join(dirPublic, e.imagen))) {
       problemas.push({nivel: 'error', campo: `${e.campo}.imagen`, mensaje: `No existe la imagen: ${e.imagen}`});
     }
-    if (e.prompt) problemas.push(...revisarPrompt(e.prompt, g.personajes, `${e.campo}.prompt`));
+    if (e.prompt) problemas.push(...revisarPrompt(e.prompt, fichas, `${e.campo}.prompt`));
+    // planos: cada `desde` tiene que estar en el texto, en orden, y dejar al plano anterior tiempo de verse
+    const lista = palabrasDe(e.texto);
+    const indices = indicesDe(lista, (e.planos ?? []).map((pl) => pl.desde));
+    (e.planos ?? []).forEach((pl, k) => {
+      const campo = `${e.campo}.planos.${k}`;
+      if (pl.imagen && !fs.existsSync(path.join(dirPublic, pl.imagen))) {
+        problemas.push({nivel: 'error', campo: `${campo}.imagen`, mensaje: `No existe la imagen: ${pl.imagen}`});
+      }
+      if (pl.prompt) problemas.push(...revisarPrompt(pl.prompt, fichas, `${campo}.prompt`));
+      const i = indices[k];
+      if (i === null) {
+        problemas.push({
+          nivel: 'error',
+          campo: `${campo}.desde`,
+          mensaje: `"${pl.desde}" no está en el texto de la escena (después del plano anterior): no se sabe cuándo cortar.`,
+          sugerencia: 'Copia literalmente la palabra o frase del texto donde debe entrar esta imagen; no puede ser la primera palabra.',
+        });
+        return;
+      }
+      const anterior = k === 0 ? 0 : indices[k - 1];
+      if (anterior !== null && i - anterior < r.palabrasPlano.min) {
+        problemas.push({nivel: 'aviso', campo: `${campo}.desde`, mensaje: `El plano anterior solo dura ${i - anterior} palabra(s): el corte se verá como un parpadeo.`, sugerencia: `Deja al menos ${r.palabrasPlano.min} palabras entre cortes.`});
+      }
+    });
+    const ultimo = indices.length ? indices[indices.length - 1] : null;
+    if (ultimo !== null && lista.length - ultimo < r.palabrasPlano.min) {
+      problemas.push({nivel: 'aviso', campo: `${e.campo}.planos.${indices.length - 1}.desde`, mensaje: `El último plano solo dura ${lista.length - ultimo} palabra(s): el corte se verá como un parpadeo.`});
+    }
   }
 
-  const usados = new Set(escenas.flatMap((e) => [...(e.prompt ?? '').matchAll(/\{([^}]+)\}/g)].map((m) => m[1])));
-  for (const nombre of Object.keys(g.personajes)) {
-    if (!usados.has(nombre)) problemas.push({nivel: 'info', campo: `personajes.${nombre}`, mensaje: `${nombre} no aparece en ninguna escena.`});
+  const prompts = escenas.flatMap((e) => [e.prompt ?? '', ...(e.planos ?? []).map((pl) => pl.prompt ?? '')]);
+  const usados = new Set(prompts.flatMap((p) => [...p.matchAll(/\{([^}]+)\}/g)].map((m) => m[1])));
+  for (const [campo, fichasCampo] of [['personajes', g.personajes], ['lugares', g.lugares]] as const) {
+    for (const nombre of Object.keys(fichasCampo)) {
+      if (!usados.has(nombre)) problemas.push({nivel: 'info', campo: `${campo}.${nombre}`, mensaje: `${nombre} no aparece en ninguna escena.`});
+    }
   }
 
-  if (escenas.some((e) => e.prompt) && !hayProveedorImagenes(env)) {
+  if (prompts.some(Boolean) && !hayProveedorImagenes(env)) {
     problemas.push({
       nivel: 'error',
       campo: '',
@@ -139,7 +172,7 @@ export const validarGuion = (datos: unknown, ctx: Contexto): {guion: Guion | nul
       sugerencia: `Ajusta el texto a unas ${palabras} palabras o cambia el objetivo a ${Math.round(estimado)} s.`,
     });
   }
-  const verticales = g.formato === 'historia' || g.orientaciones.includes('vertical');
+  const verticales = g.orientaciones.includes('vertical');
   if (verticales && !plataformasPara('vertical', estimado).includes('ig')) {
     problemas.push({nivel: 'info', campo: 'duracionObjetivo', mensaje: `Con ~${Math.round(estimado)} s, el vertical no cabe en Instagram ni en Facebook (máx. 3 min).`});
   }

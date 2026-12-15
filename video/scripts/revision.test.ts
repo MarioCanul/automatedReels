@@ -1,6 +1,10 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {distancia, estadisticasGris, fueraDe, huella, momentoDe, parsearCongelados, parsearEbur128, parsearLoudnorm, parsearNegros, parsearSilencios, peorEstado} from './revision.ts';
+import {spawnSync} from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import {distancia, estadisticasGris, fueraDe, huella, momentoDe, parsearCongelados, parsearEbur128, parsearLoudnorm, parsearNegros, parsearSilencios, peorEstado, revisarImagenes} from './revision.ts';
 
 // Salida real de ffmpeg 8.1 (video de prueba: 1 s negro, 3 s de tono y 3 s de silencio).
 const stderr = `[Parsed_blackdetect_0 @ 000002066884fb80] black_start:0 black_end:1 black_duration:1
@@ -71,4 +75,16 @@ test('parsearLoudnorm lee la medida de la primera pasada (salida real de ffmpeg)
   assert.deepEqual(parsearLoudnorm(stderr), {i: '-11.42', tp: '-1.49', lra: '5.50', thresh: '-21.42', offset: '-1.82'});
   assert.equal(parsearLoudnorm(stderr.replace('"-11.42"', '"-inf"')), null);
   assert.equal(parsearLoudnorm('sin medida'), null);
+});
+
+test('revisarImagenes nombra los planos de una misma escena por su etiqueta (3.1 y 3.2)', () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'misreels-planos-'));
+  const ruta = path.join(dir, 'a.png');
+  spawnSync('ffmpeg', ['-v', 'error', '-f', 'lavfi', '-i', 'testsrc=size=64x64', '-frames:v', '1', '-y', ruta]);
+  const res = revisarImagenes([
+    {escena: 3, etiqueta: '3.1', ruta},
+    {escena: 3, etiqueta: '3.2', ruta},
+  ]);
+  fs.rmSync(dir, {recursive: true, force: true});
+  assert.deepEqual(res.map((c) => c.titulo), ['Escenas 3.1 y 3.2 casi idénticas']);
 });

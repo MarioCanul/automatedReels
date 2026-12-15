@@ -4,11 +4,14 @@ import {estilo} from '../estilo.ts';
 
 const h = estilo.narrado;
 
-/** Imagen a pantalla completa con acercamiento lento (Ken Burns) y entrada desde negro. */
-export const EscenaImagen: React.FC<{src: string; duracion: number}> = ({src, duracion}) => {
+/**
+ * Imagen a pantalla completa con acercamiento lento (Ken Burns). Con `entrada`, aparece desde negro;
+ * sin ella, corte seco (los planos dentro de una escena).
+ */
+export const EscenaImagen: React.FC<{src: string; duracion: number; entrada?: boolean}> = ({src, duracion, entrada = true}) => {
   const frame = useCurrentFrame();
   const escala = interpolate(frame, [0, duracion], [1, 1 + h.zoom]);
-  const opacidad = interpolate(frame, [0, h.fundidoFrames], [0, 1], {extrapolateRight: 'clamp'});
+  const opacidad = entrada ? interpolate(frame, [0, h.fundidoFrames], [0, 1], {extrapolateRight: 'clamp'}) : 1;
   return (
     <AbsoluteFill style={{opacity: opacidad}}>
       <Img

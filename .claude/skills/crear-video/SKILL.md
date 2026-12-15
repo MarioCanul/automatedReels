@@ -18,14 +18,14 @@ Todo video se describe con **un guion JSON en `guiones/`** y se renderiza con `n
 ## Flujo
 
 0. **Lee [references/canal.md](references/canal.md)** (identidad de Entre Líneas, series, fórmula, voz y ganchos) antes de proponer tema, gancho o cierre, y otra vez al escribir los textos de publicación.
-1. **Aclara** lo mínimo: formato (`reel`, `historia`, `resumen`), tema o libro, idiomas (`es`, `en` o ambos), **duración** (historias y resúmenes), **tono** (para elegir música y fondo) y, en los resúmenes, las orientaciones (`vertical`, `horizontal`). Si el usuario no da duración, propón una (1 min para historias cortas, 3–5 min para resúmenes).
+1. **Aclara** lo mínimo: formato (`reel`, `historia`, `resumen`), tema o libro, idiomas (`es`, `en` o ambos), **duración** (historias y resúmenes), **tono** (para elegir música y fondo), las orientaciones (`vertical`, `horizontal`) y la **animación** de las imágenes (ver «Animación»). Si el usuario no da duración, propón una (1 min para historias cortas, 3–5 min para resúmenes).
    **Pregunta siempre cómo cierra el video**, también en los reels:
    - **Reflexión**: una pregunta o idea dirigida al espectador («¿estás viviendo tu vida, o la que otros esperan de ti?»).
    - **Enseñanza**: lo que el libro o la historia quiere enseñar, dicho con claridad.
    - **Sin cierre**: termina con el final de la historia.
 
    En un reel (1–3 frases, ~10 s) el cierre ocupa casi todo el texto: tiene que entenderse sin conocer la historia. Nombra el libro o el personaje solo si la frase se sostiene sola; si lo que el usuario quiere es contar la historia, propón una historia corta en lugar del reel. En historias y resúmenes, el cierre es la última escena (o el último capítulo) y cuenta en la duración.
-2. **Prepara la ficha visual** ([references/prompts.md](references/prompts.md)) antes de escribir un solo prompt.
+2. **Prepara la ficha visual y el storyboard** ([references/prompts.md](references/prompts.md)) antes de escribir un solo prompt: personajes, lugares y, en cada escena, sus momentos visuales (planos), con su tipo de plano y la luz de su emoción.
 3. **Escribe el guion** en `guiones/<id>.json` (y `guiones/<id>-en.json` con el **mismo `id`** si va en inglés: así se reutilizan las imágenes ya generadas). Enséñaselo al usuario y espera su aprobación antes de renderizar, porque las imágenes cuestan dinero.
 4. **Estima y renderiza** desde `video/`:
    - Primero `npm run render -- ../guiones/<id>.json --estimar`: valida el guion (✗ error bloquea, ⚠ aviso, ℹ info, cada uno con su campo y una sugerencia: corrige los ✗ y los ⚠ de prompts antes de seguir) e imprime la duración estimada y las imágenes por generar con su coste, sin gastar nada. Si sale un ⚠ (más de un 15 % fuera del objetivo), ajusta el texto y repite.
@@ -70,14 +70,20 @@ Un MP4 por item: `salida/<prefijo>_NN_<plataformas>.mp4`. Textos de 1 a 3 frases
 {
   "formato": "historia", "idioma": "es", "id": "el-ultimo-soldado",
   "duracionObjetivo": 60, "musica": "musica/epica",
+  "animacion": "parallax",
   "ambientacion": "overgrown post-apocalyptic jungle, ruins of a modern city, humid air, late 21st century",
   "personajes": {"Marco": "a rugged man in his fifties, short grey hair, grey stubble beard, scar over left eyebrow, olive green headband, sleeveless black tactical vest, bandaged forearms"},
+  "lugares": {"Refugio": "a collapsed concrete subway entrance covered in vines, a rusted metal gate"},
   "escenas": [
-    {"texto": "Marco llevaba tres días sin dormir.", "prompt": "{Marco} sitting exhausted against a giant tree root in a dark jungle at night, lantern beside him, medium shot"}
+    {"texto": "Marco llevaba tres días sin dormir, hasta que oyó un ruido detrás del refugio.",
+     "prompt": "medium shot of {Marco} sitting exhausted against a giant tree root at night, eyes half closed, low-key light with deep shadows, cool tones",
+     "planos": [{"desde": "oyó un ruido", "prompt": "close-up of {Marco} turning his head sharply, eyes wide, low-key light with deep shadows"},
+                {"desde": "detrás del refugio", "prompt": "wide shot of {Refugio} in the dark, leaves moving, cold dim bluish light"}]}
   ]
 }
 ```
-Salida: `salida/<id>_<idioma>_<plataformas>.mp4`. El número de escenas sale de la duración (ver «Duración»); de 1 a 3 frases de narración por escena.
+`planos` (opcional) añade imágenes dentro de la escena: cada una entra con un corte cuando la voz dice su `desde` (copiado literal del texto). Ver «Storyboard» en [references/prompts.md](references/prompts.md). `lugares` funciona como `personajes`.
+`orientaciones` es opcional (por defecto `["vertical"]`). Salida: `salida/<id>_<idioma>_<plataformas>.mp4` y, en horizontal, `salida/<id>_<idioma>_horizontal_<plataformas>.mp4`. El número de escenas sale de la duración (ver «Duración»); de 1 a 3 frases de narración por escena.
 
 ### Resumen de libro (`formato: "resumen"`)
 ```json
@@ -94,12 +100,19 @@ Antes de cada capítulo se añade sola una tarjeta ("Capítulo N" + título) que
 
 Una escena puede llevar `imagen` (ruta en `video/public/`) en lugar de `prompt`.
 
+## Animación
+
+Historias y resúmenes aceptan `"animacion"`:
+
+- `"zoom"` (por defecto): acercamiento lento (Ken Burns).
+- `"parallax"`: efecto 2.5D por capas. La cámara se desplaza y el primer plano (la persona) se mueve contra el fondo, cada uno de una pieza, sin deformar caras ni manos. Usa un mapa de profundidad de cada imagen (Depth Anything en fal, ~0.001 USD por imagen, en caché); sin `FAL_KEY` la cámara se mueve sin capas. La trayectoria cambia en cada plano (derecha, acercar, izquierda, subir). Funciona mejor con prompts que separan primer plano y fondo (`medium shot` con el personaje delante y el lugar detrás, o `wide shot` con capas de paisaje).
+
 ## Duración
 
 La duración sale de lo largo que sea el texto narrado. Calcúlala al escribir y ponla en `duracionObjetivo` (segundos): el render la comprueba antes de generar imágenes.
 
 - Ritmo real: **~130 palabras/min** con escenas de ~20 palabras (en inglés, algo más rápido). Cada signo de puntuación suma ~0,5 s de pausa y cada escena ~2 s fijos (silencios y pausa): muchas escenas cortas o frases muy cortadas alargan el video más de lo que dicen sus palabras. `--estimar` hace la cuenta exacta (`estilo.voz.estimacion`, error real por debajo del 4 %).
-- Escenas de **unos 9 s ≈ 20 palabras** (entre 12 y 30). Más largas aburren con la misma imagen; más cortas encarecen las imágenes.
+- Escenas de **unos 9 s ≈ 20 palabras** (entre 12 y 30): es lo que dura cada audio de voz. Dentro de cada escena, los **planos** cambian la imagen cada 1,5–3 s (ver «Storyboard»).
 - En los resúmenes, la intro y cada tarjeta de capítulo también se narran: cuéntalas.
 
 | Duración | Palabras (es) | Escenas de ~9 s |
@@ -111,7 +124,7 @@ La duración sale de lo largo que sea el texto narrado. Calcúlala al escribir y
 | 4 min | ~530 | 27 |
 | 8 min | ~1070 | 53 |
 
-Coste orientativo: cada escena con `prompt` es una imagen por orientación (0.003 USD en fal). Un resumen de 4 min en las dos orientaciones son unas 55 imágenes, unos 0.17 USD.
+Coste orientativo: cada `prompt` (de escena o de plano) es una imagen por orientación (0.003 USD en fal; con parallax, +0.001 del mapa de profundidad). Una historia de 45 s con 18 planos en las dos orientaciones son 36 imágenes, unos 0.15 USD con parallax. Un resumen de 4 min en las dos orientaciones con planos cada ~2,5 s ronda las 190 imágenes, unos 0.75 USD.
 
 ## Música y fondos
 

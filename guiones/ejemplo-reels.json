@@ -2,12 +2,26 @@
   "formato": "reel",
   "idioma": "es",
   "prefijo": "reel_remotion",
+  "ambientacion": "present-day coastal town and countryside, natural landscapes, everyday life",
+  "personajes": {
+    "Elena": "a woman in her thirties with long dark wavy hair, olive skin and a mustard-yellow wool coat",
+    "Tomas": "an old man in his seventies with a short white beard, round glasses and a brown tweed jacket"
+  },
   "items": [
     {
-      "texto": "No puedes controlar todo lo que ocurre en tu vida, pero siempre puedes controlar cómo respondes. La verdadera fuerza no está en dominar el mundo, sino en dominar tus pensamientos cuando el mundo intenta dominarte a ti."
+      "texto": "No puedes controlar lo que te pasa, pero sí cómo respondes.",
+      "prompts": [
+        "wide shot of {Elena} small in the lower third, standing still on a rocky shore as storm waves crash at her feet, eyes closed, wide empty grey sky above, cold dim bluish light",
+        "extreme wide shot of a calm sea at sunrise, {Elena} as a tiny distant figure seen from behind on the left edge of the beach, vast open golden sky filling the frame, soft warm light"
+      ]
     },
     {
-      "texto": "El sabio no es quien cree saberlo todo, sino quien nunca deja de preguntarse. Cada pregunta abre una puerta nueva, mientras que la falsa certeza suele convertirse en una prisión para la mente."
+      "texto": "El sabio nunca deja de preguntar. Cada pregunta abre una puerta nueva.",
+      "prompts": [
+        "wide shot of {Tomas} small in the lower right corner, reading an old book on a bench beneath a huge leafless tree, wide empty pale sky above, warm golden afternoon light",
+        "extreme wide shot of a long plain white garden wall with a tall wooden door at the bottom, {Tomas} as a tiny figure pushing it open, bright sunlit garden beyond, warm golden light",
+        "detail shot of a rusty open padlock hanging on an open iron gate in the lower third of the frame, wide green field and empty morning sky above, soft morning light"
+      ]
     }
   ]
 }

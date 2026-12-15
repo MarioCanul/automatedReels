@@ -11,13 +11,13 @@ Con Claude Code no hace falta escribir el JSON: basta con pedirlo ("haz un resum
 | `formato` | `reel` | `historia` | `resumen` |
 | Para qué | Frases, citas, ideas sueltas | Cuentos, fábulas, relatos | Ideas principales de un libro |
 | Formato de imagen | 9:16 | 9:16 y/o 16:9 | 9:16 y/o 16:9 |
-| Fondo visual | Video de `fondos/` | Imagen por escena (IA o propia), con planos opcionales; zoom Ken Burns o parallax 2.5D | Igual que historia + portada y tarjetas de capítulo |
+| Imagen | 1 a 4 imágenes IA por frase (2–3 recomendadas) con cortes secos; zoom Ken Burns o parallax 2.5D | Imagen por escena (IA o propia), con planos opcionales; zoom Ken Burns o parallax 2.5D | Igual que historia + portada y tarjetas de capítulo |
 | Voz | No | Sí (edge-tts) | Sí |
 | Subtítulos | No: la frase está en pantalla | Palabra por palabra, la actual en amarillo | Igual que historia |
 | Música | Una pista por reel | Varias pistas encadenadas, baja bajo la voz | Igual que historia |
-| Duración | Hasta `duracionMax` (10 s) o lo que dure el fondo | La del texto narrado (~130 palabras/min) | Igual que historia |
+| Duración | `duracion` (10 s por defecto) | La del texto narrado (~130 palabras/min) | Igual que historia |
 | Salida | `salida/<prefijo>_NN_<plataformas>.mp4`, uno por frase | `salida/<id>_<idioma>_<plataformas>.mp4` (vertical) y `salida/<id>_<idioma>_horizontal_<plataformas>.mp4` | `salida/<id>_<idioma>_<orientacion>_<plataformas>.mp4` |
-| Coste | 0 | 0.003 USD por imagen con `prompt` (escena o plano) y orientación (fal); con parallax, +0.001 USD por mapa de profundidad | Igual que historia |
+| Coste | 0.003 USD por imagen (fal); con parallax, +0.001 USD | 0.003 USD por imagen con `prompt` (escena o plano) y orientación (fal); con parallax, +0.001 USD por mapa de profundidad | Igual que historia |
 
 Todos llevan el logo arriba a la derecha y salen con el volumen normalizado a −14 LUFS (el de YouTube, TikTok e Instagram). Idiomas: `es` y `en`.
 
@@ -28,11 +28,17 @@ Todos llevan el logo arriba a la derecha y salen con el volumen normalizado a �
   "formato": "reel",
   "idioma": "es",
   "prefijo": "estoicismo",
-  "fondo": "fondos/naturaleza",
   "musica": "musica/calma",
+  "duracion": 10,
+  "animacion": "zoom",
+  "ambientacion": "a quiet coastal town today, soft natural light",
+  "personajes": {"Elena": "a woman in her thirties, long dark curly hair, olive green raincoat"},
   "items": [
-    {"texto": "No es lo que te pasa, sino cómo reaccionas."},
-    {"texto": "La felicidad depende de la calidad de tus pensamientos.", "fondo": "fondos/cielo/nubes.mp4"}
+    {"texto": "No es lo que te pasa, sino cómo reaccionas.",
+     "prompts": ["wide shot of {Elena} small in the lower third, walking calmly along a stormy shore, wide empty grey sky above",
+                 "detail shot of a calm tide pool on the left edge of the frame, open sea filling the upper half, soft light after the storm"]},
+    {"texto": "La felicidad depende de la calidad de tus pensamientos.",
+     "prompts": ["...", "..."], "musica": "musica/inspiradora/pista.mp3"}
   ]
 }
 ```
@@ -42,11 +48,15 @@ Todos llevan el logo arriba a la derecha y salen con el volumen normalizado a �
 | `formato` | sí | — | `"reel"` |
 | `idioma` | sí | — | `"es"` o `"en"` |
 | `prefijo` | sí | — | Nombre de los archivos de salida (letras, números, `_`, `-`) |
-| `fondo` | no | `fondos` | Video o carpeta de videos. De una carpeta, cada reel del lote toma el siguiente |
-| `musica` | no | `musica` | Pista o carpeta. Igual que `fondo` |
-| `duracionMax` | no | `10` | Segundos; si el fondo es más corto, dura lo que el fondo |
-| `items[].texto` | sí | — | La frase (1 a 3 frases cortas); el tamaño se ajusta solo |
-| `items[].fondo`, `items[].musica` | no | los del guion | Fijan el fondo o la pista de ese reel |
+| `musica` | no | `musica` | Pista o carpeta. De una carpeta, cada reel del lote toma la siguiente pista |
+| `duracion` | no | `10` | Segundos de cada reel |
+| `animacion` | no | `zoom` | `zoom` o `parallax`, como en las historias |
+| `ambientacion`, `personajes`, `lugares` | no | — | Como en las historias: se aplican a todos los prompts del lote |
+| `items[].texto` | sí | — | La frase (1 a 3 frases cortas, hasta ~25 palabras); el tamaño se ajusta solo |
+| `items[].prompts` | sí | — | De 1 a 4 imágenes que transmiten la sensación de la frase; se reparten el tiempo con cortes secos. El texto va centrado: pon el sujeto en el tercio inferior o a un lado |
+| `items[].musica` | no | la del guion | Fija la pista de ese reel |
+
+Las imágenes se guardan en `video/public/escenas/<prefijo>/`; `--estimar` y `--solo-imagenes` funcionan igual que en las historias.
 
 ## Historia narrada
 
@@ -152,18 +162,17 @@ La duración de historias y resúmenes sale del texto: con escenas de ~20 palabr
 
 En los resúmenes, la intro y las tarjetas de capítulo también se narran.
 
-## Música y fondos
+## Música
 
-Organízalos en carpetas por ánimo o tema y elige la carpeta en el guion:
+Organízala en carpetas por ánimo y elige la carpeta en el guion:
 
 ```
 musica/epica/  musica/calma/  musica/inspiradora/  musica/misterio/  musica/melancolica/
-fondos/naturaleza/  fondos/ciudad/  fondos/cielo/  fondos/abstracto/
 ```
 
 - **Historias y resúmenes:** las pistas de la carpeta se encadenan con un fundido de 1,5 s. La primera depende del `id`, así que un video suena igual cada vez que se renderiza y videos distintos empiezan con pistas distintas. Con una sola pista, se repite con fundido. Conviene usar pistas de 2–4 min.
-- **Reels:** cada reel del lote toma el siguiente archivo de la carpeta, así que un lote alterna fondos y música.
-- Sin `musica` o `fondo` en el guion se usa toda la biblioteca.
+- **Reels:** cada reel del lote toma la siguiente pista de la carpeta, así que un lote alterna música.
+- Sin `musica` en el guion se usa toda la biblioteca.
 - **Efectos de transición** (historias y resúmenes): si existen `sfx/escena/` y `sfx/capitulo/`, suena un efecto al empezar cada escena (salvo la primera) y cada tarjeta de capítulo; de una carpeta, cada transición toma el siguiente archivo. Sin la carpeta, no hay efectos. Conviene usar efectos cortos (0,3–1 s) sin derechos.
 - Fuentes de música sin derechos: Pixabay Music, YouTube Audio Library (revisa la licencia de cada pista).
 
@@ -182,7 +191,7 @@ Cambia todos los videos a la vez. Solo debe tocarse cuando se quiere un cambio d
 | `voz` | Voces y ritmo | `es-MX-JorgeNeural`, `en-US-ChristopherNeural`; estimación por idioma con palabras, signos y escenas, calibrada con audios reales (error < 4 %) |
 | `imagenes` | Estilo de las imágenes IA | Fotografía cinematográfica cálida y cotidiana (luz dorada, poca profundidad de campo, tonos ámbar); FLUX schnell, 8 pasos, fal → Cloudflare |
 | `narrado` | Historias y resúmenes | Música al 12 %, animación `zoom` por defecto (12 %) o `parallax` (desplazamiento 3 %, zoom 8 %), corte de plano 120 ms antes de su palabra, fundidos de entrada y entre pistas; efectos de transición de `sfx/` al 35 % |
-| `reel` | Reels | Fondo `fondos`, música `musica`, 10 s máximo |
+| `reel` | Reels | Música `musica`, 10 s, animación `zoom` |
 | `plataformas` | Sufijo del nombre de cada MP4 | `yt` sin límite; `tt` vertical hasta 5 min; `ig` vertical hasta 3 min; `fb` vertical hasta 3 min y horizontal hasta 5 min |
 | `audio` | Volumen final | −14 LUFS, picos a −1,5 dB |
 | `revision` | Validación y revisión automática | 12–30 palabras por escena, 3 por plano (y 1 s real tras la voz), ±15 % de duración, máximo 3 líneas de subtítulo; imágenes negras, vacías o repetidas; volumen ±1 LU, tramos negros (0,5 s), congelados (3 s) y silencios (2 s); revisión visual con Claude (`claude-opus-5-5`, ~0.02 USD por hoja de contactos) |

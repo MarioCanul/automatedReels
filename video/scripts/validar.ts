@@ -6,7 +6,7 @@ import {estilo} from '../src/estilo.ts';
 import {esquemaGuion, type Guion} from '../src/esquema.ts';
 import {indicesDe, palabrasDe} from '../src/planos.ts';
 import {escenasDe, fichasDe} from './plan.ts';
-import {AUDIO, VIDEO, contarPalabras, contarSignos, estimarSegundos, listarMedios, plataformasPara, segundosFijosPorEscena} from './recursos.ts';
+import {AUDIO, contarPalabras, contarSignos, estimarSegundos, listarMedios, plataformasPara, segundosFijosPorEscena} from './recursos.ts';
 
 export type Nivel = 'error' | 'aviso' | 'info';
 export type Problema = {nivel: Nivel; campo: string; mensaje: string; sugerencia?: string};
@@ -79,14 +79,18 @@ export const validarGuion = (datos: unknown, ctx: Contexto): {guion: Guion | nul
   const problemas: Problema[] = [];
 
   if (g.formato === 'reel') {
-    problemas.push(...revisarRecurso(dirPublic, g.fondo, VIDEO, 'fondo'), ...revisarRecurso(dirPublic, g.musica, AUDIO, 'musica'));
+    problemas.push(...revisarRecurso(dirPublic, g.musica, AUDIO, 'musica'));
+    const fichas = fichasDe(g);
     g.items.forEach((item, i) => {
       if (contarFrases(item.texto) > r.frasesReel) {
         problemas.push({nivel: 'aviso', campo: `items.${i}.texto`, mensaje: `Tiene ${contarFrases(item.texto)} frases; un reel se lee bien con ${r.frasesReel} como máximo.`});
       }
-      if (item.fondo) problemas.push(...revisarRecurso(dirPublic, item.fondo, VIDEO, `items.${i}.fondo`));
+      item.prompts.forEach((p, k) => problemas.push(...revisarPrompt(p, fichas, `items.${i}.prompts.${k}`)));
       if (item.musica) problemas.push(...revisarRecurso(dirPublic, item.musica, AUDIO, `items.${i}.musica`));
     });
+    if (!hayProveedorImagenes(env)) {
+      problemas.push({nivel: 'error', campo: '', mensaje: 'No hay ningún proveedor de imágenes configurado (falta FAL_KEY o las claves de Cloudflare).', sugerencia: 'Añade al menos uno en el .env de la raíz.'});
+    }
     return {guion: g, problemas};
   }
 
@@ -153,7 +157,7 @@ export const validarGuion = (datos: unknown, ctx: Contexto): {guion: Guion | nul
       nivel: 'error',
       campo: '',
       mensaje: 'No hay ningún proveedor de imágenes configurado (falta FAL_KEY o las claves de Cloudflare).',
-      sugerencia: 'Añade al menos uno en el .env de la raíz. Los reels de frase sí funcionan sin ellos.',
+      sugerencia: 'Añade al menos uno en el .env de la raíz.',
     });
   }
 

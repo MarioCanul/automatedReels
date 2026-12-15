@@ -4,29 +4,6 @@ import {z} from 'zod';
 import type {Caption} from '@remotion/captions';
 import {estilo} from './estilo.ts';
 
-/** Props de la composición Reel (un video). */
-export const esquemaReel = z.object({
-  texto: z.string().trim().min(1),
-  fondo: z.string().min(1),
-  musica: z.string().min(1),
-  duracionMax: z.number().positive(),
-});
-export type PropsReel = z.infer<typeof esquemaReel>;
-
-/** Guion de un lote de reels de frase: un MP4 por item. */
-export const esquemaGuionReels = z.object({
-  formato: z.literal('reel'),
-  idioma: z.enum(['es', 'en']),
-  prefijo: z.string().regex(/^[\w-]+$/, 'solo letras, números, _ o -'),
-  fondo: z.string().min(1).default(estilo.reel.fondo),
-  musica: z.string().min(1).default(estilo.reel.musica),
-  duracionMax: z.number().positive().default(estilo.reel.duracionMax),
-  items: z
-    .array(z.object({texto: z.string().trim().min(1), fondo: z.string().min(1).optional(), musica: z.string().min(1).optional()}))
-    .min(1),
-});
-export type GuionReels = z.infer<typeof esquemaGuionReels>;
-
 const slug = z.string().regex(/^[a-z0-9-]+$/, 'solo minúsculas, números y -');
 const personajes = z.record(z.string(), z.string().trim().min(1)).default({});
 // Fichas de lugar, igual que los personajes: {Taller} en un prompt se sustituye por su descripción fija.
@@ -38,6 +15,40 @@ const ambientacion = z.string().trim().min(1).optional();
 const duracionObjetivo = z.number().positive().optional();
 // Movimiento de las imágenes: 'zoom' (acercamiento lento) o 'parallax' (2.5D con profundidad).
 const animacion = z.enum(['zoom', 'parallax']);
+
+/** Props de la composición Reel (un video): las imágenes se reparten la duración a partes iguales. */
+export const esquemaReel = z.object({
+  texto: z.string().trim().min(1),
+  imagenes: z.array(z.object({imagen: z.string().min(1), profundidad: z.string().optional()})).min(1),
+  musica: z.string().min(1),
+  duracion: z.number().positive(), // segundos
+  animacion: animacion.default('zoom'),
+});
+export type PropsReel = z.infer<typeof esquemaReel>;
+
+/** Guion de un lote de reels de frase: un MP4 por item, con imágenes generadas que evocan la frase. */
+export const esquemaGuionReels = z.object({
+  formato: z.literal('reel'),
+  idioma: z.enum(['es', 'en']),
+  prefijo: z.string().regex(/^[\w-]+$/, 'solo letras, números, _ o -'), // también la carpeta de caché de sus imágenes
+  musica: z.string().min(1).default(estilo.reel.musica),
+  duracion: z.number().positive().default(estilo.reel.duracion),
+  animacion: animacion.default(estilo.reel.animacion),
+  ambientacion,
+  personajes, // {Nombre} en un prompt se sustituye por su descripción visual fija
+  lugares,
+  items: z
+    .array(
+      z.object({
+        texto: z.string().trim().min(1),
+        // una imagen por prompt, en orden, con corte seco a partes iguales de la duración
+        prompts: z.array(z.string().trim().min(1)).min(1).max(4),
+        musica: z.string().min(1).optional(),
+      }),
+    )
+    .min(1),
+});
+export type GuionReels = z.infer<typeof esquemaGuionReels>;
 
 /** Plano extra de una escena: empieza cuando la voz dice `desde` (palabra o frase del texto de la escena). */
 const planoGuion = z

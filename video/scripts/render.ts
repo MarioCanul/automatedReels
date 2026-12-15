@@ -16,8 +16,8 @@ import {estilo} from '../src/estilo.ts';
 import {duracionesPlanos} from '../src/planos.ts';
 import {esquemaGuion, type Guion, type GuionReels} from '../src/esquema.ts';
 import {generarImagen, generarProfundidad, prepararProveedores, rutaProfundidad} from './imagenes.ts';
-import {escenasDe, nombreBase, orientacionesDe, planificar, planificarImagenes, type EscenaPlana, type GuionNarrado, type ImagenPlan, type Orientacion} from './plan.ts';
-import {AUDIO, VIDEO, huerfanas, listarMedios, listarOpcional, plataformasPara, rotar, versionesDe} from './recursos.ts';
+import {escenasDe, escenasReel, fuenteReel, nombreBase, orientacionesDe, planificar, planificarImagenes, type EscenaPlana, type GuionNarrado, type ImagenPlan, type Orientacion} from './plan.ts';
+import {AUDIO, huerfanas, listarMedios, listarOpcional, plataformasPara, rotar, versionesDe} from './recursos.ts';
 import {duracionDe, parsearLoudnorm, resumirInforme, revisarImagenes, revisarVideo, type Comprobacion, type Tramo} from './revision.ts';
 import {validarGuion} from './validar.ts';
 
@@ -74,22 +74,31 @@ type Trabajo = {
   parallax?: boolean; // necesita WebGL en el navegador del render
 };
 
-const trabajosReels = (g: GuionReels): Trabajo[] => {
-  // De una carpeta, el item i toma el archivo i de la lista rotada: un lote alterna fondos y pistas.
-  const elegir = (ruta: string, extensiones: string[], i: number) => {
-    const lista = rotar(listarMedios(dirPublic, ruta, extensiones), g.prefijo);
+const trabajosReels = async (g: GuionReels): Promise<Trabajo[]> => {
+  if (limpiar) {
+    // shortcut: --limpiar solo conoce la caché de los narrados (por id); añadir los reels (por prefijo) si crece escenas/<prefijo>/
+    console.log('--limpiar todavía no limpia la caché de los reels.');
+    process.exit(0);
+  }
+  // De una carpeta, el item i toma la pista i de la lista rotada: un lote alterna pistas.
+  const elegir = (ruta: string, i: number) => {
+    const lista = rotar(listarMedios(dirPublic, ruta, AUDIO), g.prefijo);
     return lista[i % lista.length];
   };
+  const planes = planificarImagenes(dirPublic, fuenteReel(g), escenasReel(g), 'vertical');
+  const profundidades = (await resolverImagenes(g.prefijo, new Map([['vertical', planes]]), g.animacion, () => true)).get('vertical');
   return g.items.map((item, i) => ({
     id: 'Reel',
     nombre: `${nombreBase(g, 'vertical', i)}.mp4`,
     descripcion: `"${item.texto}"`,
     orientacion: 'vertical',
+    parallax: g.animacion === 'parallax',
     inputProps: {
       texto: item.texto,
-      fondo: elegir(item.fondo ?? g.fondo, VIDEO, i),
-      musica: elegir(item.musica ?? g.musica, AUDIO, i),
-      duracionMax: g.duracionMax,
+      imagenes: planes.flatMap((p, k) => (p.escena === i ? [{imagen: p.relativa!, profundidad: profundidades?.[k]}] : [])),
+      musica: elegir(item.musica ?? g.musica, i),
+      duracion: g.duracion,
+      animacion: g.animacion,
     },
   }));
 };
@@ -157,13 +166,13 @@ const limpiarCache = (g: GuionNarrado) => {
 };
 
 /** Une las imágenes de una orientación en un mosaico (en orden de escena) para revisarlas de un vistazo. */
-const crearMosaico = (g: GuionNarrado, o: Orientacion, planes: ImagenPlan[]) => {
+const crearMosaico = (id: string, o: Orientacion, planes: ImagenPlan[]) => {
   const conImagen = planes.filter((p) => p.relativa).map((p) => ({p, escena: p.plano ? `${p.escena + 1}.${p.plano + 1}` : `${p.escena + 1}`}));
   if (!conImagen.length) return;
   const [ancho, alto, columnas] = o === 'vertical' ? [300, 530, 8] : [480, 270, 4];
   const lista = path.join(os.tmpdir(), `misreels-mosaico-${process.pid}.txt`);
   fs.writeFileSync(lista, conImagen.map((x) => `file '${path.join(dirPublic, x.p.relativa!).replace(/\\/g, '/')}'\nduration 1\n`).join(''));
-  const destino = path.join(salida, 'revision', `${g.id}_${o}.jpg`);
+  const destino = path.join(salida, 'revision', `${id}_${o}.jpg`);
   fs.mkdirSync(path.dirname(destino), {recursive: true});
   const r = spawnSync('ffmpeg', ['-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', lista, '-vf',
     `scale=${ancho}:${alto}:force_original_aspect_ratio=increase,crop=${ancho}:${alto},tile=${columnas}x${Math.ceil(conImagen.length / columnas)}`,
@@ -176,23 +185,19 @@ const crearMosaico = (g: GuionNarrado, o: Orientacion, planes: ImagenPlan[]) => 
 // Lo que se comprobó de las imágenes de cada orientación: se suma al informe de su video.
 const revisionImagenes = new Map<Orientacion, Comprobacion[]>();
 
-const trabajosNarrados = async (g: GuionNarrado): Promise<Trabajo[]> => {
-  const escenas = escenasDe(g);
-  const orientaciones = orientacionesDe(g);
-  if (limpiar) {
-    limpiarCache(g);
-    process.exit(0);
-  }
-  const musica = rotar(listarMedios(dirPublic, g.musica, AUDIO), g.id);
-  const imagenes = new Map(orientaciones.map((o) => [o, planificarImagenes(dirPublic, g, escenas, o)] as const));
-
-  // imágenes primero: si falla un proveedor no se gasta tiempo en la voz.
+/**
+ * Imágenes de un video (narrado o lote de reels): las genera o reutiliza, las revisa y, con parallax, saca su mapa
+ * de profundidad. Con --estimar o --solo-imagenes el proceso termina aquí. Devuelve, por orientación, el mapa de
+ * cada imagen en el orden de `imagenes` (undefined sin mapa). `conCapas` dice qué imágenes llevan mapa.
+ */
+const resolverImagenes = async (id: string, imagenes: Map<Orientacion, ImagenPlan[]>, animacion: 'zoom' | 'parallax', conCapas: (p: ImagenPlan) => boolean) => {
+  const orientaciones = [...imagenes.keys()];
   // El saldo de fal se consulta una sola vez, con el número de imágenes que de verdad faltan.
   const porGenerar = orientaciones.flatMap((o) => imagenes.get(o)!.filter((p) => p.generar).map((p) => ({...p, o})));
   const nuevas = porGenerar.filter((p) => !fs.existsSync(path.join(dirPublic, p.relativa!))).length;
   if (soloEstimar) {
     console.log(`Imágenes por generar: ${nuevas} de ${porGenerar.length} (~${(nuevas * estilo.imagenes.costoFalPorImagen).toFixed(3)} USD en fal)`);
-    if (g.animacion === 'parallax') {
+    if (animacion === 'parallax') {
       // las que ya tienen mapa no se pagan; sin la imagen generada aún no se puede saber, así que se cuentan todas
       const conImagen = orientaciones.flatMap((o) => imagenes.get(o)!.filter((p) => p.relativa));
       const {costoPorMapa} = estilo.narrado.parallax.profundidad;
@@ -213,20 +218,20 @@ const trabajosNarrados = async (g: GuionNarrado): Promise<Trabajo[]> => {
     for (const c of res.filter((c) => c.estado !== 'ok')) console.log(`  ⚠ ${c.titulo} (${o}): ${c.detalle}`);
   }
   if (soloImagenes) {
-    for (const o of orientaciones) crearMosaico(g, o, imagenes.get(o)!);
+    for (const o of orientaciones) crearMosaico(id, o, imagenes.get(o)!);
     process.exit(0);
   }
   // Parallax: un mapa de profundidad por imagen; si falta, la cámara se mueve sin capas.
   const profundidades = new Map<Orientacion, (string | undefined)[]>();
-  if (g.animacion === 'parallax') {
+  if (animacion === 'parallax') {
     for (const o of orientaciones) {
       const lista: (string | undefined)[] = [];
       for (const p of imagenes.get(o)!) {
-        if (!p.relativa || escenas[p.escena].tipo !== 'imagen') {
+        if (!p.relativa || !conCapas(p)) {
           lista.push(undefined);
           continue;
         }
-        const ruta = rutaProfundidad(dirPublic, g.id, p.relativa);
+        const ruta = rutaProfundidad(dirPublic, id, p.relativa);
         const usado = await generarProfundidad(path.join(dirPublic, p.relativa), path.join(dirPublic, ruta), {estado});
         lista.push(usado ? ruta : undefined);
         console.log(`  profundidad ${p.plano ? `${p.escena + 1}.${p.plano + 1}` : p.escena + 1} (${o}): ${usado === 'cache' ? 'reutilizada' : usado ? `generada con ${usado}` : 'sin mapa (cámara sin capas)'}`);
@@ -234,6 +239,20 @@ const trabajosNarrados = async (g: GuionNarrado): Promise<Trabajo[]> => {
       profundidades.set(o, lista);
     }
   }
+  return profundidades;
+};
+
+const trabajosNarrados = async (g: GuionNarrado): Promise<Trabajo[]> => {
+  const escenas = escenasDe(g);
+  const orientaciones = orientacionesDe(g);
+  if (limpiar) {
+    limpiarCache(g);
+    process.exit(0);
+  }
+  const musica = rotar(listarMedios(dirPublic, g.musica, AUDIO), g.id);
+  const imagenes = new Map(orientaciones.map((o) => [o, planificarImagenes(dirPublic, g, escenas, o)] as const));
+  // imágenes primero: si falla un proveedor no se gasta tiempo en la voz
+  const profundidades = await resolverImagenes(g.id, imagenes, g.animacion, (p) => escenas[p.escena].tipo === 'imagen');
   const audios = await generarVoz(g, escenas);
   // con los tiempos reales de la voz: planos que se ven tan poco que el corte parece un parpadeo
   const {fps} = estilo.video;
@@ -343,15 +362,10 @@ if (soloRevisar) {
 
 let trabajos: Trabajo[];
 try {
-  trabajos = guion.formato === 'reel' ? trabajosReels(guion) : await trabajosNarrados(guion);
+  trabajos = guion.formato === 'reel' ? await trabajosReels(guion) : await trabajosNarrados(guion);
 } catch (e) {
   console.error(`[error] ${e instanceof Error ? e.message : e}`);
   process.exit(1);
-}
-if (soloEstimar || soloImagenes || limpiar) {
-  // reels: no hay imágenes ni voz que pagar ni caché que limpiar; solo qué se generaría
-  for (const t of trabajos) console.log(`  ${t.nombre}: ${t.descripcion}`);
-  process.exit(0);
 }
 
 console.log('Preparando bundle de Remotion...');

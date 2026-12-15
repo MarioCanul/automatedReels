@@ -20,11 +20,8 @@ const duracionSegundos = async (ruta: string) => {
 
 const {fps} = estilo.video;
 
-// Duración = min(duracionMax, duración del fondo), igual que el pipeline anterior.
-const calcularReel: CalculateMetadataFunction<PropsReel> = async ({props}) => {
-  const segundos = Math.min(props.duracionMax, await duracionSegundos(props.fondo));
-  return {durationInFrames: Math.floor(segundos * fps)};
-};
+// Duración fija del guion (estilo.reel.duracion por defecto): ya no hay un video de fondo que la limite.
+const calcularReel: CalculateMetadataFunction<PropsReel> = async ({props}) => ({durationInFrames: Math.round(props.duracion * fps)});
 
 // Cada escena dura lo que su voz + una pausa; los subtítulos se cargan aquí para no pedirlos por fotograma.
 const calcularNarrado: CalculateMetadataFunction<PropsNarrado> = async ({props}) => {
@@ -67,12 +64,13 @@ export const RemotionRoot: React.FC = () => (
       schema={esquemaReel}
       calculateMetadata={calcularReel}
       {...comun}
-      durationInFrames={estilo.reel.duracionMax * fps}
+      durationInFrames={estilo.reel.duracion * fps}
       defaultProps={{
         texto: 'No puedes controlar todo lo que ocurre en tu vida, pero siempre puedes controlar cómo respondes.',
-        fondo: 'fondos/fondo.mp4',
+        imagenes: imagenesEjemplo.slice(0, 2).map((n) => ({imagen: `escenas/prueba-escultor/${n}.jpg`})),
         musica: musicaEjemplo,
-        duracionMax: estilo.reel.duracionMax,
+        duracion: estilo.reel.duracion,
+        animacion: 'zoom',
       }}
     />
     {/* historias y resúmenes verticales (Shorts/Reels/TikTok) */}

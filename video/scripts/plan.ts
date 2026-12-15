@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import {estilo} from '../src/estilo.ts';
-import type {Guion, GuionHistoria, GuionResumen} from '../src/esquema.ts';
+import type {Guion, GuionHistoria, GuionReels, GuionResumen} from '../src/esquema.ts';
 import {expandirPersonajes, promptCompleto} from './imagenes.ts';
 import {estimarSegundos, plataformasPara} from './recursos.ts';
 
@@ -57,8 +57,16 @@ export const camposDe = (g: GuionNarrado): string[] =>
 export const escenasDe = (g: GuionNarrado) => (g.formato === 'historia' ? escenasHistoria(g) : escenasResumen(g));
 export const orientacionesDe = (g: GuionNarrado): Orientacion[] => g.orientaciones;
 
+/** Lo que necesita la planificación de imágenes: la carpeta de caché (`id`) y las fichas visuales. */
+export type FuenteImagenes = {id: string; ambientacion?: string; personajes: Record<string, string>; lugares: Record<string, string>};
+
+/** Un reel planifica sus imágenes como un narrado: cada frase es una escena y sus prompts, sus planos. */
+export const fuenteReel = (g: GuionReels): FuenteImagenes => ({...g, id: g.prefijo});
+export const escenasReel = (g: GuionReels): EscenaPlana[] =>
+  g.items.map((it) => ({tipo: 'imagen', texto: it.texto, prompt: it.prompts[0], planos: it.prompts.slice(1).map((prompt) => ({desde: '', prompt}))}));
+
 /** Fichas de personajes y lugares juntas: las dos se usan con {Nombre} en los prompts. */
-export const fichasDe = (g: GuionNarrado) => ({...g.lugares, ...g.personajes});
+export const fichasDe = (g: Pick<FuenteImagenes, 'personajes' | 'lugares'>) => ({...g.lugares, ...g.personajes});
 
 /**
  * Decide la imagen de cada plano de cada escena para una orientación: la dada o una generada desde el prompt,
@@ -66,7 +74,7 @@ export const fichasDe = (g: GuionNarrado) => ({...g.lugares, ...g.personajes});
  * con un hash del prompt final: si cambia el prompt, una ficha o el estilo, se regenera; si no, se reutiliza sin
  * pagar. El primer plano se llama NN_<hash>.jpg (como siempre) y los extra NN-P_<hash>.jpg.
  */
-export const planificarImagenes = (dirPublic: string, g: GuionNarrado, escenas: EscenaPlana[], orientacion: Orientacion): ImagenPlan[] => {
+export const planificarImagenes = (dirPublic: string, g: FuenteImagenes, escenas: EscenaPlana[], orientacion: Orientacion): ImagenPlan[] => {
   const tamano = estilo.imagenes[orientacion];
   const uno = (i: number, plano: number, fuente: {imagen?: string; prompt?: string; desde?: string}): ImagenPlan => {
     const base = {escena: i, plano, desde: fuente.desde};
@@ -103,7 +111,7 @@ export const hojasRevision = (segundos: number) => Math.max(1, Math.ceil(segundo
 export type Plan = {
   videos: {nombre: string; orientacion: Orientacion}[];
   escenas: number;
-  segundos: number; // estimados (en reels, el máximo: la duración real la marca el fondo)
+  segundos: number; // estimados (en reels, la duración fija de cada uno)
   imagenes: {orientacion: Orientacion; total: number; nuevas: number; enCache: number}[];
   costeImagenes: number; // USD en fal si todas salen de fal
   costeRevision: number; // USD de la revisión visual (si está activada y hay credenciales)
@@ -115,13 +123,15 @@ export type Plan = {
 export const planificar = (dirPublic: string, g: Guion): Plan => {
   const {visual} = estilo.revision;
   if (g.formato === 'reel') {
-    const segundos = g.duracionMax;
+    const segundos = g.duracion;
+    const generadas = planificarImagenes(dirPublic, fuenteReel(g), escenasReel(g), 'vertical').filter((p) => p.generar);
+    const nuevas = generadas.filter((p) => !fs.existsSync(path.join(dirPublic, p.relativa!))).length;
     return {
       videos: g.items.map((_, i) => ({nombre: nombreBase(g, 'vertical', i), orientacion: 'vertical'})),
       escenas: g.items.length,
       segundos,
-      imagenes: [],
-      costeImagenes: 0,
+      imagenes: [{orientacion: 'vertical', total: generadas.length, nuevas, enCache: generadas.length - nuevas}],
+      costeImagenes: nuevas * estilo.imagenes.costoFalPorImagen,
       costeRevision: visual.activada ? g.items.length * hojasRevision(segundos) * visual.costoPorHoja : 0,
       plataformas: {vertical: plataformasPara('vertical', segundos)},
       miniaturas: {},

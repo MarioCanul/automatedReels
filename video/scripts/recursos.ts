@@ -5,7 +5,6 @@ import path from 'node:path';
 import {estilo} from '../src/estilo.ts';
 
 export const AUDIO = ['.mp3', '.wav', '.m4a', '.ogg'];
-export const VIDEO = ['.mp4', '.mov', '.webm'];
 
 /**
  * Archivos de medios de una ruta relativa a `base` (video/public/): el archivo mismo o, si es carpeta,

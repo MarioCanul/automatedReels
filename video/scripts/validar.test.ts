@@ -5,9 +5,9 @@ import os from 'node:os';
 import path from 'node:path';
 import {contiene, contarFrases, revisarPrompt, validarGuion} from './validar.ts';
 
-// public/ de mentira con una carpeta de música y un fondo
+// public/ de mentira con una carpeta de música
 const dirPublic = fs.mkdtempSync(path.join(os.tmpdir(), 'misreels-validar-'));
-for (const f of ['musica/calma/a.mp3', 'fondos/mar.mp4']) {
+for (const f of ['musica/calma/a.mp3']) {
   fs.mkdirSync(path.dirname(path.join(dirPublic, f)), {recursive: true});
   fs.writeFileSync(path.join(dirPublic, f), '');
 }
@@ -81,13 +81,24 @@ test('la versión en otro idioma con otra ambientación avisa (no comparte imág
   assert.deepEqual(campos(r, 'aviso'), ['ambientacion']);
 });
 
-test('reel: demasiadas frases y fondo inexistente', () => {
-  const r = validarGuion(
-    {formato: 'reel', idioma: 'es', prefijo: 'p', fondo: 'fondos', musica: 'musica', items: [{texto: 'Uno. Dos. Tres. Cuatro.'}, {texto: 'Bien.', fondo: 'fondos/no.mp4'}]},
-    {dirPublic, env: {}},
-  );
-  assert.deepEqual(campos(r, 'aviso'), ['items.0.texto']);
-  assert.deepEqual(campos(r, 'error'), ['items.1.fondo']);
+test('reel: demasiadas frases, prompts revisados como en las historias y sin proveedor de imágenes', () => {
+  const reel = {
+    formato: 'reel',
+    idioma: 'es',
+    prefijo: 'p',
+    musica: 'musica',
+    personajes: {Ana: 'a young woman with red hair'},
+    items: [
+      {texto: 'Uno. Dos. Tres. Cuatro.', prompts: ['wide shot of {Ana} on a cliff at dawn', 'cartoon sunrise']},
+      {texto: 'Bien.', prompts: ['close-up of {Beto} smiling']},
+    ],
+  };
+  const r = validarGuion(reel, {dirPublic, env: {}});
+  assert.deepEqual(campos(r, 'aviso'), ['items.0.texto', 'items.0.prompts.1']);
+  assert.deepEqual(campos(r, 'error'), ['items.1.prompts.0', '']); // {Beto} sin definir y ningún proveedor
+  assert.deepEqual(campos(validarGuion(reel, {dirPublic, env: conFal}), 'error'), ['items.1.prompts.0']);
+  // sin prompts no hay reel: cada frase necesita al menos una imagen
+  assert.equal(validarGuion({...reel, items: [{texto: 'Sola.'}]}, {dirPublic, env: conFal}).guion, null);
 });
 
 test('historia: zoom y solo vertical por defecto; acepta parallax y horizontal', async () => {

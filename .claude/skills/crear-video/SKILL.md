@@ -18,7 +18,7 @@ Todo video se describe con **un guion JSON en `guiones/`** y se renderiza con `n
 ## Flujo
 
 0. **Lee [references/canal.md](references/canal.md)** (identidad de Entre Líneas, series, fórmula, voz y ganchos) antes de proponer tema, gancho o cierre, y otra vez al escribir los textos de publicación.
-1. **Aclara** lo mínimo: formato (`reel`, `historia`, `resumen`), tema o libro, idiomas (`es`, `en` o ambos), **duración** (historias y resúmenes), **tono** (para elegir música y fondo), las orientaciones (`vertical`, `horizontal`) y la **animación** de las imágenes (ver «Animación»). Si el usuario no da duración, propón una (1 min para historias cortas, 3–5 min para resúmenes).
+1. **Aclara** lo mínimo: formato (`reel`, `historia`, `resumen`), tema o libro, idiomas (`es`, `en` o ambos), **duración** (historias y resúmenes), **tono** (para elegir la música), las orientaciones (`vertical`, `horizontal`) y la **animación** de las imágenes (ver «Animación»; también en los reels). Si el usuario no da duración, propón una (1 min para historias cortas, 3–5 min para resúmenes).
    **Pregunta siempre cómo cierra el video**, también en los reels:
    - **Reflexión**: una pregunta o idea dirigida al espectador («¿estás viviendo tu vida, o la que otros esperan de ti?»).
    - **Enseñanza**: lo que el libro o la historia quiere enseñar, dicho con claridad.
@@ -62,10 +62,20 @@ Ejemplos: un reel → `estoicismo_01_yt_tt_ig_fb.mp4`; un resumen de 2:30 → `<
 
 ### Reel de frase (`formato: "reel"`)
 ```json
-{"formato": "reel", "idioma": "es", "prefijo": "estoicismo", "fondo": "fondos/naturaleza", "musica": "musica/calma",
- "items": [{"texto": "..."}, {"texto": "...", "fondo": "fondos/cielo/nubes.mp4"}]}
+{"formato": "reel", "idioma": "es", "prefijo": "estoicismo", "musica": "musica/calma",
+ "duracion": 10, "animacion": "zoom",
+ "ambientacion": "a quiet coastal town today, soft natural light",
+ "personajes": {"Elena": "a woman in her thirties, long dark curly hair, olive green raincoat"},
+ "items": [
+   {"texto": "...", "prompts": ["wide shot of {Elena} small in the lower third, walking along a stormy shore, wide empty grey sky above", "..."]},
+   {"texto": "...", "prompts": ["...", "...", "..."], "musica": "musica/inspiradora/pista.mp3"}
+ ]}
 ```
-Un MP4 por item: `salida/<prefijo>_NN_<plataformas>.mp4`. Textos de 1 a 3 frases. Con una carpeta, cada item toma el siguiente archivo, así el lote no repite fondo; un item puede fijar el suyo.
+Un MP4 por item: `salida/<prefijo>_NN_<plataformas>.mp4`, de `duracion` segundos (por defecto `estilo.reel.duracion`, 10). Sin voz: la frase sobre **2 o 3 imágenes generadas** (`prompts`, de 1 a 4) que se reparten el tiempo con cortes secos. Las imágenes cuentan la **sensación** de la frase con una escena concreta (ver «Ideas abstractas» en [references/prompts.md](references/prompts.md)), no la ilustran palabra por palabra. `animacion` es `zoom` (por defecto) o `parallax`, para todo el lote.
+
+- **Textos cortos**: 1 a 3 frases breves (hasta ~25 palabras). Una frase larga tapa la imagen y no se alcanza a leer en 10 s.
+- **El centro, libre para el texto**: la frase va centrada; el sujeto, en el tercio inferior o a un lado, con cielo, pared o espacio vacío arriba y al centro (ver «Reels» en [references/prompts.md](references/prompts.md)).
+- Con una carpeta de música, cada item toma la siguiente pista, así el lote no repite; un item puede fijar la suya.
 
 ### Historia (`formato: "historia"`)
 ```json
@@ -104,7 +114,7 @@ Una escena puede llevar `imagen` (ruta en `video/public/`) en lugar de `prompt`.
 
 ## Animación
 
-Historias y resúmenes aceptan `"animacion"`:
+Historias, resúmenes y reels aceptan `"animacion"`:
 
 - `"zoom"` (por defecto): acercamiento lento (Ken Burns).
 - `"parallax"`: efecto 2.5D por capas. La cámara se desplaza y el primer plano (la persona) se mueve contra el fondo, cada uno de una pieza, sin deformar caras ni manos. Usa un mapa de profundidad de cada imagen (Depth Anything en fal, ~0.001 USD por imagen, en caché); sin `FAL_KEY` la cámara se mueve sin capas. La trayectoria cambia en cada plano (derecha, acercar, izquierda, subir). Funciona mejor con prompts que separan primer plano y fondo (`medium shot` con el personaje delante y el lugar detrás, o `wide shot` con capas de paisaje). El corte entre capas sigue la silueta; para que no se rasguen caras ni objetos, sigue las reglas de parallax de [references/prompts.md](references/prompts.md) (nada entre la cámara y el sujeto, lo que sostiene pegado al cuerpo). Al revisar un video con parallax, mira los fotogramas de los planos con caras y luces cerca del borde del sujeto.
@@ -128,15 +138,15 @@ La duración sale de lo largo que sea el texto narrado. Calcúlala al escribir y
 
 Coste orientativo: cada `prompt` (de escena o de plano) es una imagen por orientación (0.003 USD en fal; con parallax, +0.001 del mapa de profundidad). Una historia de 45 s con 18 planos en las dos orientaciones son 36 imágenes, unos 0.15 USD con parallax. Un resumen de 4 min en las dos orientaciones con planos cada ~2,5 s ronda las 190 imágenes, unos 0.75 USD.
 
-## Música y fondos
+## Música
 
-Se eligen por **carpeta de ánimo**, no por archivo: `musica/<animo>/` y `fondos/<tema>/` (fuera de git; los rellena el usuario).
+Se elige por **carpeta de ánimo**, no por archivo: `musica/<animo>/` (fuera de git; la rellena el usuario).
 
-- Antes de elegir, mira qué hay: `ls ../musica ../fondos` desde `video/`. Usa solo carpetas que existan.
+- Antes de elegir, mira qué hay: `ls ../musica` desde `video/`. Usa solo carpetas que existan.
 - Elige el ánimo según el tono del guion: `epica` (aventura, batallas), `calma` (reflexión, estoicismo), `inspiradora` (superación, finales), `misterio` (suspense), `melancolica` (pérdida, nostalgia)… Los nombres son los que tenga el usuario.
 - Historias y resúmenes: de la carpeta se **encadenan varias pistas** con fundido cruzado, empezando por una que depende del `id` (el mismo video suena igual al re-renderizarlo; videos distintos empiezan con pistas distintas). Si solo hay una, se repite con fundido.
 - En una serie de videos seguidos, alterna carpetas cuando el tono lo permita.
-- Sin `musica`/`fondo` en el guion se usa toda la biblioteca (`musica/`, `fondos/`).
+- Sin `musica` en el guion se usa toda la biblioteca (`musica/`).
 - Si el usuario necesita música: pistas sin derechos de 2–4 min (Pixabay Music, YouTube Audio Library); la licencia la revisa él.
 - **Efectos de transición** (historias y resúmenes): suenan solos al empezar cada escena desde `sfx/escena/` y cada tarjeta de capítulo desde `sfx/capitulo/` (`estilo.narrado.sfx`). No van en el guion. Si la carpeta no existe, el video sale sin efectos. Si el usuario los necesita: efectos cortos (0,3–1 s, un whoosh suave) sin derechos.
 

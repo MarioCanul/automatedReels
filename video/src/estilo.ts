@@ -144,9 +144,9 @@ export const estilo = {
   borrador: {escala: 0.5},
   reel: {
     // archivo o carpeta: de una carpeta, cada item del lote toma el siguiente archivo
-    fondo: 'fondos',
     musica: 'musica',
-    duracionMax: 10, // segundos; se recorta a la duración del fondo si es menor
+    duracion: 10, // segundos de cada reel, repartidos a partes iguales entre sus imágenes (corte seco)
+    animacion: 'zoom' as 'zoom' | 'parallax', // movimiento de las imágenes; el guion puede elegir
   },
   // Validación del guion y revisión automática de cada video (no cambia cómo se ven: solo qué se avisa).
   revision: {

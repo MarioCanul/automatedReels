@@ -70,7 +70,7 @@ Estructura: **tipo de plano + sujeto con su expresión + acción + entorno (`{Lu
 
 - **Personajes recurrentes:** defínelos una vez en `personajes`, con rasgos visuales fijos (edad, pelo, cara, ropa con colores, un accesorio distintivo), y úsalos con `{Nombre}`. Nunca los vuelvas a describir a mano en el prompt.
 - **Escenas cotidianas y cercanas:** cocinas, salas, patios, mesas compartidas, calles de barrio, parques, la playa al atardecer. El estilo es fotografía: brilla con gestos (manos, abrazos, miradas).
-- **En vertical**, el sujeto va centrado; en horizontal, a un tercio.
+- **En vertical**, el sujeto va centrado; en horizontal, a un tercio. En los reels, no (ver «Reels»).
 - **Ideas abstractas** (resúmenes, citas de filósofos): conviértelas en una escena concreta con un personaje. Por ejemplo, "la constancia" → `medium shot of an old man watering a small vegetable garden at dawn, the same worn watering can as every day, soft warm sunrise light`.
 - **Época:** el mundo de hoy por defecto, para que el espectador se reconozca. Un filósofo antiguo se cuenta con la voz; la imagen puede mostrar a alguien de hoy viviendo esa idea. Si una escena tiene que ser de otra época, ponlo en `ambientacion` y que todo el video sea de esa época.
 
@@ -80,6 +80,15 @@ Buenos ejemplos:
 - `detail shot of an old wooden key on a kitchen table in {Casa}, faded warm late-afternoon light`
 
 Malos ejemplos: `a cartoon mother` (incluye estilo y es vago), `Marco Aurelio as Russell Crowe` (persona real), `a mug that says BEST DAD` (texto en la imagen), `a family without phones` (describe lo que no se ve), `{Ana} and {Lucia} hugging` con dos mujeres de descripción parecida (saldrán iguales).
+
+## Reels
+
+En un reel la frase va centrada encima de la imagen, así que el centro tiene que quedar libre:
+
+- **Sujeto en el tercio inferior o a un lado**, pequeño en el encuadre. FLUX ignora `small`: empieza por el lugar y deja al personaje como figura diminuta, `extreme wide shot of a long white garden wall with a tall wooden door at the bottom, {Tomas} as a tiny figure pushing it open`. Aun así, con un personaje de ficha el modelo tiende a acercarlo: si sale grande, que sea de espaldas o con la cara por encima o por debajo del centro. Evita `close-up` de caras: el texto las tapa.
+- **Espacio vacío donde irá el texto**: `wide empty sky above`, `a plain wall behind`, `open sea filling the upper half`.
+- **La sensación de la frase, no la frase**: «empieza aunque tengas miedo» → alguien abriendo una puerta hacia la luz, no la palabra «miedo». Una escena concreta por imagen y un punto de vista distinto en cada una (si no, la revisión las marca casi idénticas).
+- **Un detalle como respiro**: una de las 2–3 imágenes puede ser un objeto (`detail shot of a rusty open padlock on a wooden table`), también lejos del centro.
 
 ## Proveedores de imágenes
 

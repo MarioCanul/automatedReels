@@ -2,11 +2,11 @@
 
 Fábrica de videos para redes sociales con un **estilo único**. Desde un guion JSON genera:
 
-- **Reels de frase** (9:16): fondo de video, música, frase con contorno y sombra, logo. Un MP4 por frase.
+- **Reels de frase** (9:16): 2–3 imágenes IA que transmiten la sensación de la frase, con cortes secos y zoom o parallax, música, frase con contorno y sombra, logo. Un MP4 por frase.
 - **Historias narradas** (9:16 y/o 16:9): imágenes por escena con efecto Ken Burns o parallax 2.5D, voz, subtítulos palabra por palabra y música de fondo.
 - **Resúmenes de libros** (9:16 y/o 16:9): lo mismo que las historias, más portada y tarjetas de capítulo.
 
-Campos de cada guion, duración, música, fondos y configuración global: [docs/tipos-de-video.md](docs/tipos-de-video.md).
+Campos de cada guion, duración, música y configuración global: [docs/tipos-de-video.md](docs/tipos-de-video.md).
 
 En español e inglés (un guion por idioma con el mismo `id`). Construido con [Remotion](https://www.remotion.dev/) 4.0.549 (React/TypeScript), voz con [edge-tts](https://github.com/rany2/edge-tts), imágenes FLUX vía fal.ai o Cloudflare Workers AI y mapas de profundidad (parallax) con Depth Anything v2 en fal.
 
@@ -27,7 +27,7 @@ python -m venv venv
 En Windows, enlaza las carpetas de medios dentro de `video/public/` (PowerShell, desde `video/`; `sfx` es opcional):
 
 ```powershell
-foreach ($d in "fondos","musica","assets","sfx") { New-Item -ItemType Junction -Path "public\$d" -Target "..\$d" }
+foreach ($d in "musica","assets","sfx") { New-Item -ItemType Junction -Path "public\$d" -Target "..\$d" }
 ```
 
 Si borras una carpeta enlazada, borra también su junction (`cmd /c rmdir public\sfx`): una junction rota hace fallar el render.
@@ -48,7 +48,7 @@ Hace falta al menos un proveedor de imágenes. Sin `FAL_KEY`, el parallax mueve 
 
 ## Uso
 
-1. Pon tus medios: música por ánimo en `musica/<animo>/` (por ejemplo `musica/epica/`, `musica/calma/`; pistas de 2–4 min), videos de fondo por tema en `fondos/<tema>/`, efectos en `sfx/` y el logo en `assets/logo.png`. En el guion, `musica` y `fondo` pueden ser una carpeta: los narrados encadenan sus pistas con fundido y los reels alternan archivos.
+1. Pon tus medios: música por ánimo en `musica/<animo>/` (por ejemplo `musica/epica/`, `musica/calma/`; pistas de 2–4 min), efectos en `sfx/` y el logo en `assets/logo.png`. En el guion, `musica` puede ser una carpeta: los narrados encadenan sus pistas con fundido y los reels alternan pistas.
 2. Escribe un guion en `guiones/` (ejemplos: `ejemplo-reels.json`, `prueba-historia.json`, `prueba-resumen.json`).
 3. Desde `video/`, estima, revisa las imágenes y renderiza:
 
@@ -107,6 +107,6 @@ MisReels/
 │   └── public/         # enlaces a medios + voz e imágenes generadas (no versionado)
 ├── docs/               # tipos de video y publicación
 ├── assets/             # fuentes (versionadas) y logo
-├── fondos/  musica/  sfx/  # medios de entrada (no versionados)
+├── musica/  sfx/        # medios de entrada (no versionados)
 └── salida/             # videos, textos de publicación y revisiones (no versionado)
 ```

@@ -13,7 +13,7 @@ import {cortesDe} from './planos.ts';
 type Animacion = PropsNarrado['animacion'];
 
 /** Una imagen con su animación; `entrada` = aparece desde negro (inicio de escena) o corte seco (plano). */
-const Imagen: React.FC<{src: string; profundidad?: string; frames: number; animacion: Animacion; indice: number; entrada: boolean}> = ({
+export const Imagen: React.FC<{src: string; profundidad?: string; frames: number; animacion: Animacion; indice: number; entrada: boolean}> = ({
   src,
   profundidad,
   frames,

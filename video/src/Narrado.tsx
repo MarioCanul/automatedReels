@@ -3,11 +3,20 @@ import {AbsoluteFill, Audio, Sequence, staticFile, useVideoConfig} from 'remotio
 import {estilo} from './estilo.ts';
 import type {EscenaNarrada, PropsNarrado} from './esquema.ts';
 import {EscenaImagen} from './componentes/EscenaImagen.tsx';
+import {EscenaParallax} from './componentes/EscenaParallax.tsx';
 import {Logo} from './componentes/Logo.tsx';
 import {Subtitulos} from './componentes/Subtitulos.tsx';
 import {Tarjeta} from './componentes/Tarjeta.tsx';
 
-const Visual: React.FC<{escena: EscenaNarrada; frames: number}> = ({escena, frames}) => {
+const Visual: React.FC<{escena: EscenaNarrada; frames: number; animacion: PropsNarrado['animacion']; indice: number}> = ({
+  escena,
+  frames,
+  animacion,
+  indice,
+}) => {
+  if (escena.tipo === 'imagen' && animacion === 'parallax') {
+    return <EscenaParallax src={escena.imagen!} profundidad={escena.profundidad} duracion={frames} indice={indice} />;
+  }
   if (escena.tipo === 'imagen') return <EscenaImagen src={escena.imagen!} duracion={frames} />;
   return <Tarjeta titulo={escena.titulo ?? ''} subtitulo={escena.subtitulo} portada={escena.imagen} />;
 };
@@ -36,7 +45,7 @@ const Musica: React.FC<{pistas: string[]; frames: number[]}> = ({pistas, frames}
 };
 
 /** Historias y resúmenes: escenas con voz (imagen, portada o capítulo) en secuencia, con música de fondo. */
-export const Narrado: React.FC<PropsNarrado> = ({musica, escenas, cargado, musicaFrames}) => {
+export const Narrado: React.FC<PropsNarrado> = ({musica, animacion, escenas, cargado, musicaFrames}) => {
   if (!cargado || !musicaFrames) throw new Error('Video narrado sin datos cargados (calculateMetadata no se ejecutó)');
   let desde = 0;
   return (
@@ -47,7 +56,7 @@ export const Narrado: React.FC<PropsNarrado> = ({musica, escenas, cargado, music
         desde += frames;
         return (
           <Sequence key={i} from={inicio} durationInFrames={frames}>
-            <Visual escena={escena} frames={frames} />
+            <Visual escena={escena} frames={frames} animacion={animacion} indice={i} />
             <Audio src={staticFile(escena.audio)} />
             {escena.sfx && <Audio src={staticFile(escena.sfx)} volume={estilo.narrado.sfx.volumen} />}
             {/* en las tarjetas el texto ya está en pantalla */}

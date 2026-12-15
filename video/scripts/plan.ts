@@ -44,7 +44,7 @@ export const camposDe = (g: GuionNarrado): string[] =>
     : ['libro', ...g.capitulos.flatMap((c, ci) => [`capitulos.${ci}`, ...c.escenas.map((_, i) => `capitulos.${ci}.escenas.${i}`)])];
 
 export const escenasDe = (g: GuionNarrado) => (g.formato === 'historia' ? escenasHistoria(g) : escenasResumen(g));
-export const orientacionesDe = (g: GuionNarrado): Orientacion[] => (g.formato === 'resumen' ? g.orientaciones : ['vertical']);
+export const orientacionesDe = (g: GuionNarrado): Orientacion[] => g.orientaciones;
 
 /**
  * Decide la imagen de cada escena para una orientación: la dada o una generada desde el prompt.
@@ -74,7 +74,9 @@ export const nombreBase = (g: Guion, o: Orientacion, item = 0) =>
     ? `${g.prefijo}_${String(item + 1).padStart(2, '0')}`
     : g.formato === 'resumen'
       ? `${g.id}_${g.idioma}_${o}`
-      : `${g.id}_${g.idioma}`;
+      : o === 'horizontal'
+        ? `${g.id}_${g.idioma}_horizontal` // el vertical conserva el nombre de siempre
+        : `${g.id}_${g.idioma}`;
 
 /** Hojas de contactos que se enviarían a la revisión visual por un video de esa duración. */
 export const hojasRevision = (segundos: number) => Math.max(1, Math.ceil(segundos / estilo.revision.visual.segundosPorFotograma / 12));

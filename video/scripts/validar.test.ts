@@ -89,3 +89,15 @@ test('reel: demasiadas frases y fondo inexistente', () => {
   assert.deepEqual(campos(r, 'aviso'), ['items.0.texto']);
   assert.deepEqual(campos(r, 'error'), ['items.1.fondo']);
 });
+
+test('historia: zoom y solo vertical por defecto; acepta parallax y horizontal', async () => {
+  const {nombreBase, orientacionesDe} = await import('./plan.ts');
+  const normal = validarGuion(historia(), {dirPublic, env: conFal}).guion!;
+  assert.ok(normal.formato === 'historia' && normal.animacion === 'zoom');
+  assert.deepEqual(orientacionesDe(normal as any), ['vertical']);
+  const g = validarGuion(historia({animacion: 'parallax', orientaciones: ['vertical', 'horizontal']}), {dirPublic, env: conFal}).guion!;
+  assert.ok(g.formato === 'historia' && g.animacion === 'parallax');
+  // el vertical conserva el nombre de siempre; el horizontal lleva la orientación
+  assert.deepEqual(orientacionesDe(g as any).map((o) => nombreBase(g, o)), [`${g.id}_es`, `${g.id}_es_horizontal`]);
+  assert.ok(validarGuion(historia({animacion: 'temblor'}), {dirPublic, env: conFal}).problemas.some((p) => p.campo === 'animacion'));
+});

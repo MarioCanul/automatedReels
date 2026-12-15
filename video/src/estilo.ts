@@ -86,6 +86,23 @@ export const estilo = {
     musica: 'musica',
     volumenMusica: 0.12, // la música queda por debajo de la voz
     zoom: 0.12, // Ken Burns: acercamiento total durante cada escena
+    // Cómo se mueve cada imagen: 'zoom' (Ken Burns) o 'parallax' (2.5D: la cámara se desplaza y el
+    // primer plano se mueve más que el fondo, según un mapa de profundidad). El guion puede elegirlo.
+    animacion: 'zoom' as 'zoom' | 'parallax',
+    parallax: {
+      desplazamiento: 0.06, // fracción del encuadre que recorre la cámara durante la escena
+      zoom: 0.1, // acercamiento total; el primer plano se acerca más que el fondo
+      foco: 0.35, // profundidad que queda quieta (0 = lo más lejano, 1 = lo más cercano)
+      suavizado: 3, // nivel de mipmap con que se lee la profundidad: suaviza bordes y evita desgarros
+      // Trayectoria de cámara de cada escena, en ciclo (así escenas seguidas no se mueven igual).
+      movimientos: ['derecha', 'acercar', 'izquierda', 'subir'] as const,
+      // Mapa de profundidad por imagen (Depth Anything v2 en fal). Sin FAL_KEY o si falla, se usa una
+      // profundidad aproximada (abajo cerca, arriba lejos), sin coste.
+      profundidad: {modelo: 'fal-ai/image-preprocessors/depth-anything/v2', costoPorMapa: 0.001},
+      // Renderizador WebGL de Chrome en el render: 'angle' usa la GPU (Windows). Se puede forzar con la
+      // variable de entorno REMOTION_GL (p. ej. 'swangle' en una máquina sin GPU).
+      gl: 'angle' as 'angle' | 'swangle' | 'egl' | 'swiftshader' | 'vulkan' | 'angle-egl',
+    },
     fundidoFrames: 12, // entrada de cada escena desde negro
     pausaMs: 400, // silencio tras la voz de cada escena
     fundidoMusicaFrames: 45, // fundido cruzado entre pistas (y en cada vuelta del bucle)

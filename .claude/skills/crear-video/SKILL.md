@@ -18,7 +18,7 @@ Todo video se describe con **un guion JSON en `guiones/`** y se renderiza con `n
 ## Flujo
 
 0. **Lee [references/canal.md](references/canal.md)** (identidad de Entre Líneas, series, fórmula, voz y ganchos) antes de proponer tema, gancho o cierre, y otra vez al escribir los textos de publicación.
-1. **Aclara** lo mínimo: formato (`reel`, `historia`, `resumen`), tema o libro, idiomas (`es`, `en` o ambos), **duración** (historias y resúmenes), **tono** (para elegir música y fondo) y, en los resúmenes, las orientaciones (`vertical`, `horizontal`). Si el usuario no da duración, propón una (1 min para historias cortas, 3–5 min para resúmenes).
+1. **Aclara** lo mínimo: formato (`reel`, `historia`, `resumen`), tema o libro, idiomas (`es`, `en` o ambos), **duración** (historias y resúmenes), **tono** (para elegir música y fondo), las orientaciones (`vertical`, `horizontal`) y la **animación** de las imágenes (ver «Animación»). Si el usuario no da duración, propón una (1 min para historias cortas, 3–5 min para resúmenes).
    **Pregunta siempre cómo cierra el video**, también en los reels:
    - **Reflexión**: una pregunta o idea dirigida al espectador («¿estás viviendo tu vida, o la que otros esperan de ti?»).
    - **Enseñanza**: lo que el libro o la historia quiere enseñar, dicho con claridad.
@@ -77,7 +77,7 @@ Un MP4 por item: `salida/<prefijo>_NN_<plataformas>.mp4`. Textos de 1 a 3 frases
   ]
 }
 ```
-Salida: `salida/<id>_<idioma>_<plataformas>.mp4`. El número de escenas sale de la duración (ver «Duración»); de 1 a 3 frases de narración por escena.
+`orientaciones` es opcional (por defecto `["vertical"]`). Salida: `salida/<id>_<idioma>_<plataformas>.mp4` y, en horizontal, `salida/<id>_<idioma>_horizontal_<plataformas>.mp4`. El número de escenas sale de la duración (ver «Duración»); de 1 a 3 frases de narración por escena.
 
 ### Resumen de libro (`formato: "resumen"`)
 ```json
@@ -93,6 +93,13 @@ Salida: `salida/<id>_<idioma>_<plataformas>.mp4`. El número de escenas sale de 
 Antes de cada capítulo se añade sola una tarjeta ("Capítulo N" + título) que la voz lee. `portada` es opcional: es una imagen que aporta el usuario, colocada en `video/public/`. Salida: `salida/<id>_<idioma>_<orientacion>_<plataformas>.mp4`. De 3 a 7 capítulos, de 2 a 5 escenas por capítulo (ajústalo a la duración). Resume las ideas con tus palabras: no copies párrafos del libro.
 
 Una escena puede llevar `imagen` (ruta en `video/public/`) en lugar de `prompt`.
+
+## Animación
+
+Historias y resúmenes aceptan `"animacion"`:
+
+- `"zoom"` (por defecto): acercamiento lento (Ken Burns).
+- `"parallax"`: efecto 2.5D. La cámara se desplaza y lo cercano se mueve más que el fondo, con un mapa de profundidad de cada imagen (Depth Anything en fal, ~0.001 USD por imagen, en caché). Sin `FAL_KEY` usa una profundidad aproximada. La trayectoria cambia en cada escena (derecha, acercar, izquierda, subir). Funciona mejor con prompts que separan primer plano y fondo (`medium shot` con el personaje delante y el lugar detrás, o `wide shot` con capas de paisaje).
 
 ## Duración
 

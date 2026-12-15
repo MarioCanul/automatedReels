@@ -139,7 +139,7 @@ export const validarGuion = (datos: unknown, ctx: Contexto): {guion: Guion | nul
       sugerencia: `Ajusta el texto a unas ${palabras} palabras o cambia el objetivo a ${Math.round(estimado)} s.`,
     });
   }
-  const verticales = g.formato === 'historia' || g.orientaciones.includes('vertical');
+  const verticales = g.orientaciones.includes('vertical');
   if (verticales && !plataformasPara('vertical', estimado).includes('ig')) {
     problemas.push({nivel: 'info', campo: 'duracionObjetivo', mensaje: `Con ~${Math.round(estimado)} s, el vertical no cabe en Instagram ni en Facebook (máx. 3 min).`});
   }

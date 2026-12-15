@@ -50,6 +50,7 @@ const musicaEjemplo = 'musica/musica.mp3';
 const imagenesEjemplo = ['01_b1d58d4be0', '02_4d90a342ea', '03_24ed4e3516'];
 const ejemploNarrado: PropsNarrado = {
   musica: [musicaEjemplo],
+  animacion: 'zoom', // cámbialo a 'parallax' en el Studio para ver el efecto (sin mapa: profundidad aproximada)
   escenas: [1, 2, 3].map((n) => ({
     tipo: 'imagen' as const,
     imagen: `escenas/prueba-escultor/${imagenesEjemplo[n - 1]}.jpg`,

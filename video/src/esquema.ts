@@ -34,6 +34,8 @@ const orientacion = z.enum(['vertical', 'horizontal']);
 const ambientacion = z.string().trim().min(1).optional();
 // Segundos deseados: el render estima la duración por palabras y avisa si se desvía (no bloquea).
 const duracionObjetivo = z.number().positive().optional();
+// Movimiento de las imágenes: 'zoom' (acercamiento lento) o 'parallax' (2.5D con profundidad).
+const animacion = z.enum(['zoom', 'parallax']);
 
 /** Escena con voz: usa `imagen` (ruta relativa a video/public/) o la genera desde `prompt`. */
 const escenaGuion = z
@@ -48,8 +50,10 @@ const escenaGuion = z
 export const esquemaGuionHistoria = z.object({
   formato: z.literal('historia'),
   idioma: z.enum(['es', 'en']),
-  id: slug, // salida/<id>_<idioma>.mp4; las imágenes generadas se comparten entre idiomas
+  id: slug, // salida/<id>_<idioma>.mp4 (y <id>_<idioma>_horizontal.mp4); las imágenes generadas se comparten entre idiomas
+  orientaciones: z.array(orientacion).min(1).default(['vertical']),
   musica: z.string().min(1).default(estilo.narrado.musica),
+  animacion: animacion.default(estilo.narrado.animacion),
   duracionObjetivo,
   ambientacion,
   personajes, // {Nombre} en un prompt se sustituye por su descripción visual fija
@@ -64,6 +68,7 @@ export const esquemaGuionResumen = z.object({
   id: slug, // salida/<id>_<idioma>_<orientacion>.mp4
   orientaciones: z.array(orientacion).min(1).default(['vertical']),
   musica: z.string().min(1).default(estilo.narrado.musica),
+  animacion: animacion.default(estilo.narrado.animacion),
   duracionObjetivo,
   ambientacion,
   personajes, // {Nombre} en un prompt se sustituye por su descripción visual fija
@@ -89,11 +94,13 @@ export type Guion = z.infer<typeof esquemaGuion>;
 /** Props de las composiciones narradas (Narrado y NarradoHorizontal). `cargado` lo rellena calculateMetadata. */
 export const esquemaNarrado = z.object({
   musica: z.array(z.string().min(1)).min(1), // pistas que se encadenan en orden, en ciclo
+  animacion: animacion.default('zoom'),
   escenas: z
     .array(
       z.object({
         tipo: z.enum(['imagen', 'portada', 'capitulo']),
         imagen: z.string().optional(), // obligatoria en tipo imagen
+        profundidad: z.string().optional(), // mapa de profundidad (parallax); sin él se usa uno aproximado
         titulo: z.string().optional(), // portada y capítulo
         subtitulo: z.string().optional(), // autor o "Capítulo N"
         sfx: z.string().optional(), // efecto de transición al empezar la escena

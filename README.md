@@ -56,6 +56,7 @@ Hace falta al menos un proveedor de imágenes. Sin `FAL_KEY`, el parallax mueve 
 npm run render -- ../guiones/<guion>.json --estimar        # duración, imágenes por generar y coste; no gasta nada
 npm run render -- ../guiones/<guion>.json --solo-imagenes  # genera las imágenes y un mosaico en salida/revision/
 npm run render -- ../guiones/<guion>.json                  # voz, render, audio a −14 LUFS y revisión
+npm run render -- ../guiones/<guion>.json --borrador       # rápido a media resolución en salida/borrador/, para ver ritmo y mezcla
 npm run render -- ../guiones/<guion>.json --revisar        # vuelve a revisar los MP4 ya hechos
 npm run render -- ../guiones/<guion>.json --limpiar        # borra imágenes en caché que ya nadie usa
 ```
@@ -86,7 +87,10 @@ Basta con pedir el video ("haz un resumen de *Meditaciones* en vertical y horizo
 npm run studio      # previsualizar composiciones
 npm run typecheck
 npm test            # proveedores, recursos, validación, planos, redes y revisión (sin red)
+npm run render -- ../guiones/prueba-estres.json --borrador  # 15 s con los casos incómodos, tras tocar estilo o componentes
 ```
+
+Revisa los borradores en el teléfono y con sonido: el ritmo, la pronunciación y la mezcla no se ven en capturas.
 
 ## Estilo
 

@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {test} from 'node:test';
 import {mascaraFrente, umbralOtsu} from '../src/componentes/mascara.ts';
-import {cortesDe, indicesDe, normalizar, palabrasDe} from '../src/planos.ts';
+import {cortesDe, duracionesPlanos, indicesDe, normalizar, palabrasDe} from '../src/planos.ts';
 import {planificarImagenes} from './plan.ts';
 import {huerfanas} from './recursos.ts';
 import {validarGuion} from './validar.ts';
@@ -37,17 +37,32 @@ test('cortesDe: cada plano entra al decir su palabra, con el adelanto', () => {
   assert.deepEqual(cortesDe(['vacía.'], s, 30, 60, 0), [59]);
 });
 
-test('máscara: Otsu separa persona y fondo, y la dilatación ensancha a la persona', () => {
+const valle = {radio: 8, frente: [0.15, 0.85] as const};
+
+test('máscara: separa persona y fondo, y la dilatación ensancha a la persona', () => {
   // 10×10: fondo 30, un cuadrado cercano de 4×4 a 220 en el centro
   const gris = new Uint8Array(100).fill(30);
   for (let y = 3; y < 7; y++) for (let x = 3; x < 7; x++) gris[y * 10 + x] = 220;
   const u = umbralOtsu(gris);
   assert.ok(u >= 30 && u < 220);
-  const sin = mascaraFrente(gris, 10, 10, 0, 0);
+  const sin = mascaraFrente(gris, 10, 10, 0, 0, valle);
   assert.equal(sin.filter((v) => v === 255).length, 16);
-  const ancha = mascaraFrente(gris, 10, 10, 1, 0);
+  const ancha = mascaraFrente(gris, 10, 10, 1, 0, valle);
   assert.equal(ancha.filter((v) => v === 255).length, 36);
   assert.equal(ancha[0], 0);
+});
+
+test('máscara: la cabeza más atrás que el cuerpo no se separa de él (caso de prueba-terror-15s, plano 2.2)', () => {
+  // 10×10: fondo lejano 57, cabeza 96 (filas 2–3), cuerpo 179 (filas 4–8) y un marco de puerta a 237 (columna 9)
+  const gris = new Uint8Array(100).fill(57);
+  for (let y = 2; y < 4; y++) for (let x = 3; x < 7; x++) gris[y * 10 + x] = 96;
+  for (let y = 4; y < 9; y++) for (let x = 2; x < 8; x++) gris[y * 10 + x] = 179;
+  for (let y = 0; y < 10; y++) gris[y * 10 + 9] = 237;
+  assert.ok(umbralOtsu(gris) >= 96); // Otsu (el método anterior) dejaba la cabeza en el fondo: el corte cruzaba el cuello
+  const m = mascaraFrente(gris, 10, 10, 0, 0, valle);
+  assert.equal(m[2 * 10 + 4], 255); // cabeza
+  assert.equal(m[6 * 10 + 4], 255); // cuerpo
+  assert.equal(m[0], 0); // fondo
 });
 
 const dirPublic = fs.mkdtempSync(path.join(os.tmpdir(), 'misreels-planos-'));
@@ -84,4 +99,17 @@ test('plan: una imagen por plano (NN_ y NN-P_), con lugares expandidos, y la lim
   assert.ok(planes[1].generar!.prompt.includes('a small blue wooden house') && planes[1].generar!.prompt.includes('a woman in a red coat'));
   const nombres = planes.map((p) => path.basename(p.relativa!));
   assert.deepEqual(huerfanas([...nombres, '02-3_aaaaaaaaaa.jpg'], new Set(nombres)), ['02-3_aaaaaaaaaa.jpg']);
+});
+
+test('duracionesPlanos: mide cada plano con los tiempos reales y descuenta el fundido del primero', () => {
+  // caso real de guiones/prueba-estres.json: «Cuando lo tomó» dura 0,7 s y el fundido se come 0,4
+  const subs = [
+    {text: 'Cuando', startMs: 100, endMs: 400, timestampMs: null, confidence: null},
+    {text: ' lo', startMs: 400, endMs: 512, timestampMs: null, confidence: null},
+    {text: ' tomó', startMs: 512, endMs: 788, timestampMs: null, confidence: null},
+    {text: ' descubrió', startMs: 788, endMs: 1350, timestampMs: null, confidence: null},
+    {text: ' que', startMs: 1350, endMs: 1488, timestampMs: null, confidence: null},
+  ];
+  assert.deepEqual(duracionesPlanos(['descubrió que'], subs, 1888, 120, 400), [268, 1220]);
+  assert.deepEqual(duracionesPlanos([], subs, 1888, 120, 400), [1488]);
 });

@@ -77,7 +77,7 @@ const mascaraDe = (mapa: HTMLImageElement) => {
   const datos = ctx.getImageData(0, 0, ancho, alto);
   const gris = new Uint8Array(ancho * alto);
   for (let i = 0; i < gris.length; i++) gris[i] = datos.data[i * 4];
-  const m = mascaraFrente(gris, ancho, alto, p.mascara.dilatar, p.mascara.suavizar);
+  const m = mascaraFrente(gris, ancho, alto, p.mascara.dilatar, p.mascara.suavizar, p.mascara.valle);
   for (let i = 0; i < m.length; i++) {
     datos.data[i * 4] = datos.data[i * 4 + 1] = datos.data[i * 4 + 2] = m[i];
     datos.data[i * 4 + 3] = 255;

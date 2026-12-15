@@ -1,0 +1,43 @@
+{
+  "formato": "historia",
+  "idioma": "es",
+  "id": "prueba-terror-15s",
+  "orientaciones": ["vertical"],
+  "animacion": "parallax",
+  "duracionObjetivo": 15,
+  "musica": "musica/melancolica",
+  "ambientacion": "rainy night in an old Latin American colonial house, cinematic horror atmosphere, damp textures, dim flickering tungsten light and deep shadows",
+  "personajes": {
+    "Ximena": "a twenty-five-year-old woman with shoulder-length wavy black hair, pale skin, wearing a dark burgundy wool sweater and holding an old brass flashlight",
+    "Samael": "an eerie tall silhouette of a gaunt elderly man in a tattered dark coat, face half-hidden in deep shadow"
+  },
+  "lugares": {
+    "Pasillo": "a narrow creaky wooden hallway with peeling dark green wallpaper, a cracked oak door at the end, and a single dim brass wall sconce"
+  },
+  "escenas": [
+    {
+      "texto": "En la casa de Samael, Ximena oyó pasos lentos arriba.",
+      "prompt": "medium shot of {Ximena} in {Pasillo}, her brass flashlight raised above her head and pointed straight up at the ceiling, head tilted back, frightened eyes, cold blue and dim amber contrast",
+      "planos": [
+        {
+          "desde": "pasos lentos",
+          "prompt": "view looking straight up at the old wooden ceiling beams of {Pasillo}, a flashlight beam hitting the boards, dust falling from the cracks, moody dim amber light"
+        }
+      ]
+    },
+    {
+      "texto": "Al abrir despacio la puerta vieja descubrió inexplicablemente su propio rostro sonriendo.",
+      "prompt": "side view medium shot of {Ximena} pushing open the cracked oak door of {Pasillo} with her left hand, flashlight at chest height lighting the pitch-black room, tense face, low-key light",
+      "planos": [
+        {
+          "desde": "descubrió inexplicablemente",
+          "prompt": "close-up of {Ximena} facing the camera in a pitch-black room, a wide forced grin showing teeth, eyes wide open and staring, her face lit from below by a flashlight held at chest height"
+        }
+      ]
+    },
+    {
+      "texto": "Pero aquel pasillo oscuro jamás tuvo espejo.",
+      "prompt": "wide shot of the empty {Pasillo} seen from the cracked oak door looking back, {Samael} standing still in the far corner, cold moonlight from a dusty window across the walls"
+    }
+  ]
+}

@@ -47,7 +47,22 @@ Antes de escribir prompts, lee el texto de cada escena y marca sus **momentos vi
 | Alegría, unión | `bright warm daylight, rich warm colors` |
 
 - **Continuidad y personajes:** FLUX dibuja bien a **una** persona; con dos, a veces duplica a una o mezcla sus caras. Prefiere un personaje por plano (el otro puede ir de espaldas, desenfocado o solo con sus manos). Si van dos, que sean muy distintos (edad, pelo, colores de ropa) y di dónde está cada uno: `{Elena} on the left … {Diego} on the right`.
-- **Parallax:** se ve mejor con un sujeto claro delante y un fondo a otra distancia (personaje en `medium shot`/`close-up` con el lugar detrás, o un `wide shot` con capas). Un plano de detalle sobre una superficie plana apenas tiene profundidad: ahí la cámara solo se desliza.
+- **Parallax:** se ve mejor con un sujeto claro delante y un fondo a otra distancia (personaje en `medium shot`/`close-up` con el lugar detrás, o un `wide shot` con capas). Un plano de detalle sobre una superficie plana apenas tiene profundidad: ahí la cámara solo se desliza. El corte entre capas sigue la silueta del sujeto, pero se rasga si el prompt lo complica:
+  - **Nada entre la cámara y el sujeto:** evita marcos de puerta, esquinas o paredes pegadas a la cámara delante del personaje (`peeking from a doorway`, `over-the-shoulder` con un hombro u objeto delante). Son una tercera profundidad y el corte puede pasar por la cara.
+  - **Lo que sostiene, pegado al cuerpo:** `holding a flashlight at chest height`, no extendido hacia la cámara. Una luz intensa (linterna encendida, vela) apuntando a cámara en primer plano es donde más se nota un rasgado.
+  - **Una sola profundidad para el sujeto:** de frente o de perfil, mejor que en 3/4 girando el cuerpo con la cabeza hacia atrás.
+
+## Que el modelo dibuje lo que pide la escena
+
+FLUX schnell cumple bien el sujeto y el lugar, pero **se salta las acciones y los detalles del final del prompt**. Lo aprendido con `guiones/prueba-terror-15s.json`:
+
+- **La acción clave va justo después del tipo de plano y con verbos físicos:** qué mano, qué objeto y hacia dónde. `her brass flashlight raised above her head and pointed straight up at the ceiling`, no `shining her flashlight upward` al final de una frase larga (salió apuntando al frente).
+- **Lo que debe verse, como sujeto, no como matiz:** `{Samael} standing in the far corner beside the door`, no `a faint shadow resembling {Samael}`. `faint`, `barely visible`, `resembling` o `hint of` hacen que el modelo lo omita.
+- **Expresiones extremas, descritas con la cara:** `a wide forced grin showing teeth, eyes wide open and staring`, no `an eerie unnatural smile` (salió una sonrisa amable).
+- **Ángulos de cámara explícitos:** `view looking straight up at the ceiling beams`, no solo `low-angle close-up of the ceiling` (salió el pasillo de frente).
+- **Escenas de noche con una luz que ilumine al sujeto:** `lit by her flashlight`, `moonlight across the walls`. Sin ella la imagen sale casi negra y la revisión lo avisa (brillo medio < 18/255).
+- **Varía el punto de vista en un mismo lugar:** si tres planos son «el pasillo con la puerta al fondo», la revisión los marca casi idénticos. Alterna de frente, de lado (`side view`), desde el fondo hacia la cámara o en picado.
+- **Prompts de 20 a 35 palabras:** más largos, el modelo empieza a ignorar lo último.
 
 ## Cómo escribir cada prompt
 

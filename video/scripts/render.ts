@@ -1,16 +1,19 @@
 // Renderiza un guion JSON (validado con zod) a MP4 en salida/.
-// Uso: npm run render -- <ruta/al/guion.json> [--estimar | --solo-imagenes | --limpiar | --revisar]
+// Uso: npm run render -- <ruta/al/guion.json> [--estimar | --solo-imagenes | --limpiar | --revisar | --borrador]
 // --estimar: valida, estima duración, imágenes por generar y coste, y sale sin gastar nada.
 // --solo-imagenes: genera las imágenes y un mosaico por orientación en salida/revision/ para revisarlas, sin voz ni video.
 // --limpiar: borra de la caché las imágenes generadas que ya no usa ningún guion con el mismo id.
 // --revisar: revisa los MP4 ya renderizados de este guion (sin volver a renderizar) y deja su informe en salida/revision/.
+// --borrador: render rápido a escala reducida en salida/borrador/, sin revisión, para ver ritmo, subtítulos y mezcla con sonido.
 import {spawn, spawnSync} from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {bundle} from '@remotion/bundler';
 import {renderMedia, selectComposition} from '@remotion/renderer';
+import type {Caption} from '@remotion/captions';
 import {estilo} from '../src/estilo.ts';
+import {duracionesPlanos} from '../src/planos.ts';
 import {esquemaGuion, type Guion, type GuionReels} from '../src/esquema.ts';
 import {generarImagen, generarProfundidad, prepararProveedores, rutaProfundidad} from './imagenes.ts';
 import {escenasDe, nombreBase, orientacionesDe, planificar, planificarImagenes, type EscenaPlana, type GuionNarrado, type ImagenPlan, type Orientacion} from './plan.ts';
@@ -28,8 +31,9 @@ const soloEstimar = process.argv.includes('--estimar');
 const soloImagenes = process.argv.includes('--solo-imagenes');
 const limpiar = process.argv.includes('--limpiar');
 const soloRevisar = process.argv.includes('--revisar');
+const borrador = process.argv.includes('--borrador');
 if (!arg || arg.startsWith('--')) {
-  console.error('Uso: npm run render -- <guion.json> [--estimar | --solo-imagenes | --limpiar | --revisar]');
+  console.error('Uso: npm run render -- <guion.json> [--estimar | --solo-imagenes | --limpiar | --revisar | --borrador]');
   process.exit(1);
 }
 // npm cambia el cwd a video/: resolver contra la carpeta desde donde se llamó.
@@ -231,6 +235,21 @@ const trabajosNarrados = async (g: GuionNarrado): Promise<Trabajo[]> => {
     }
   }
   const audios = await generarVoz(g, escenas);
+  // con los tiempos reales de la voz: planos que se ven tan poco que el corte parece un parpadeo
+  const {fps} = estilo.video;
+  escenas.forEach((e, i) => {
+    if (!e.planos?.length) return;
+    const subtitulos: Caption[] = JSON.parse(fs.readFileSync(path.join(dirPublic, audios[i].subtitulos), 'utf8'));
+    // como Root.tsx: el MP3 (con su silencio final) más la pausa; sin ffprobe, el fin de la última palabra
+    const vozMs = (duracionDe(path.join(dirPublic, audios[i].audio)) ?? 0) * 1000 || subtitulos[subtitulos.length - 1].endMs;
+    const escenaMs = vozMs + estilo.narrado.pausaMs;
+    const entradaMs = (estilo.narrado.fundidoFrames / fps) * 1000;
+    duracionesPlanos(e.planos.map((p) => p.desde), subtitulos, escenaMs, estilo.narrado.planos.adelantoMs, entradaMs).forEach((ms, k) => {
+      if (ms < estilo.revision.planoMinSegundos * 1000) {
+        console.log(`  ⚠ plano ${i + 1}.${k + 1} solo se ve ${(ms / 1000).toFixed(1)} s (mín. ${estilo.revision.planoMinSegundos} s): aleja su corte (\`desde\`) o alarga ese tramo del texto.`);
+      }
+    });
+  });
 
   // Efecto en cada transición (no en la primera escena); sin la carpeta sfx/ no suena nada.
   const {sfx} = estilo.narrado;
@@ -380,6 +399,7 @@ for (const [i, t] of trabajos.entries()) {
       serveUrl,
       chromiumOptions,
       codec: 'h264',
+      scale: borrador ? estilo.borrador.escala : 1,
       outputLocation: temporal,
       inputProps: t.inputProps,
       onBrowserLog: (log) => {
@@ -390,6 +410,16 @@ for (const [i, t] of trabajos.entries()) {
     console.log(`  duración real: ${segundos.toFixed(1)} s`);
     // el nombre lleva las plataformas que admiten su duración real: <nombre>_yt_tt_ig_fb.mp4
     const base = t.nombre.replace(/\.mp4$/, '');
+    if (borrador) {
+      // sin sufijo de plataformas ni revisión: comprobaría una resolución que no es la final
+      const dirBorrador = path.join(salida, 'borrador');
+      fs.mkdirSync(dirBorrador, {recursive: true});
+      normalizarAudio(temporal, path.join(dirBorrador, `${base}.mp4`));
+      for (const a of avisosNavegador) console.log(`  ⚠ ${a}`);
+      console.log(`  → borrador/${base}.mp4`);
+      exitos++;
+      continue; // el finally borra el temporal igual
+    }
     const final = `${base}_${plataformasPara(t.orientacion, segundos)}.mp4`;
     normalizarAudio(temporal, path.join(salida, final));
     // la versión anterior se borra solo cuando la nueva ya está escrita

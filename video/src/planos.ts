@@ -58,3 +58,12 @@ export const cortesDe = (desdes: string[], subtitulos: Caption[], fps: number, f
   for (let k = 0; k < res.length; k++) res[k] = Math.min(frames - 1, Math.max(res[k], (k ? res[k - 1] : 0) + 1));
   return res;
 };
+
+/**
+ * Milisegundos que se ve cada plano de una escena con la voz ya generada (el primero sin su fundido de
+ * entrada desde negro). Tres palabras cortas pueden durar menos de un segundo: esto lo mide de verdad.
+ */
+export const duracionesPlanos = (desdes: string[], subtitulos: Caption[], escenaMs: number, adelantoMs: number, entradaMs: number): number[] => {
+  const cortes = [0, ...cortesDe(desdes, subtitulos, 1000, escenaMs, adelantoMs), escenaMs]; // fps 1000: fotogramas = ms
+  return cortes.slice(1).map((c, k) => c - cortes[k] - (k === 0 ? entradaMs : 0));
+};

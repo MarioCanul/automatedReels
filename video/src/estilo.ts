@@ -99,7 +99,9 @@ export const estilo = {
       foco: 0.35, // reparto del movimiento: el fondo se mueve foco y el primer plano 1 − foco, en sentidos opuestos
       // Máscara de primer plano sacada del mapa de profundidad: ancho de trabajo (px) y, en px de ese ancho,
       // cuánto se ensancha (para que manos y pelo vayan con la persona) y cuánto se suaviza el borde.
-      mascara: {ancho: 160, dilatar: 3, suavizar: 3},
+      // El corte entre capas va en el valle del histograma de profundidad (±radio niveles), con el primer
+      // plano entre el 15 % y el 85 % de la imagen: así sigue siluetas y no parte caras ni objetos.
+      mascara: {ancho: 160, dilatar: 3, suavizar: 3, valle: {radio: 8, frente: [0.15, 0.85] as const}},
       // Trayectoria de cámara de cada escena, en ciclo (así escenas seguidas no se mueven igual).
       movimientos: ['derecha', 'acercar', 'izquierda', 'subir'] as const,
       // Mapa de profundidad por imagen (Depth Anything v2 en fal). Sin FAL_KEY o si falla, se usa una
@@ -138,6 +140,8 @@ export const estilo = {
     lufs: -14,
     picoDb: -1.5, // techo de picos (true peak) para que no distorsione
   },
+  // npm run render -- <guion> --borrador: escala del video (0.5 = 540×960) para revisar ritmo y mezcla rápido
+  borrador: {escala: 0.5},
   reel: {
     // archivo o carpeta: de una carpeta, cada item del lote toma el siguiente archivo
     fondo: 'fondos',
@@ -149,6 +153,7 @@ export const estilo = {
     toleranciaDuracion: 0.15, // fracción: aviso si la estimación (o la duración real) se aleja más del objetivo
     palabrasEscena: {min: 12, max: 30}, // una escena más corta encarece imágenes; más larga aburre con la misma imagen
     palabrasPlano: {min: 3}, // un plano de menos palabras dura menos de ~1 s: el corte se ve como un parpadeo
+    planoMinSegundos: 1, // tras la voz, con tiempos reales: tres palabras cortas pueden no llegar (sin contar el fundido)
     frasesReel: 3, // máximo de frases en un reel
     maxLineasSubtitulo: 3, // una página de subtítulos con más líneas tapa la imagen
     // Palabras que no deben ir en un prompt: el estilo lo pone estilo.imagenes, y el texto sale mal dibujado.

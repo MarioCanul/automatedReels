@@ -1,0 +1,43 @@
+{
+  "formato": "historia",
+  "idioma": "es",
+  "id": "prueba-estres",
+  "orientaciones": ["vertical"],
+  "animacion": "parallax",
+  "duracionObjetivo": 15,
+  "musica": "musica/inspiradora",
+  "ambientacion": "present-day Latin American town, everyday working life, natural materials and lived-in details",
+  "personajes": {
+    "Xochitl": "a woman in her early thirties with short curly dark hair and warm brown eyes, wearing a denim work apron over a mustard-yellow t-shirt",
+    "Cuauhtemoc": "an older master carpenter in his sixties with silver hair, thick glasses and a worn leather apron"
+  },
+  "lugares": {
+    "Taller": "a small carpentry workshop with whitewashed brick walls, a long oak workbench, hand tools hanging on a pegboard and sawdust on the floor"
+  },
+  "escenas": [
+    {
+      "texto": "¿Alguna vez viste a Xóchitl dudar frente al maestro Cuauhtémoc en su taller?",
+      "prompt": "close-up of {Xochitl} frowning with doubt beside {Cuauhtemoc} in {Taller}, holding an old chisel, low-key light with deep shadows, cool tones",
+      "planos": [
+        {
+          "desde": "frente al maestro",
+          "prompt": "close-up of {Cuauhtemoc} smiling calmly and nodding in {Taller}, warm golden afternoon light, soft amber tones"
+        }
+      ]
+    },
+    {
+      "texto": "Cuando tomó aquel formón desgastado descubrió que la madera más dura escondía la responsabilidad extraordinaria de su oficio. ¿Y tú, qué pieza difícil empiezas hoy?",
+      "prompt": "detail shot of a woman's hands hesitating above an old chisel and a rough oak plank on a workbench in {Taller}, low-key light, cool tones",
+      "planos": [
+        {
+          "desde": "descubrió que la madera",
+          "prompt": "medium shot of {Xochitl} carving a clean curve in oak wood with sawdust flying in {Taller}, warm golden afternoon light, soft amber tones"
+        },
+        {
+          "desde": "Y tú",
+          "prompt": "wide shot of {Xochitl} and {Cuauhtemoc} standing beside a finished wooden chair in {Taller} at sunset, warm golden light, gentle lens flare"
+        }
+      ]
+    }
+  ]
+}

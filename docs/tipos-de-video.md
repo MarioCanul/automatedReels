@@ -1,6 +1,6 @@
 # Tipos de video y configuración
 
-MisReels hace tres tipos de video. Cada uno se describe con un **guion JSON** en `guiones/` y se renderiza con `npm run render -- ../guiones/<archivo>.json` desde `video/` (con `--estimar` al final solo valida e imprime duración, imágenes por generar y coste, sin gastar nada; con `--solo-imagenes` genera las imágenes y un mosaico de revisión en `salida/revision/`, sin voz ni render; con `--limpiar` borra de la caché las imágenes que ya no usa ningún guion con ese `id`; con `--revisar` vuelve a revisar los MP4 ya hechos sin renderizar). Antes de gastar nada, el render valida el guion (esquema, archivos, prompts, `{Nombre}` sin definir, palabras por escena y por plano, duración) y se detiene si hay errores. El aspecto (fuente, colores, subtítulos, logo, voces, estilo de las imágenes) es el mismo en todos y vive en `video/src/estilo.ts`; el guion solo aporta el contenido.
+MisReels hace tres tipos de video. Cada uno se describe con un **guion JSON** en `guiones/` y se renderiza con `npm run render -- ../guiones/<archivo>.json` desde `video/` (con `--estimar` al final solo valida e imprime duración, imágenes por generar y coste, sin gastar nada; con `--solo-imagenes` genera las imágenes y un mosaico de revisión en `salida/revision/`, sin voz ni render; con `--limpiar` borra de la caché las imágenes que ya no usa ningún guion con ese `id`; con `--revisar` vuelve a revisar los MP4 ya hechos sin renderizar; con `--borrador` renderiza rápido a media resolución en `salida/borrador/`, sin revisión, para ver ritmo, subtítulos y mezcla). Antes de gastar nada, el render valida el guion (esquema, archivos, prompts, `{Nombre}` sin definir, palabras por escena y por plano, duración) y se detiene si hay errores. El aspecto (fuente, colores, subtítulos, logo, voces, estilo de las imágenes) es el mismo en todos y vive en `video/src/estilo.ts`; el guion solo aporta el contenido.
 
 Con Claude Code no hace falta escribir el JSON: basta con pedirlo ("haz un resumen de 4 minutos de *El arte de la guerra*, vertical y horizontal, tono épico") y la skill `crear-video` escribe el guion, te lo enseña y lo renderiza.
 
@@ -98,7 +98,7 @@ Todos llevan el logo arriba a la derecha y salen con el volumen normalizado a �
 
 ### Planos dentro de una escena
 
-La imagen de la escena es su primer plano; cada elemento de `planos` añade un corte seco cuando la voz dice su `desde` (unos 120 ms antes, para que se sienta a tiempo; `estilo.narrado.planos.adelantoMs`). Sirve para contar visualmente lo que dice el texto sin partir la escena en varias. El render comprueba que cada `desde` aparezca en el texto, en orden, y que cada plano dure al menos 3 palabras (un plano más corto se ve como un parpadeo). Cada plano con `prompt` es una imagen más que pagar.
+La imagen de la escena es su primer plano; cada elemento de `planos` añade un corte seco cuando la voz dice su `desde` (unos 120 ms antes, para que se sienta a tiempo; `estilo.narrado.planos.adelantoMs`). Sirve para contar visualmente lo que dice el texto sin partir la escena en varias. El render comprueba que cada `desde` aparezca en el texto, en orden, y que cada plano dure al menos 3 palabras (un plano más corto se ve como un parpadeo). Como tres palabras cortas pueden durar menos de un segundo, tras generar la voz vuelve a medirlo con los tiempos reales y avisa si un plano se ve menos de 1 s (`estilo.revision.planoMinSegundos`; el primero, sin contar el fundido de entrada). Cada plano con `prompt` es una imagen más que pagar.
 
 ### Animación: zoom o parallax
 
@@ -185,7 +185,8 @@ Cambia todos los videos a la vez. Solo debe tocarse cuando se quiere un cambio d
 | `reel` | Reels | Fondo `fondos`, música `musica`, 10 s máximo |
 | `plataformas` | Sufijo del nombre de cada MP4 | `yt` sin límite; `tt` vertical hasta 5 min; `ig` vertical hasta 3 min; `fb` vertical hasta 3 min y horizontal hasta 5 min |
 | `audio` | Volumen final | −14 LUFS, picos a −1,5 dB |
-| `revision` | Validación y revisión automática | 12–30 palabras por escena, 3 por plano, ±15 % de duración, máximo 3 líneas de subtítulo; imágenes negras, vacías o repetidas; volumen ±1 LU, tramos negros (0,5 s), congelados (3 s) y silencios (2 s); revisión visual con Claude (`claude-opus-5-5`, ~0.02 USD por hoja de contactos) |
+| `revision` | Validación y revisión automática | 12–30 palabras por escena, 3 por plano (y 1 s real tras la voz), ±15 % de duración, máximo 3 líneas de subtítulo; imágenes negras, vacías o repetidas; volumen ±1 LU, tramos negros (0,5 s), congelados (3 s) y silencios (2 s); revisión visual con Claude (`claude-opus-5-5`, ~0.02 USD por hoja de contactos) |
+| `borrador` | `--borrador` | Escala 0,5 (540×960 en vertical) |
 | `publicacion` | `npm run publicar` | YouTube público, categoría Educación; Graph API de Facebook `v27.0`. Ver [publicar.md](publicar.md) |
 
 ## Imágenes con IA

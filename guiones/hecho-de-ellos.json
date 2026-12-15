@@ -1,0 +1,38 @@
+{
+  "formato": "historia",
+  "idioma": "es",
+  "id": "hecho-de-ellos",
+  "duracionObjetivo": 50,
+  "musica": "musica/reflexion",
+  "ambientacion": "a small Latin American town, colorful plastered houses, terracotta tiles, family homes full of plants and old wooden furniture",
+  "personajes": {
+    "Andres": "a man in his late thirties with short black hair, a trimmed black beard and brown eyes, wearing a dark green flannel shirt",
+    "AndresNino": "an eight-year-old boy with short messy black hair and brown eyes, wearing a red striped t-shirt"
+  },
+  "escenas": [
+    {
+      "texto": "Hay días en que miras atrás y no sabes cómo agradecerle a tu familia todo lo que te dio.",
+      "prompt": "{Andres} sitting on a sofa holding an old framed family photo in both hands and looking at it with a soft smile, warm sunset light, close-up"
+    },
+    {
+      "texto": "Marco Aurelio, emperador de Roma, empezó su diario más íntimo con una lista: lo que aprendió de su familia y de sus maestros.",
+      "prompt": "{Andres} sitting alone at a wooden kitchen table at night, a cup of coffee and a closed notebook beside him, warm pendant lamp light, medium shot"
+    },
+    {
+      "texto": "Esa noche, Andrés escribió la suya. De su abuela aprendió la paciencia: esperar juntos a que el pan estuviera listo.",
+      "prompt": "an elderly woman with grey hair in a bun and a flowered apron kneading bread dough with {AndresNino} in a rustic tiled kitchen, morning sunlight through the window, medium shot"
+    },
+    {
+      "texto": "De su padre, que las cosas rotas se arreglan con calma, y que pedir ayuda no es rendirse.",
+      "prompt": "a man in his forties with a thick black mustache and a blue work shirt repairing a wooden chair together with {AndresNino} on a sunny back patio, late afternoon light, medium shot"
+    },
+    {
+      "texto": "De su madre, a perdonar sin llevar la cuenta. De su hermana, a reírse incluso en los peores días.",
+      "prompt": "a smiling woman with curly brown hair hugging {AndresNino} and a laughing little girl with pigtails on a living room sofa, warm evening light, medium shot"
+    },
+    {
+      "texto": "Lo que eres hoy también está hecho de ellos. Si hoy escribieras tu propia lista, ¿qué le agradecerías a tu familia?",
+      "prompt": "{Andres} laughing at a long outdoor dinner table with his family at sunset, an elderly woman with grey hair, a man with a grey mustache, a woman with curly grey hair and a young woman, string lights above them, wide shot"
+    }
+  ]
+}

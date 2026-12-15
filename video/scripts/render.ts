@@ -203,7 +203,7 @@ const trabajosNarrados = async (g: GuionNarrado): Promise<Trabajo[]> => {
   }
   // antes de pagar voz y render: imágenes negras, vacías o repetidas
   for (const o of orientaciones) {
-    const comprobadas = imagenes.get(o)!.flatMap((p) => (p.relativa ? [{escena: p.escena + 1, ruta: path.join(dirPublic, p.relativa)}] : []));
+    const comprobadas = imagenes.get(o)!.flatMap((p) => (p.relativa ? [{escena: p.escena + 1, etiqueta: p.plano ? `${p.escena + 1}.${p.plano + 1}` : undefined,ruta: path.join(dirPublic, p.relativa)}] : []));
     const res = revisarImagenes(comprobadas);
     revisionImagenes.set(o, res);
     for (const c of res.filter((c) => c.estado !== 'ok')) console.log(`  ⚠ ${c.titulo} (${o}): ${c.detalle}`);

@@ -72,19 +72,21 @@ const gris64 = (ruta: string) => {
  * Imágenes casi negras, vacías o casi idénticas entre escenas distintas. Se llama tras generarlas y antes de la voz,
  * para cambiar el prompt de esa escena sin haber pagado voz ni render.
  */
-export const revisarImagenes = (imagenes: {escena: number; ruta: string}[]): Comprobacion[] => {
+// `etiqueta` nombra la imagen en los avisos ("3.2" = segundo plano de la escena 3); sin ella, el número de escena.
+export const revisarImagenes = (imagenes: {escena: number; ruta: string; etiqueta?: string}[]): Comprobacion[] => {
   const {oscura, plana, parecidas} = rv.imagen;
   const res: Comprobacion[] = [];
-  const vistas: {escena: number; h: bigint}[] = [];
-  for (const {escena, ruta} of imagenes) {
+  const vistas: {nombre: string; h: bigint}[] = [];
+  for (const {escena, ruta, etiqueta} of imagenes) {
+    const nombre = etiqueta ?? String(escena);
     const px = gris64(ruta);
     const {media, rango} = estadisticasGris(px);
-    if (media < oscura) res.push({id: 'imagen-oscura', estado: 'aviso', escena, titulo: `Imagen de la escena ${escena} casi negra`, detalle: `Brillo medio ${Math.round(media)}/255: cambia su prompt (más luz en la escena) y vuelve a generarla.`});
-    else if (rango < plana) res.push({id: 'imagen-plana', estado: 'aviso', escena, titulo: `Imagen de la escena ${escena} casi vacía`, detalle: `Apenas tiene contraste (rango ${Math.round(rango)}/255): revisa que no sea un fondo liso.`});
+    if (media < oscura) res.push({id: 'imagen-oscura', estado: 'aviso', escena, titulo: `Imagen de la escena ${nombre} casi negra`, detalle: `Brillo medio ${Math.round(media)}/255: cambia su prompt (más luz en la escena) y vuelve a generarla.`});
+    else if (rango < plana) res.push({id: 'imagen-plana', estado: 'aviso', escena, titulo: `Imagen de la escena ${nombre} casi vacía`, detalle: `Apenas tiene contraste (rango ${Math.round(rango)}/255): revisa que no sea un fondo liso.`});
     const h = huella(px);
     const igual = vistas.find((v) => distancia(v.h, h) <= parecidas);
-    if (igual) res.push({id: 'imagen-repetida', estado: 'aviso', escena, titulo: `Escenas ${igual.escena} y ${escena} casi idénticas`, detalle: 'Varía el encuadre, el lugar o la acción de una de las dos.'});
-    vistas.push({escena, h});
+    if (igual) res.push({id: 'imagen-repetida', estado: 'aviso', escena, titulo: `Escenas ${igual.nombre} y ${nombre} casi idénticas`, detalle: 'Varía el encuadre, el lugar o la acción de una de las dos.'});
+    vistas.push({nombre, h});
   }
   if (!res.length) res.push({id: 'imagenes', estado: 'ok', titulo: 'Imágenes', detalle: `${imagenes.length} revisadas: ninguna negra, vacía ni repetida.`});
   return res;

@@ -1,0 +1,115 @@
+{
+  "formato": "historia",
+  "idioma": "es",
+  "id": "la-lista-de-andres",
+  "duracionObjetivo": 210,
+  "musica": "musica/reflexion",
+  "personajes": {
+    "Andres": "a man in his late thirties with short black hair, a trimmed black beard and brown eyes, wearing a dark green flannel shirt",
+    "AndresNino": "an eight-year-old boy with short messy black hair and brown eyes, wearing a red striped t-shirt",
+    "Abuela": "an elderly woman with grey hair in a bun, a kind wrinkled face and a flowered apron",
+    "Padre": "a man in his forties with short black hair, a thick black mustache and a blue work shirt",
+    "Madre": "a woman in her late thirties with curly brown hair, wearing a yellow blouse",
+    "Hermana": "a six-year-old girl with dark brown pigtails, wearing a pink dress",
+    "Hija": "a seven-year-old girl with long straight black hair, wearing a yellow t-shirt",
+    "MadreMayor": "a woman in her late sixties with curly grey hair and round glasses, wearing a yellow cardigan"
+  },
+  "escenas": [
+    {
+      "texto": "Hay personas que nunca te dieron un discurso, y aun así te enseñaron casi todo lo que sabes.",
+      "prompt": "{Andres} standing by a window at dusk holding an old framed family photo and looking at it with a soft smile, Latin American family home, close-up"
+    },
+    {
+      "texto": "Piensa en tu casa de niño: una cocina, una voz que te llamaba a comer, unas manos que te arreglaban el mundo.",
+      "prompt": "a warm rustic kitchen in a Latin American family home, a steaming pot on the stove and {AndresNino} sitting at a wooden table waiting for dinner, golden evening light, wide shot"
+    },
+    {
+      "texto": "Hace casi dos mil años, el hombre más poderoso de su tiempo sintió lo mismo, de noche y lejos de casa.",
+      "prompt": "a large ancient Roman military tent at dusk with warm light glowing from inside, many campfires and torches lighting rows of tents, deep blue twilight sky, wide shot"
+    },
+    {
+      "texto": "Marco Aurelio, emperador de Roma, empezó su diario más íntimo con una lista de lo que aprendió de su familia y de sus maestros.",
+      "prompt": "inside an ancient Roman military tent at night, a small oil lamp, a stylus and closed wooden wax tablets on a camp table, a red cloak hanging on a pole, close-up"
+    },
+    {
+      "texto": "Nunca pensó en publicarlo. Lo escribía para sí mismo, muchas veces durante sus campañas militares, lejos de Roma.",
+      "prompt": "an ancient Roman army camp beside a wide misty river at dawn, tents and smoke from campfires, forested hills, wide shot"
+    },
+    {
+      "texto": "Y no empieza con batallas ni con leyes. Empieza dando gracias: a su abuelo, por el buen carácter y la serenidad.",
+      "prompt": "an elderly man with a white beard in a simple ancient Roman tunic talking calmly with a young boy in a sunny courtyard with olive trees and stone columns, medium shot"
+    },
+    {
+      "texto": "A su madre, por la generosidad y por enseñarle a vivir con sencillez, lejos de las costumbres de los ricos.",
+      "prompt": "a woman with dark hair in a simple ancient Roman dress handing a loaf of bread to a young boy across a plain wooden table, both smiling, soft morning light, medium shot"
+    },
+    {
+      "texto": "El hombre más poderoso del mundo sabía que no se había hecho solo. Que lo mejor de él venía de otros.",
+      "prompt": "a lone man in a red cloak seen from behind standing on a hill and looking over a misty river valley at sunrise, wide shot"
+    },
+    {
+      "texto": "Andrés leyó esa historia una noche de insomnio, después de una semana en la que todo le había salido mal.",
+      "prompt": "{Andres} lying awake in bed at night reading a book under a small bedside lamp, tired eyes, medium shot"
+    },
+    {
+      "texto": "Cerró el libro, buscó un cuaderno y se hizo una pregunta sencilla: ¿qué aprendí yo de los míos?",
+      "prompt": "{Andres} sitting alone at a wooden kitchen table at night with a closed notebook and a cup of coffee, looking up thoughtfully, warm pendant lamp light, medium shot"
+    },
+    {
+      "texto": "Andrés escribió la suya: la paciencia de su abuela, la calma de su padre, el perdón de su madre y la risa de su hermana.",
+      "prompt": "{Andres} writing in a notebook at a wooden kitchen table at night, pen in hand, soft smile, warm lamp light, over-the-shoulder shot"
+    },
+    {
+      "texto": "Su abuela hacía pan los domingos. Él quería comérselo enseguida, y ella siempre le decía lo mismo: hay cosas que no se apuran.",
+      "prompt": "{Abuela} kneading bread dough with {AndresNino} in a rustic tiled kitchen, flour on the table, morning sunlight through the window, medium shot"
+    },
+    {
+      "texto": "Mientras la masa crecía, se sentaban a esperar juntos. Así aprendió que la paciencia también es una forma de cariño.",
+      "prompt": "{Abuela} and {AndresNino} sitting side by side on a wooden bench next to a brick oven, waiting and smiling, bowl of dough covered with a cloth, warm morning light, medium shot"
+    },
+    {
+      "texto": "Su padre casi nunca levantaba la voz. Cuando algo se rompía en casa, se sentaba a arreglarlo sin prisa.",
+      "prompt": "{Padre} repairing a wooden chair together with {AndresNino} on a sunny back patio, tools on the ground, late afternoon light, medium shot"
+    },
+    {
+      "texto": "Un día no pudo solo y llamó al vecino. Andrés entendió entonces que pedir ayuda no es rendirse.",
+      "prompt": "{Padre} and an older neighbor with white hair carrying a heavy wooden table together through a patio while {AndresNino} watches, sunny afternoon, wide shot"
+    },
+    {
+      "texto": "Su madre tenía memoria para todo, menos para los rencores. Perdonaba sin llevar la cuenta, aunque a veces le doliera.",
+      "prompt": "{Madre} sitting on the edge of a bed and gently stroking the hair of {AndresNino}, cozy bedroom, soft evening lamp light, medium shot"
+    },
+    {
+      "texto": "Cuando Andrés rompió una ventana con el balón, ella no gritó. Lo miró, suspiró y le pidió que la ayudara a barrer.",
+      "prompt": "{Madre} and {AndresNino} sweeping the floor together in a living room, a soccer ball resting by the wall, afternoon light, medium shot"
+    },
+    {
+      "texto": "Y su hermana pequeña tenía un don: hacer reír a todos justo cuando la casa estaba más triste.",
+      "prompt": "{Hermana} making a funny face with puffed cheeks while {AndresNino} laughs out loud, both sitting together on a living room sofa, warm afternoon light, close-up"
+    },
+    {
+      "texto": "La noche en que se fue la luz en plena tormenta, inventó un teatro de sombras con una linterna, y nadie volvió a tener miedo.",
+      "prompt": "{Hermana} and {AndresNino} making hand shadow animals on a wall with a flashlight in a dark living room during a stormy night, rain on the window, medium shot"
+    },
+    {
+      "texto": "Al terminar la lista, Andrés se dio cuenta de algo: esas lecciones seguían vivas en él, aunque nunca las hubiera nombrado.",
+      "prompt": "{Andres} sitting at a kitchen table at dawn with a closed notebook, gently smiling, soft first daylight through the window, close-up"
+    },
+    {
+      "texto": "Hoy espera sin prisa a que su hija termine sus tareas. Arregla las cosas con calma. Perdona más rápido. Y se ríe más.",
+      "prompt": "{Andres} patiently helping {Hija} with her homework at a kitchen table, both smiling, colored pencils on the table, afternoon light, medium shot"
+    },
+    {
+      "texto": "A la mañana siguiente, mandó la lista al grupo de la familia. Su madre le respondió con un audio larguísimo, llorando y riendo a la vez.",
+      "prompt": "{MadreMayor} holding a smartphone to her ear in a sunny kitchen, laughing with teary eyes, potted plants on the windowsill, close-up"
+    },
+    {
+      "texto": "Quizá por eso Marco Aurelio empezó por ahí: antes de pensar en quién quería ser, quiso recordar a quién le debía lo que era.",
+      "prompt": "{Andres} laughing at a long outdoor dinner table with his family at sunset, {MadreMayor}, a man with a grey mustache, a young woman with long dark brown hair and {Hija}, string lights above them, wide shot"
+    },
+    {
+      "texto": "Lo que eres hoy también está hecho de ellos. Si hoy escribieras tu propia lista, ¿qué le agradecerías a tu familia? Te leemos en los comentarios.",
+      "prompt": "{Andres} and {Hija} kneading bread dough together in a warm rustic kitchen, flour on their hands, both smiling, golden morning light, medium shot"
+    }
+  ]
+}

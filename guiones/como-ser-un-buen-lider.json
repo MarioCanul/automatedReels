@@ -46,7 +46,7 @@
       "prompt": "wide shot of {Taller} with {Elena} working at the same long workbench as two young apprentices, warm golden afternoon light, soft amber tones",
       "planos": [
         {"desde": "Es caminar al lado", "prompt": "medium shot of {Elena} on the left and {Diego} on the right walking side by side through {Taller} carrying wooden planks on their shoulders, seen from behind, warm golden afternoon light"},
-        {"desde": "dar el ejemplo", "prompt": "detail shot of a middle-aged woman's hands showing how to hold a chisel against a piece of oak, sawdust around, warm golden afternoon light"},
+        {"desde": "dar el ejemplo", "prompt": "overhead detail shot of two weathered hands holding a chisel against a piece of oak on a workbench, only hands and wood in frame, sawdust around, warm golden afternoon light"},
         {"desde": "cargar también", "prompt": "medium shot of {Elena} on the left and {Diego} on the right lifting a heavy wooden table together, straining and smiling, warm golden afternoon light"}
       ]
     },
@@ -54,7 +54,7 @@
       "texto": "Un buen líder no crea seguidores: ayuda a otros a descubrir que ellos también pueden guiar.",
       "prompt": "wide shot of {Taller} full of young apprentices each working at their own bench, bright warm daylight, rich warm colors",
       "planos": [
-        {"desde": "ayuda a otros", "prompt": "medium shot of {Diego} patiently guiding the hands of {Sofia} as she sands a piece of wood in {Taller}, bright warm daylight"},
+        {"desde": "ayuda a otros", "prompt": "medium shot of {Diego} patiently guiding the hands of {Sofia} as she sands a piece of wood at a workbench, plain whitewashed brick wall behind them, bright warm daylight"},
         {"desde": "que ellos también", "prompt": "close-up of {Sofia} smiling proudly while holding up a small wooden box she made, bright warm daylight, rich warm colors"}
       ]
     },

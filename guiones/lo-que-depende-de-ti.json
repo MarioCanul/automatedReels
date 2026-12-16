@@ -1,0 +1,84 @@
+{
+  "formato": "historia",
+  "idioma": "es",
+  "id": "lo-que-depende-de-ti",
+  "duracionObjetivo": 50,
+  "musica": "musica/inspiradora/the-duel-817.mp3",
+  "animacion": "parallax",
+  "ambientacion": "present-day Latin American city, everyday working life",
+  "personajes": {
+    "Carmen": "a woman in her mid-forties with shoulder-length wavy dark brown hair, warm brown eyes and small pearl earrings, wearing a terracotta-red apron over a white blouse"
+  },
+  "lugares": {
+    "Cafeteria": "a small neighborhood café with a mint-green façade, a wooden counter, a glass display case for pastries and a metal roll-up shutter",
+    "Puesto": "a small street market stall with a striped mint-green awning and a folding table with wicker baskets of bread and a thermos of coffee"
+  },
+  "escenas": [
+    {
+      "texto": "Cuando la vida te quita algo que no viste venir, lo primero que piensas es: ¿por qué a mí?",
+      "prompt": "detail shot of a hand pulling down the metal roll-up shutter of {Cafeteria} at night, a single streetlight above, cold dim bluish light, muted desaturated colors",
+      "planos": [
+        {
+          "desde": "que no viste venir",
+          "prompt": "close-up of {Carmen} crying with tears running down her cheeks, eyes looking down, mouth trembling, leaning against a plain dark brick wall at night, cold dim bluish light"
+        },
+        {
+          "desde": "lo primero que piensas",
+          "prompt": "medium shot of {Carmen} sitting alone on a concrete step at night with her face buried in both hands, elbows on her knees, a plain grey wall behind her, low-key light with deep shadows"
+        }
+      ]
+    },
+    {
+      "texto": "A Carmen le pasó. Después de doce años, tuvo que cerrar su pequeña cafetería.",
+      "prompt": "wide shot inside {Cafeteria} in the afternoon, {Carmen} smiling behind the wooden counter and pouring coffee for a customer seen from behind, faded warm late-afternoon light, soft hazy glow",
+      "planos": [
+        {
+          "desde": "tuvo que cerrar",
+          "prompt": "medium shot of {Carmen} lifting a wooden chair upside down onto a table inside the empty {Cafeteria}, tired sad face, shoulders slumped, cold dim bluish light"
+        }
+      ]
+    },
+    {
+      "texto": "Epicteto, que nació esclavo, enseñaba algo sencillo: hay cosas que dependen de ti y cosas que no.",
+      "prompt": "medium shot of {Carmen} sitting on a park bench at dawn, reading a small book with a plain brown cover held at chest height, focused expression, soft morning light",
+      "planos": [
+        {
+          "desde": "hay cosas que dependen de ti",
+          "prompt": "detail shot of {Carmen}'s hands firmly kneading bread dough on a floured wooden table, bright warm daylight, rich warm colors"
+        },
+        {
+          "desde": "y cosas que no",
+          "prompt": "wide shot of dark storm clouds rolling over city rooftops, cold dim bluish light, muted desaturated colors"
+        }
+      ]
+    },
+    {
+      "texto": "Lo que pasó ya no dependía de ella. Lo que haría a la mañana siguiente, sí.",
+      "prompt": "close-up of {Carmen} at her kitchen table at night, wiping a tear with the back of her hand, a faint determined look, low-key light with deep shadows",
+      "planos": [
+        {
+          "desde": "Lo que haría",
+          "prompt": "medium shot of {Carmen} tying her apron in her small kitchen at dawn, determined expression, soft warm sunrise light, golden glow"
+        }
+      ]
+    },
+    {
+      "texto": "Así que volvió a empezar: un puesto pequeño, la misma receta y las ganas de siempre.",
+      "prompt": "wide shot of {Puesto} on a busy street market at sunrise, {Carmen} arranging bread on the table, soft warm sunrise light, golden glow",
+      "planos": [
+        {
+          "desde": "la misma receta",
+          "prompt": "detail shot of fresh golden bread rolls in a wicker basket with steam rising, warm golden morning light"
+        },
+        {
+          "desde": "las ganas de siempre",
+          "prompt": "medium shot of {Carmen} laughing while handing a paper bag of bread to a customer seen from behind at {Puesto}, bright warm daylight, rich warm colors"
+        }
+      ]
+    },
+    {
+      "texto": "Y tú, si hoy te pasara lo mismo, ¿te lamentarías o empezarías otra vez? Respóndeme con una palabra. Y sígueme para más Entre Líneas.",
+      "prompt": "close-up of {Carmen} at {Puesto} looking straight at the camera with a calm warm smile, soft warm sunrise light, golden glow, gentle lens flare"
+    }
+  ]
+}

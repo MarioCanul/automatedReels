@@ -5,7 +5,8 @@
 ```bash
 npm run publicar -- ../guiones/<guion>.json              # vista previa: qué se subiría y con qué texto
 npm run publicar -- ../guiones/<guion>.json --confirmar  # publica
-npm run publicar -- --autorizar-youtube                  # una vez: permiso del canal de YouTube
+npm run publicar -- --autorizar-youtube                  # una vez: permiso del canal de YouTube (subir y leer)
+npm run estadisticas                                     # vistas, me gusta y comentarios de cada video del canal
 ```
 
 - **YouTube:** el vertical sale como Short y el horizontal como video normal (sin `#Shorts` en el título). Se marca como contenido sintético, porque las imágenes y la voz están generadas.
@@ -26,6 +27,7 @@ npm run publicar -- --autorizar-youtube                  # una vez: permiso del 
    - elige la cuenta, y el canal si tienes varios;
    - Google avisará de que «no ha verificado esta app»: pulsa **Configuración avanzada → Ir a … (no seguro)**. Es normal, porque la app es tuya;
    - acepta. El permiso se guarda solo en `.env`, en `YOUTUBE_REFRESH_TOKEN`.
+   - el permiso incluye subir videos y leer el canal (`npm run estadisticas`). Si lo autorizaste antes de que existiera ese comando, solo tiene permiso de subida: repite este paso.
 
 **Videos privados:** mientras el proyecto no pase la auditoría de YouTube, todo lo que suba la API queda **privado**. Hay dos salidas:
 - cambiar cada video a público en YouTube Studio, que es un clic por video;

@@ -6,6 +6,7 @@
     "studio": "remotion studio",
     "render": "node --env-file-if-exists=../.env scripts/render.ts",
     "publicar": "node --env-file-if-exists=../.env scripts/publicar.ts",
+    "estadisticas": "node --env-file-if-exists=../.env scripts/estadisticas.ts",
     "typecheck": "tsc --noEmit",
     "test": "node --test scripts/*.test.ts"
   },

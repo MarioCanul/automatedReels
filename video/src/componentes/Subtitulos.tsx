@@ -3,6 +3,7 @@ import {AbsoluteFill, useCurrentFrame, useVideoConfig} from 'remotion';
 import {createTikTokStyleCaptions, type Caption} from '@remotion/captions';
 import {estilo} from '../estilo.ts';
 import {estiloBase} from './TextoFrase.tsx';
+import {unirFrases} from '../frases.ts';
 
 const s = estilo.subtitulos;
 const [dx, dy] = estilo.texto.sombra.offset;
@@ -15,7 +16,7 @@ export const Subtitulos: React.FC<{subtitulos: Caption[]}> = ({subtitulos}) => {
   const pages = useMemo(() => {
     // Agrupar por frase: una página nunca mezcla el final de una frase con el inicio de la siguiente.
     const frases: Caption[][] = [[]];
-    for (const c of subtitulos) {
+    for (const c of unirFrases(subtitulos, s.juntas)) {
       frases[frases.length - 1].push(c);
       if (/[.!?…]["'»”)]*$/.test(c.text)) frases.push([]);
     }

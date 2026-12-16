@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {conVariable, esReel, etiquetasDe, leerPublicacion, problemasYoutube, tituloPara} from './redes.ts';
+import {conVariable, esReel, etiquetasDe, leerPublicacion, problemasYoutube, segundosIso, tituloPara} from './redes.ts';
 
 // Mismo formato que salida/<id>_<idioma>_publicacion.md (paso 6 de la skill crear-video), con CRLF de Windows.
 const md = `# Prueba (es)
@@ -61,4 +61,13 @@ test('Facebook: reel solo en vertical de 3 a 90 s', () => {
   assert.equal(esReel('vertical', 120), false);
   assert.equal(esReel('horizontal', 34), false);
   assert.equal(esReel('vertical', null), false);
+});
+
+test('segundosIso: duraciones de la API de YouTube', () => {
+  assert.equal(segundosIso('PT1M5S'), 65);
+  assert.equal(segundosIso('PT48S'), 48);
+  assert.equal(segundosIso('PT3M24S'), 204);
+  assert.equal(segundosIso('PT1H'), 3600);
+  assert.equal(segundosIso('P1DT2M'), 86520);
+  assert.equal(segundosIso('raro'), 0);
 });

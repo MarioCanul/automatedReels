@@ -12,19 +12,25 @@ Léela antes de proponer tema, gancho y cierre, y al escribir los textos de publ
 
 ## Por qué este enfoque
 
-Datos de YouTube, 15 videos de septiembre a diciembre de 2026:
+Datos de YouTube (`npm run estadisticas`, 16/12/2026): 113 videos, 54 425 vistas, 174 suscriptores.
 
-- Lo que más se vio fueron reflexiones emocionales sobre familia, nostalgia y esperanza: «Un día entenderás a tus padres…» (979 vistas), «¿Qué momento de tu hijo quisieras detener para siempre?» (961) y la anécdota de los abuelos (371).
-- Las dos más vistas **hacen una pregunta al espectador**.
-- Lo filosófico sin emoción rindió menos: estoicismo (173) y una biografía (1).
-- Por eso cada video une las dos cosas: **la emoción engancha y la filosofía da el valor**. Actualiza estos datos cuando el usuario comparta nuevas métricas, también de TikTok y Facebook.
+- **Lo que más se vio** (~1000–1600 vistas, casi todo del 22/8 al 13/9): historias de superación, amor propio y heridas («¿Alguna vez alguien rompió tu confianza?», «perdonar es volver a elegirnos»), estoicismo práctico dicho con emoción («No siempre podemos controlar lo que nos sucede, pero sí cómo respondemos», 1134), decisiones y errores que enseñan, y padres («Un día entenderás a tus padres…», 985).
+- **Duración:** de 30 a 89 s rinde el doble (media ~610 vistas; 25 de los 65 pasan de 900). Menos de 30 s, 331 de media. **De 90 s en adelante, 183**: el largo de 3:25 de Marco Aurelio tuvo 11 vistas y el resumen de la *Apología*, 5. El canal es de Shorts: los videos largos no tienen público todavía.
+- **Pregunta en el título:** apenas cambia las vistas (505 frente a 468 de media) y casi nadie comenta (0–3 por video). Sirve como cierre del video, pero pide algo fácil de contestar.
+- **Constancia:** sin videos del 24/9 al 14/12. A la vuelta, «Hecho de ellos» hizo 361 vistas en 2 días y «Amigo de ti mismo», 290 en 1: por encima de la media de finales de septiembre.
+- Lo filosófico sin emoción rinde poco (biografías y frases sueltas de autores, por debajo de 200). Por eso cada video une las dos cosas: **la emoción engancha y la filosofía da el valor**. Actualiza estos datos con `npm run estadisticas` (YouTube, desde `video/`) o cuando el usuario comparta métricas de TikTok y Facebook.
 
 ## Fórmula de cada video
 
 1. **Gancho emocional** (primeros 3 s): una situación que el espectador reconoce, en segunda persona.
 2. **La idea**: qué pensó un filósofo, o qué enseña un libro, sobre eso.
 3. **Aplicación**: qué cambia hoy si lo piensas así.
-4. **Cierre**: por defecto, **una pregunta al espectador** que invite a comentar. Si el usuario elige otro cierre, se respeta.
+4. **Cierre**: por defecto, **una pregunta al espectador** que invite a comentar. Si el usuario elige otro cierre, se respeta. En historias, el cierre estándar tiene tres partes (probado en `lo-que-depende-de-ti`):
+   1. **Pregunta con dos opciones**, que se conteste con una palabra: «Si hoy te pasara lo mismo, ¿te lamentarías o empezarías otra vez?». Casi nadie comenta una pregunta abierta (0–3 comentarios por video).
+   2. **«Respóndeme con una palabra.»**
+   3. **«Y sígueme para más Entre Líneas.»** Solo en uno de cada dos o tres videos, para que no canse: el canal gana unos 3 suscriptores por cada 1000 vistas.
+
+   Sin emojis en la narración (la voz no los lee): el 👇 va en los textos de publicación. Comprueba con `npm run estadisticas` si suben los comentarios y los suscriptores, y ajusta.
 
 En un reel (1–3 frases) caben el gancho y la idea, o la idea y la pregunta. Nombra al filósofo solo si la frase se entiende sola.
 
@@ -67,7 +73,7 @@ Complementan el paso 6 de la skill. Reglas para no repetir los fallos de los tí
 - **Título limpio:** el título no lleva hashtags (en YouTube, como mucho `#Shorts` al final del título del vertical, separado por un espacio). Nunca la palabra «Hashtags:», nunca comillas sin cerrar y como mucho un emoji.
 - **Hashtags siempre separados por espacios**, al final del texto, nunca pegados a una palabra (`pensar #Abundancia`, no `pensar#Abundancia`). Siempre `#EntreLíneas` y `#Filosofía`, más los del tema y la serie.
 - **Aviso de IA** («Imágenes generadas con IA con fines ilustrativos») en la descripción, nunca en el título.
-- La pregunta para comentarios es la misma idea que el cierre del video, dicha de otra forma.
+- La pregunta para comentarios es la misma idea que el cierre del video, dicha de otra forma. Si el video pide responder con una palabra, repítelo con 👇; si invita a seguir, añade «Sígueme para más Entre Líneas.» en la descripción de YouTube.
 - Resúmenes: libro y autor en el título; «resumen con ideas propias» en la descripción.
 
 ## Pendiente de decidir con el usuario

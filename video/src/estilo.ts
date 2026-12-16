@@ -50,6 +50,7 @@ export const estilo = {
     anchoCaja: 950,
     margenInferior: 380, // px desde abajo (deja sitio a la interfaz de TikTok/Reels)
     agruparMs: 1200, // palabras dentro de esta ventana se muestran juntas
+    juntas: ['Entre Líneas'], // frases que nunca se parten entre dos páginas (el nombre del canal)
     horizontal: {anchoCaja: 1500, margenInferior: 110}, // 16:9 (YouTube)
   },
   tarjetas: {

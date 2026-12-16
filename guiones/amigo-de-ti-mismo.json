@@ -1,0 +1,98 @@
+{
+  "formato": "historia",
+  "idioma": "es",
+  "id": "amigo-de-ti-mismo",
+  "duracionObjetivo": 65,
+  "musica": "musica/inspiradora/a-baby-story-530.mp3",
+  "animacion": "parallax",
+  "ambientacion": "present-day Latin American city, everyday modern life",
+  "personajes": {
+    "Valeria": "a woman in her early thirties with long straight black hair in a low ponytail, brown eyes and small gold hoop earrings, wearing a mustard-yellow sweater",
+    "Tomas": "a man in his mid thirties with short curly brown hair, a full beard and round black glasses, wearing a navy blue denim shirt"
+  },
+  "lugares": {
+    "Depa": "a small modern apartment with white walls, a grey sofa, green potted plants and a large window"
+  },
+  "escenas": [
+    {
+      "texto": "Cometes un error pequeño y, en un segundo, tu propia voz te dice: «eres un desastre, siempre lo arruinas».",
+      "prompt": "detail shot of a coffee cup knocked over on an office desk, coffee spreading across scattered papers and a laptop keyboard, low-key light with deep shadows, cool tones",
+      "planos": [
+        {
+          "desde": "en un segundo",
+          "prompt": "close-up of {Valeria} at her office desk pressing a hand against her forehead, eyes shut tight, jaw clenched, low-key light with deep shadows, cool tones"
+        },
+        {
+          "desde": "eres un desastre",
+          "prompt": "medium shot of {Valeria} sitting alone on the edge of her bed at night, elbows on her knees and face buried in her hands, shoulders slumped, cold dim bluish light, muted desaturated colors"
+        }
+      ]
+    },
+    {
+      "texto": "Valeria vivía así. Si algo salía mal, se hablaba con una dureza que nunca usaría con nadie más.",
+      "prompt": "wide shot of {Valeria} walking home alone along a quiet tree-lined residential street at dusk in light rain, arms crossed, head down, cold dim bluish light, muted desaturated colors",
+      "planos": [
+        {
+          "desde": "se hablaba con una dureza",
+          "prompt": "close-up of {Valeria} standing in the kitchen of {Depa}, staring at nothing with a tense frown, low-key light with deep shadows, cool tones"
+        }
+      ]
+    },
+    {
+      "texto": "Esa noche le escribió a Tomás, su mejor amigo, para contarle el día. Él respondió sin dudar: «Hiciste lo que pudiste. Mañana sale mejor».",
+      "prompt": "medium shot of {Valeria} curled up on the sofa of {Depa} at night, holding her phone at chest height with both hands, tired eyes, cold dim bluish light",
+      "planos": [
+        {
+          "desde": "Él respondió",
+          "prompt": "medium shot of {Tomas} sitting at his kitchen table at night, smiling kindly while typing on a phone held at chest height, warm golden lamp light, soft amber tones"
+        },
+        {
+          "desde": "Hiciste lo que pudiste",
+          "prompt": "close-up of {Valeria} on the sofa of {Depa} with a small surprised smile and wet eyes, phone resting on her chest, warm golden lamp light"
+        }
+      ]
+    },
+    {
+      "texto": "Y entonces lo entendió: jamás le diría a Tomás lo que ella se decía a sí misma todos los días.",
+      "prompt": "medium shot of {Valeria} sitting on the floor of {Depa} at night, leaning back against the sofa and hugging her knees, thoughtful gaze, faded warm lamp light, soft hazy glow",
+      "planos": [
+        {
+          "desde": "jamás le diría a Tomás",
+          "prompt": "medium shot of {Valeria} on the left and {Tomas} on the right laughing together at a small café table, cups of coffee between them, bright warm daylight, rich warm colors"
+        },
+        {
+          "desde": "a sí misma",
+          "prompt": "close-up of {Valeria} sitting on the sofa of {Depa}, lowering her gaze with raised eyebrows and parted lips, a quiet moment of realization, soft dim lamp light, muted warm tones"
+        }
+      ]
+    },
+    {
+      "texto": "Séneca cuenta en una de sus cartas que el filósofo Hecatón, al preguntarle qué había aprendido, respondió: «He empezado a ser amigo de mí mismo».",
+      "prompt": "detail shot of a closed old leather-bound book and a cup of tea on a wooden side table by a window, soft morning light, warm tones",
+      "planos": [
+        {
+          "desde": "al preguntarle",
+          "prompt": "medium shot of {Valeria} reading a small book in an armchair by the window of {Depa}, legs tucked under her, focused and calm, soft warm sunrise light"
+        },
+        {
+          "desde": "He empezado a ser amigo",
+          "prompt": "close-up of {Valeria} hugging herself with both arms and a gentle smile, eyes closed, soft warm sunrise light, golden glow, gentle lens flare"
+        }
+      ]
+    },
+    {
+      "texto": "Y añade que quien lo logra nunca está solo. Ser tu amigo no es creerte perfecto: es tratarte con la paciencia que das a los demás.",
+      "prompt": "wide shot of {Valeria} walking through a green city park at sunrise, relaxed shoulders, a coffee cup in hand, trees far behind her, soft warm sunrise light, golden glow",
+      "planos": [
+        {
+          "desde": "Ser tu amigo",
+          "prompt": "medium shot of {Valeria} at her office desk in the morning, calmly wiping a small coffee spill with a napkin and smiling to herself, bright warm daylight"
+        }
+      ]
+    },
+    {
+      "texto": "Hoy, cuando te equivoques, haz una pausa. ¿Qué te dirías si fueras tu mejor amigo?",
+      "prompt": "close-up of {Valeria} by the window of {Depa} at sunrise, one hand on her heart, a calm warm smile, soft warm sunrise light, golden glow, gentle lens flare"
+    }
+  ]
+}

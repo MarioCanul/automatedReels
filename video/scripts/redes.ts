@@ -39,6 +39,12 @@ export const problemasYoutube = (t: Textos['youtube']): string[] => {
   return p;
 };
 
+/** Duración ISO 8601 de la API de YouTube ("PT1M5S", "P1DT2H") en segundos; 0 si no se entiende. */
+export const segundosIso = (d: string) => {
+  const m = /^P(?:(\d+)D)?(?:T(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?$/.exec(d);
+  return m ? (+(m[1] ?? 0) * 24 + +(m[2] ?? 0)) * 3600 + +(m[3] ?? 0) * 60 + +(m[4] ?? 0) : 0;
+};
+
 /** Pone CLAVE=valor en el texto de un .env: sustituye la línea si existe, si no la añade al final. */
 export const conVariable = (texto: string, clave: string, valor: string) => {
   const re = new RegExp(`^${clave}=.*$`, 'm');
@@ -53,7 +59,7 @@ export const faltan = {
 
 const fallo = async (red: string, paso: string, r: Response) => new Error(`${red} (${paso}): HTTP ${r.status} ${(await r.text()).slice(0, 400)}`);
 
-const tokenYoutube = async () => {
+export const tokenYoutube = async () => {
   const r = await fetch('https://oauth2.googleapis.com/token', {
     method: 'POST',
     body: new URLSearchParams({

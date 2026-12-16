@@ -30,7 +30,8 @@ const autorizarYoutube = async () => {
     client_id: process.env.YOUTUBE_CLIENT_ID!,
     redirect_uri: redirect,
     response_type: 'code',
-    scope: 'https://www.googleapis.com/auth/youtube.upload',
+    // subida + lectura del canal (npm run estadisticas); un permiso viejo solo de subida obliga a repetir esto
+    scope: 'https://www.googleapis.com/auth/youtube.upload https://www.googleapis.com/auth/youtube.readonly',
     access_type: 'offline',
     prompt: 'consent',
     code_challenge: createHash('sha256').update(verificador).digest('base64url'),
@@ -62,7 +63,7 @@ const autorizarYoutube = async () => {
   const j = (await r.json()) as {refresh_token?: string; error?: string};
   if (!r.ok || !j.refresh_token) throw new Error(`No llegó el permiso (${j.error ?? `HTTP ${r.status}`})`);
   fs.writeFileSync(rutaEnv, conVariable(fs.existsSync(rutaEnv) ? fs.readFileSync(rutaEnv, 'utf8') : '', 'YOUTUBE_REFRESH_TOKEN', j.refresh_token));
-  console.log('Permiso guardado en .env (YOUTUBE_REFRESH_TOKEN). Ya puedes publicar.');
+  console.log('Permiso guardado en .env (YOUTUBE_REFRESH_TOKEN). Ya puedes publicar y ver estadísticas.');
 };
 
 const main = async () => {

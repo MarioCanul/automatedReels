@@ -12,7 +12,7 @@ Fábrica de videos para redes sociales hecha con **Remotion 4.0.549** (React/Typ
 
 Español e inglés: un guion por idioma con el mismo `id`.
 
-**Para pedir un video, usar siempre la skill `.claude/skills/crear-video`** (formatos de guion, prompts y revisión). La skill `.claude/skills/remotion-best-practices` (de terceros, fijada a la versión 4.0.549; no editarla) es solo para cambiar composiciones o componentes de `video/src/`: ignorar sus pasos de "crear video" y "render".
+**Para pedir un video, usar siempre la skill `.claude/skills/crear-video`** (formatos de guion, prompts y revisión). Lo primero es preguntar con AskUserQuestion para qué canal es (Entre Líneas o Cuentos de Lumi), salvo que el usuario ya lo haya dicho. La skill `.claude/skills/remotion-best-practices` (de terceros, fijada a la versión 4.0.549; no editarla) es solo para cambiar composiciones o componentes de `video/src/`: ignorar sus pasos de "crear video" y "render".
 
 ## Comandos
 

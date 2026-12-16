@@ -1,0 +1,59 @@
+{
+  "formato": "historia",
+  "idioma": "es",
+  "canal": "lumi",
+  "id": "lumi-perdon",
+  "duracionObjetivo": 40,
+  "musica": "musica/alegre",
+  "animacion": "parallax",
+  "personajes": {
+    "Lumi": "a tiny cute firefly with a round cream-colored head, big round dark eyes, small rosy cheeks, two long thin antennae with curled tips, translucent pale-green wings and a smooth softly glowing golden-yellow belly",
+    "Zorrito": "a small orange fox cub with a fluffy white-tipped tail, big amber eyes, a tiny green scarf",
+    "Tula": "a little turtle with a pastel green shell covered in tiny painted flowers, round glasses, a calm smile"
+  },
+  "lugares": {
+    "Bosque": "a gentle pastel forest with round trees, mushrooms, a little stream and soft fireflies in the air"
+  },
+  "escenas": [
+    {
+      "texto": "En el bosque de Lumi, Zorrito construyó un castillo de arena junto al arroyo. ¡Tenía torres y hasta un puente!",
+      "prompt": "medium shot of {Zorrito} proudly building a sandcastle with towers and a little bridge beside a stream in {Bosque}, sunny morning light",
+      "planos": [
+        {
+          "desde": "Tenía torres",
+          "prompt": "close-up of a charming sandcastle with small towers and a tiny bridge beside a stream, {Bosque} softly blurred behind"
+        }
+      ]
+    },
+    {
+      "texto": "Tula pasó deprisa y, sin querer, lo derrumbó. Zorrito se enojó mucho: «¡Lo rompiste todo!».",
+      "prompt": "medium shot of {Tula} hurrying past a sandcastle by the stream in {Bosque}, the castle crumbling behind her",
+      "planos": [
+        {
+          "desde": "Zorrito se enojó",
+          "prompt": "close-up of {Zorrito} with an angry frown and crossed arms next to a pile of sand, {Bosque} behind him"
+        }
+      ]
+    },
+    {
+      "texto": "Tula se puso roja y quiso esconderse en su caparazón. Pero Lumi le susurró: «Pedir perdón arregla más de lo que crees».",
+      "prompt": "medium shot of {Tula} blushing and half hiding inside her flowery shell beside the stream in {Bosque}",
+      "planos": [
+        {
+          "desde": "Lumi le susurró",
+          "prompt": "medium shot of {Lumi} glowing softly close to {Tula}, whispering kindly, {Bosque} behind them"
+        }
+      ]
+    },
+    {
+      "texto": "«Perdóname, Zorrito. ¿Lo hacemos juntos?». Y el nuevo castillo fue el más grande del bosque. ¿A quién le pedirías perdón hoy?",
+      "prompt": "medium shot of {Tula} and {Zorrito} smiling and building a big sandcastle together beside the stream in {Bosque}, warm afternoon light",
+      "planos": [
+        {
+          "desde": "¿A quién le pedirías",
+          "prompt": "close-up of {Lumi} smiling warmly and glowing softly, looking toward the viewer, {Bosque} softly blurred behind"
+        }
+      ]
+    }
+  ]
+}

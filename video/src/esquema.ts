@@ -15,6 +15,9 @@ const ambientacion = z.string().trim().min(1).optional();
 const duracionObjetivo = z.number().positive().optional();
 // Movimiento de las imágenes: 'zoom' (acercamiento lento) o 'parallax' (2.5D con profundidad).
 const animacion = z.enum(['zoom', 'parallax']);
+// Canal al que pertenece el video: su logo, voz, estilo de imagen y cuenta de YouTube (estilo.canales).
+export type Canal = keyof typeof estilo.canales;
+const canal = z.enum(Object.keys(estilo.canales) as [Canal, ...Canal[]]).default('entrelineas');
 
 /** Props de la composición Reel (un video): las imágenes se reparten la duración a partes iguales. */
 export const esquemaReel = z.object({
@@ -23,6 +26,7 @@ export const esquemaReel = z.object({
   musica: z.string().min(1),
   duracion: z.number().positive(), // segundos
   animacion: animacion.default('zoom'),
+  canal,
 });
 export type PropsReel = z.infer<typeof esquemaReel>;
 
@@ -30,6 +34,7 @@ export type PropsReel = z.infer<typeof esquemaReel>;
 export const esquemaGuionReels = z.object({
   formato: z.literal('reel'),
   idioma: z.enum(['es', 'en']),
+  canal,
   prefijo: z.string().regex(/^[\w-]+$/, 'solo letras, números, _ o -'), // también la carpeta de caché de sus imágenes
   musica: z.string().min(1).default(estilo.reel.musica),
   duracion: z.number().positive().default(estilo.reel.duracion),
@@ -76,6 +81,7 @@ const escenaGuion = z
 export const esquemaGuionHistoria = z.object({
   formato: z.literal('historia'),
   idioma: z.enum(['es', 'en']),
+  canal,
   id: slug, // salida/<id>_<idioma>.mp4 (y <id>_<idioma>_horizontal.mp4); las imágenes generadas se comparten entre idiomas
   orientaciones: z.array(orientacion).min(1).default(['vertical']),
   musica: z.string().min(1).default(estilo.narrado.musica),
@@ -92,6 +98,7 @@ export type GuionHistoria = z.infer<typeof esquemaGuionHistoria>;
 export const esquemaGuionResumen = z.object({
   formato: z.literal('resumen'),
   idioma: z.enum(['es', 'en']),
+  canal,
   id: slug, // salida/<id>_<idioma>_<orientacion>.mp4
   orientaciones: z.array(orientacion).min(1).default(['vertical']),
   musica: z.string().min(1).default(estilo.narrado.musica),
@@ -123,6 +130,7 @@ export type Guion = z.infer<typeof esquemaGuion>;
 export const esquemaNarrado = z.object({
   musica: z.array(z.string().min(1)).min(1), // pistas que se encadenan en orden, en ciclo
   animacion: animacion.default('zoom'),
+  canal,
   escenas: z
     .array(
       z.object({

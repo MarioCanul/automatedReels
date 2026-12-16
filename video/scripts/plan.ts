@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import {estilo} from '../src/estilo.ts';
-import type {Guion, GuionHistoria, GuionReels, GuionResumen} from '../src/esquema.ts';
+import type {Canal, Guion, GuionHistoria, GuionReels, GuionResumen} from '../src/esquema.ts';
 import {expandirPersonajes, promptCompleto} from './imagenes.ts';
 import {estimarSegundos, plataformasPara} from './recursos.ts';
 
@@ -32,7 +32,7 @@ export type ImagenPlan = {
   plano: number;
   desde?: string;
   relativa?: string;
-  generar?: {prompt: string; tamano: {ancho: number; alto: number}; escena: number; etiqueta: string};
+  generar?: {prompt: string; tamano: {ancho: number; alto: number}; escena: number; etiqueta: string; canal: Canal};
 };
 
 const escenasHistoria = (g: GuionHistoria): EscenaPlana[] => g.escenas.map((e) => ({tipo: 'imagen', ...e}));
@@ -58,7 +58,7 @@ export const escenasDe = (g: GuionNarrado) => (g.formato === 'historia' ? escena
 export const orientacionesDe = (g: GuionNarrado): Orientacion[] => g.orientaciones;
 
 /** Lo que necesita la planificación de imágenes: la carpeta de caché (`id`) y las fichas visuales. */
-export type FuenteImagenes = {id: string; ambientacion?: string; personajes: Record<string, string>; lugares: Record<string, string>};
+export type FuenteImagenes = {id: string; canal?: Canal; ambientacion?: string; personajes: Record<string, string>; lugares: Record<string, string>};
 
 /** Un reel planifica sus imágenes como un narrado: cada frase es una escena y sus prompts, sus planos. */
 export const fuenteReel = (g: GuionReels): FuenteImagenes => ({...g, id: g.prefijo});
@@ -88,9 +88,10 @@ export const planificarImagenes = (dirPublic: string, g: FuenteImagenes, escenas
     if (!fuente.prompt) return base; // tarjeta de capítulo o portada sin imagen
     const expandido = expandirPersonajes(fuente.prompt, fichasDe(g));
     const prompt = g.ambientacion ? `${expandido.replace(/\.\s*$/, '')}. Setting: ${g.ambientacion}` : expandido;
-    const hash = createHash('sha1').update(`${promptCompleto(prompt)}|${tamano.ancho}x${tamano.alto}|${estilo.imagenes.semilla}|${estilo.imagenes.pasos}`).digest('hex').slice(0, 10);
+    const canal = g.canal ?? 'entrelineas';
+    const hash = createHash('sha1').update(`${promptCompleto(prompt, canal)}|${tamano.ancho}x${tamano.alto}|${estilo.imagenes.semilla}|${estilo.imagenes.pasos}`).digest('hex').slice(0, 10);
     const nombre = `${String(i + 1).padStart(2, '0')}${plano ? `-${plano + 1}` : ''}_${hash}.jpg`;
-    return {...base, relativa: `escenas/${g.id}/${nombre}`, generar: {prompt, tamano, escena: i + 1, etiqueta}};
+    return {...base, relativa: `escenas/${g.id}/${nombre}`, generar: {prompt, tamano, escena: i + 1, etiqueta, canal}};
   };
   return escenas.flatMap((e, i) => [uno(i, 0, e), ...(e.planos ?? []).map((pl, k) => uno(i, k + 1, pl))]);
 };

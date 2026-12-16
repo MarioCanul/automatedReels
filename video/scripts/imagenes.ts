@@ -7,6 +7,7 @@ import {createHash} from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import {estilo} from '../src/estilo.ts';
+import type {Canal} from '../src/esquema.ts';
 
 type Proveedor = (prompt: string, ancho: number, alto: number, semilla: number) => Promise<Uint8Array>;
 type Entorno = Record<string, string | undefined>;
@@ -69,7 +70,11 @@ const crearProveedores = (f: typeof fetch, env: Entorno): Record<string, Proveed
       : null,
 });
 
-export const promptCompleto = (prompt: string) => `${estilo.imagenes.prefijo} ${prompt}. ${estilo.imagenes.sufijo}`;
+// El estilo artístico depende del canal del guion (estilo.canales.<canal>.imagenes).
+export const promptCompleto = (prompt: string, canal: Canal = 'entrelineas') => {
+  const {prefijo, sufijo} = estilo.canales[canal].imagenes;
+  return `${prefijo} ${prompt}. ${sufijo}`;
+};
 
 /** Sustituye {Nombre} por la descripción visual fija del personaje, para que se vea igual en todas las escenas. */
 export const expandirPersonajes = (prompt: string, personajes: Record<string, string>) =>
@@ -142,7 +147,8 @@ export const generarImagen = async (
     env = process.env as Entorno,
     log = console.log,
     estado = {desactivados: new Set()} as EstadoProveedores,
-  }: Dependencias & {estado?: EstadoProveedores} = {},
+    canal = 'entrelineas',
+  }: Dependencias & {estado?: EstadoProveedores; canal?: Canal} = {},
 ): Promise<string> => {
   if (fs.existsSync(destino)) return 'cache';
   const disponibles = crearProveedores(f, env);
@@ -158,7 +164,7 @@ export const generarImagen = async (
       continue;
     }
     try {
-      const bytes = await proveedor(promptCompleto(prompt), tamano.ancho, tamano.alto, estilo.imagenes.semilla);
+      const bytes = await proveedor(promptCompleto(prompt, canal), tamano.ancho, tamano.alto, estilo.imagenes.semilla);
       fs.mkdirSync(path.dirname(destino), {recursive: true});
       fs.writeFileSync(destino, bytes);
       return nombre;

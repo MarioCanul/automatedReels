@@ -5,7 +5,9 @@ description: Crea reels de frase, historias narradas o resúmenes de libros en M
 
 # Crear un video en MisReels
 
-Todo video se describe con **un guion JSON en `guiones/`** y se renderiza con `npm run render`. Nunca se escribe JSX ni CSS por video.
+Todo video se describe con **un guion JSON en `guiones/<canal>/`** y se renderiza con `npm run render`. Nunca se escribe JSX ni CSS por video.
+
+**Cada canal va en sus carpetas**: guiones en `guiones/entrelineas/` o `guiones/lumi/`, y todo lo producido (MP4, textos, `revision/`, `borrador/`, imágenes del canal) en `salida/<canal>/`, que el render elige según el `canal` del guion. En esta guía, `salida/` quiere decir `salida/<canal>/`.
 
 ## Reglas que no se rompen
 
@@ -17,7 +19,7 @@ Todo video se describe con **un guion JSON en `guiones/`** y se renderiza con `n
 
 ## Flujo
 
-0. **Lee [references/canal.md](references/canal.md)** (identidad de Entre Líneas, series, fórmula, voz y ganchos) antes de proponer tema, gancho o cierre, y otra vez al escribir los textos de publicación.
+0. **Lee la guía del canal** antes de proponer tema, gancho o cierre, y otra vez al escribir los textos de publicación: [references/canal.md](references/canal.md) para Entre Líneas (por defecto) o [references/canal-lumi.md](references/canal-lumi.md) para el canal infantil Cuentos de Lumi. Un video de Lumi lleva `"canal": "lumi"` en el guion: así toma su logo, voz, estilo de imagen y cuenta de YouTube (`estilo.canales`); sin ese campo, es de Entre Líneas.
 1. **Aclara** lo mínimo: formato (`reel`, `historia`, `resumen`), tema o libro, idiomas (`es`, `en` o ambos), **duración** (historias y resúmenes), **tono** (para elegir la música), las orientaciones (`vertical`, `horizontal`) y la **animación** de las imágenes (ver «Animación»; también en los reels). Si el usuario no da duración, propón una (1 min para historias cortas, 3–5 min para resúmenes).
    **Pregunta siempre cómo cierra el video**, también en los reels:
    - **Reflexión**: una pregunta o idea dirigida al espectador («¿estás viviendo tu vida, o la que otros esperan de ti?»).
@@ -26,9 +28,9 @@ Todo video se describe con **un guion JSON en `guiones/`** y se renderiza con `n
 
    En un reel (1–3 frases, ~10 s) el cierre ocupa casi todo el texto: tiene que entenderse sin conocer la historia. Nombra el libro o el personaje solo si la frase se sostiene sola; si lo que el usuario quiere es contar la historia, propón una historia corta en lugar del reel. En historias y resúmenes, el cierre es la última escena (o el último capítulo) y cuenta en la duración.
 2. **Prepara la ficha visual y el storyboard** ([references/prompts.md](references/prompts.md)) antes de escribir un solo prompt: personajes, lugares y, en cada escena, sus momentos visuales (planos), con su tipo de plano y la luz de su emoción.
-3. **Escribe el guion** en `guiones/<id>.json` (y `guiones/<id>-en.json` con el **mismo `id`** si va en inglés: así se reutilizan las imágenes ya generadas). Enséñaselo al usuario y espera su aprobación antes de renderizar, porque las imágenes cuestan dinero.
+3. **Escribe el guion** en `guiones/<canal>/<id>.json` (y `guiones/<canal>/<id>-en.json` con el **mismo `id`** si va en inglés: así se reutilizan las imágenes ya generadas). Enséñaselo al usuario y espera su aprobación antes de renderizar, porque las imágenes cuestan dinero.
 4. **Estima y renderiza** desde `video/`:
-   - Primero `npm run render -- ../guiones/<id>.json --estimar`: valida el guion (✗ error bloquea, ⚠ aviso, ℹ info, cada uno con su campo y una sugerencia: corrige los ✗ y los ⚠ de prompts antes de seguir) e imprime la duración estimada y las imágenes por generar con su coste, sin gastar nada. Si sale un ⚠ (más de un 15 % fuera del objetivo), ajusta el texto y repite.
+   - Primero `npm run render -- ../guiones/<canal>/<id>.json --estimar`: valida el guion (✗ error bloquea, ⚠ aviso, ℹ info, cada uno con su campo y una sugerencia: corrige los ✗ y los ⚠ de prompts antes de seguir) e imprime la duración estimada y las imágenes por generar con su coste, sin gastar nada. Si sale un ⚠ (más de un 15 % fuera del objetivo), ajusta el texto y repite.
    - Luego `--solo-imagenes`: genera las imágenes que falten y deja un mosaico por orientación en `salida/revision/<id>_<orientacion>.jpg` (el orden de escenas sale en la consola). Ábrelo y revisa personajes, estilo y texto raro **antes** de gastar en voz y render; si una imagen falla, cambia solo su `prompt` y repite.
    - Si el usuario quiere ver el ritmo antes del render final, `--borrador`: video a media resolución en `salida/borrador/<base>.mp4` en segundos, con voz y música mezcladas, sin sufijo ni revisión. Tras generar la voz, el render avisa (⚠) de los planos que se ven menos de 1 s con los tiempos reales: aleja su `desde` o alarga ese tramo del texto.
    - Por último, el mismo comando sin opciones. Las imágenes ya están en caché (no se pagan dos veces) y la voz solo se regenera en las escenas cuyo texto cambió. `--estimar` y el render dicen en qué plataformas cabe cada orientación, y el MP4 sale con ese sufijo (ver «Nombres de salida»).
@@ -43,7 +45,7 @@ Todo video se describe con **un guion JSON en `guiones/`** y se renderiza con `n
    - Formato de títulos, hashtags y aviso de IA: sección «Textos de publicación» de [references/canal.md](references/canal.md).
    - `npm run publicar` lee este archivo: cada red va bajo `## YouTube`, `## TikTok`, `## Instagram` o `## Facebook`. En YouTube, una línea `**Título:** …` y, debajo de una línea `**Descripción:**`, la descripción completa (con el aviso de IA y los hashtags). En Facebook, la sección entera es el texto que se publica.
 7. **Entrega** las rutas de `salida/` (videos y textos) y lo que revisaste.
-8. **Publica** solo cuando el usuario lo pida («súbelo», «publícalo»): desde `video/`, `npm run publicar -- ../guiones/<id>.json` (vista previa, sin publicar). Si no hay ✗, repite con `--confirmar` en el mismo turno, porque la orden del usuario ya es la confirmación, y entrega los enlaces. Si pide una hora («prográmalo para mañana a las 9»), añade `--programar=AAAA-MM-DDTHH:MM` (hora local del equipo; Facebook se omite) y, si quiere una sola versión, `--orientacion=vertical`. Sube a YouTube y Facebook según el sufijo del MP4; TikTok e Instagram se suben a mano. Si una red sale «omitido, faltan…», remite a [docs/publicar.md](../../../docs/publicar.md). Recuerda que en YouTube el video queda privado hasta que el proyecto de Google pase la auditoría.
+8. **Publica** solo cuando el usuario lo pida («súbelo», «publícalo»): desde `video/`, `npm run publicar -- ../guiones/<canal>/<id>.json` (vista previa, sin publicar). Si no hay ✗, repite con `--confirmar` en el mismo turno, porque la orden del usuario ya es la confirmación, y entrega los enlaces. Si pide una hora («prográmalo para mañana a las 9»), añade `--programar=AAAA-MM-DDTHH:MM` (hora local del equipo; Facebook se omite) y, si quiere una sola versión, `--orientacion=vertical`. Sube a YouTube y Facebook según el sufijo del MP4; TikTok e Instagram se suben a mano. Si una red sale «omitido, faltan…», remite a [docs/publicar.md](../../../docs/publicar.md). Recuerda que en YouTube el video queda privado hasta que el proyecto de Google pase la auditoría.
 
 ## Nombres de salida
 

@@ -1,6 +1,6 @@
 # Publicar en YouTube y Facebook
 
-`npm run publicar` sube los MP4 de `salida/` a las redes que indica su sufijo (`_yt…_fb`), con los textos de `salida/<id>_<idioma>_publicacion.md`. Las credenciales se configuran una sola vez en `.env`, siguiendo los pasos de abajo.
+`npm run publicar` sube los MP4 de `salida/<canal>/` a las redes que indica su sufijo (`_yt…_fb`), con los textos de `salida/<canal>/<id>_<idioma>_publicacion.md`. Las credenciales se configuran una sola vez en `.env`, siguiendo los pasos de abajo.
 
 ```bash
 npm run publicar -- ../guiones/<guion>.json              # vista previa: qué se subiría y con qué texto
@@ -8,12 +8,14 @@ npm run publicar -- ../guiones/<guion>.json --confirmar  # publica
 npm run publicar -- ../guiones/<guion>.json --confirmar --programar=2026-12-17T09:00 --orientacion=vertical
                                                          # YouTube lo publica a esa hora local; solo el vertical; Facebook se omite
 npm run publicar -- --autorizar-youtube                  # una vez: permiso del canal de YouTube (subir y leer)
+npm run publicar -- --autorizar-youtube --canal=lumi     # lo mismo para otro canal (estilo.canales); se guarda en su variable
 npm run estadisticas                                     # vistas, me gusta y comentarios de cada video del canal
+npm run estadisticas -- --canal=lumi                     # las del canal infantil
 ```
 
 - **YouTube:** el vertical sale como Short y el horizontal como video normal (sin `#Shorts` en el título). Se marca como contenido sintético, porque las imágenes y la voz están generadas.
 - **Facebook:** un vertical de 3 a 90 s sale como Reel, y cualquier otro como video de la página. Se marca como creado con IA.
-- **Registro:** cada publicación se anota en `salida/<base>_publicado.json` y no se repite. Para volver a subir un video, borra la entrada de esa red en ese archivo.
+- **Registro:** cada publicación se anota en `salida/<canal>/<base>_publicado.json` y no se repite. Para volver a subir un video, borra la entrada de esa red en ese archivo.
 - **Sin credenciales:** si faltan las de una red, esa red se omite y la otra se publica igual.
 
 ## YouTube (una vez, unos 15 minutos)
@@ -30,6 +32,7 @@ npm run estadisticas                                     # vistas, me gusta y co
    - Google avisará de que «no ha verificado esta app»: pulsa **Configuración avanzada → Ir a … (no seguro)**. Es normal, porque la app es tuya;
    - acepta. El permiso se guarda solo en `.env`, en `YOUTUBE_REFRESH_TOKEN`.
    - el permiso incluye subir videos y leer el canal (`npm run estadisticas`). Si lo autorizaste antes de que existiera ese comando, solo tiene permiso de subida: repite este paso.
+6. **Otro canal** (p. ej. el infantil, Cuentos de Lumi): `npm run publicar -- --autorizar-youtube --canal=lumi` y, en el consentimiento, elige ese canal. Lumi tiene su propio proyecto de Google Cloud (pasos 1–4 en la cuenta de Lumi): su ID y su secreto van en `YOUTUBE_CLIENT_ID_LUMI` y `YOUTUBE_CLIENT_SECRET_LUMI`, y el permiso se guarda en `YOUTUBE_REFRESH_TOKEN_LUMI` (`estilo.canales.lumi.youtube`). Cada guion se publica en la cuenta de su `"canal"`; los de `lumi` se suben como **hechos para niños** (sin comentarios ni anuncios personalizados). La cuota diaria de la API (~6 subidas) es de cada proyecto de Google, así que cada canal tiene la suya. En Facebook, cada canal publica en su propia página: `FACEBOOK_PAGE_ID_LUMI` y `FACEBOOK_PAGE_TOKEN_LUMI` (`estilo.canales.lumi.facebook`), que se consiguen igual que las de Entre Líneas.
 
 **Videos privados:** mientras el proyecto no pase la auditoría de YouTube, todo lo que suba la API queda **privado**. Hay dos salidas:
 - cambiar cada video a público en YouTube Studio, que es un clic por video;

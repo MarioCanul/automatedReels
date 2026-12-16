@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {test} from 'node:test';
 import {estilo} from '../src/estilo.ts';
-import {generarImagen, generarProfundidad, prepararProveedores} from './imagenes.ts';
+import {generarImagen, generarProfundidad, prepararProveedores, promptCompleto} from './imagenes.ts';
 
 const tamano = {ancho: 768, alto: 1344};
 const destino = () => path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'img-')), 'escena.jpg');
@@ -27,7 +27,8 @@ test('si fal falla por saldo, usa cloudflare y aplica el estilo al prompt', asyn
   assert.equal(fs.readFileSync(ruta, 'utf8'), 'JPEG');
   for (const {body} of llamadas) {
     const {prompt} = JSON.parse(body!);
-    assert.ok(prompt.startsWith(estilo.imagenes.prefijo) && prompt.includes('un faro en la tormenta') && prompt.endsWith(estilo.imagenes.sufijo));
+    const {prefijo, sufijo} = estilo.canales.entrelineas.imagenes;
+    assert.ok(prompt.startsWith(prefijo) && prompt.includes('un faro en la tormenta') && prompt.endsWith(sufijo));
   }
 });
 
@@ -168,4 +169,10 @@ test('profundidad: sin FAL_KEY o sin saldo no para el render (profundidad aproxi
   assert.equal(await generarProfundidad(imagen, path.join(dir, 'b.png'), {fetch: sinSaldo, env: {FAL_KEY: 'k'}, log: silencio, estado}), null);
   assert.ok(estado.desactivados.has('fal'));
   assert.ok(!fs.existsSync(path.join(dir, 'b.png')));
+});
+
+test('canal: cada canal pone su estilo de imagen; sin canal, el de Entre Líneas (no invalida la caché)', () => {
+  const lumi = estilo.canales.lumi.imagenes;
+  assert.equal(promptCompleto('a firefly'), `${estilo.canales.entrelineas.imagenes.prefijo} a firefly. ${estilo.canales.entrelineas.imagenes.sufijo}`);
+  assert.equal(promptCompleto('a firefly', 'lumi'), `${lumi.prefijo} a firefly. ${lumi.sufijo}`);
 });

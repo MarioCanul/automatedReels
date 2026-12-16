@@ -3,6 +3,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import {estilo} from '../src/estilo.ts';
+import type {Canal} from '../src/esquema.ts';
 import type {Orientacion} from './plan.ts';
 
 export type Textos = {youtube?: {titulo?: string; descripcion?: string}; facebook?: string};
@@ -65,31 +66,42 @@ export const conVariable = (texto: string, clave: string, valor: string) => {
 
 /** Variables de entorno que faltan para cada red. */
 export const faltan = {
-  youtube: () => ['YOUTUBE_CLIENT_ID', 'YOUTUBE_CLIENT_SECRET', 'YOUTUBE_REFRESH_TOKEN'].filter((v) => !process.env[v]),
-  facebook: () => ['FACEBOOK_PAGE_ID', 'FACEBOOK_PAGE_TOKEN'].filter((v) => !process.env[v]),
+  youtube: (canal: Canal = 'entrelineas') => {
+    const {cliente, secreto, token} = estilo.canales[canal].youtube;
+    return [cliente, secreto, token].filter((v) => !process.env[v]);
+  },
+  facebook: (canal: Canal = 'entrelineas') => Object.values(estilo.canales[canal].facebook).filter((v) => !process.env[v]),
 };
 
 const fallo = async (red: string, paso: string, r: Response) => new Error(`${red} (${paso}): HTTP ${r.status} ${(await r.text()).slice(0, 400)}`);
 
-export const tokenYoutube = async () => {
+// Cada canal tiene su permiso en .env (estilo.canales.<canal>.youtube.token).
+export const tokenYoutube = async (canal: Canal = 'entrelineas') => {
   const r = await fetch('https://oauth2.googleapis.com/token', {
     method: 'POST',
     body: new URLSearchParams({
-      client_id: process.env.YOUTUBE_CLIENT_ID!,
-      client_secret: process.env.YOUTUBE_CLIENT_SECRET!,
-      refresh_token: process.env.YOUTUBE_REFRESH_TOKEN!,
+      client_id: process.env[estilo.canales[canal].youtube.cliente]!,
+      client_secret: process.env[estilo.canales[canal].youtube.secreto]!,
+      refresh_token: process.env[estilo.canales[canal].youtube.token]!,
       grant_type: 'refresh_token',
     }),
   });
-  if (!r.ok) throw new Error(`YouTube: el permiso caducó o se revocó (${(await fallo('YouTube', 'token', r)).message}). Repite: npm run publicar -- --autorizar-youtube`);
+  if (!r.ok) throw new Error(`YouTube: el permiso caducó o se revocó (${(await fallo('YouTube', 'token', r)).message}). Repite: npm run publicar -- --autorizar-youtube --canal=${canal}`);
   return ((await r.json()) as {access_token: string}).access_token;
 };
 
 /** Subida reanudable de YouTube: crea el video con sus datos y luego envía el archivo. */
 // `publicarEn` (ISO UTC, de fechaProgramada): sube el video privado y YouTube lo hace público a esa hora.
-export const subirYoutube = async (archivo: string, t: {titulo: string; descripcion: string}, idioma: string, o: Orientacion, publicarEn?: string): Promise<Publicado> => {
-  const token = await tokenYoutube();
-  const cfg = estilo.publicacion.youtube;
+export const subirYoutube = async (
+  archivo: string,
+  t: {titulo: string; descripcion: string},
+  idioma: string,
+  o: Orientacion,
+  publicarEn?: string,
+  canal: Canal = 'entrelineas',
+): Promise<Publicado> => {
+  const token = await tokenYoutube(canal);
+  const cfg = {...estilo.publicacion.youtube, ...estilo.canales[canal].youtube};
   const inicio = await fetch('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status', {
     method: 'POST',
     headers: {
@@ -103,7 +115,7 @@ export const subirYoutube = async (archivo: string, t: {titulo: string; descripc
       // containsSyntheticMedia: el aviso de «contenido alterado o sintético» (imágenes y voz generadas)
       status: {
         ...(publicarEn ? {privacyStatus: 'private', publishAt: publicarEn} : {privacyStatus: cfg.privacidad}),
-        selfDeclaredMadeForKids: false,
+        selfDeclaredMadeForKids: cfg.paraNinos, // canal infantil: sin comentarios ni anuncios personalizados (COPPA)
         containsSyntheticMedia: true,
       },
     }),
@@ -134,9 +146,11 @@ const graph = (ruta: string, host = 'graph.facebook.com') => `https://${host}/${
 export const esReel = (o: Orientacion, segundos: number | null) => o === 'vertical' && segundos !== null && segundos >= 3 && segundos <= 90;
 
 /** Reel (subida en tres pasos) o video de la página, según esReel. */
-export const subirFacebook = async (archivo: string, texto: string, reel: boolean): Promise<Publicado> => {
-  const pagina = process.env.FACEBOOK_PAGE_ID!;
-  const token = process.env.FACEBOOK_PAGE_TOKEN!;
+// Cada canal publica en su propia página (estilo.canales.<canal>.facebook).
+export const subirFacebook = async (archivo: string, texto: string, reel: boolean, canal: Canal = 'entrelineas'): Promise<Publicado> => {
+  const cfg = estilo.canales[canal].facebook;
+  const pagina = process.env[cfg.pagina]!;
+  const token = process.env[cfg.token]!;
   const video = await fs.openAsBlob(archivo, {type: 'video/mp4'});
   if (!reel) {
     const form = new FormData();

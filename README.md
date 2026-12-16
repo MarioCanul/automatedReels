@@ -48,8 +48,8 @@ Hace falta al menos un proveedor de imágenes. Sin `FAL_KEY`, el parallax mueve 
 
 ## Uso
 
-1. Pon tus medios: música por ánimo en `musica/<animo>/` (por ejemplo `musica/epica/`, `musica/calma/`; pistas de 2–4 min), efectos en `sfx/` y el logo en `assets/logo.png`. En el guion, `musica` puede ser una carpeta: los narrados encadenan sus pistas con fundido y los reels alternan pistas.
-2. Escribe un guion en `guiones/` (ejemplos: `ejemplo-reels.json`, `prueba-historia.json`, `prueba-resumen.json`).
+1. Pon tus medios: música por ánimo en `musica/<animo>/` (por ejemplo `musica/epica/`, `musica/calma/`; pistas de 2–4 min), efectos en `sfx/` y el logo de cada canal en `assets/<canal>/logo.png` (`estilo.canales`). En el guion, `musica` puede ser una carpeta: los narrados encadenan sus pistas con fundido y los reels alternan pistas.
+2. Escribe un guion en `guiones/<canal>/` (`entrelineas` o `lumi`; los de prueba están en `guiones/`. Ejemplos: `ejemplo-reels.json`, `prueba-historia.json`, `prueba-resumen.json`).
 3. Desde `video/`, estima, revisa las imágenes y renderiza:
 
 ```bash
@@ -61,7 +61,7 @@ npm run render -- ../guiones/<guion>.json --revisar        # vuelve a revisar lo
 npm run render -- ../guiones/<guion>.json --limpiar        # borra imágenes en caché que ya nadie usa
 ```
 
-Antes de gastar, el render valida el guion (esquema, recursos, prompts, duración frente a `duracionObjetivo`) y se detiene si hay errores. Los videos quedan en `salida/` con un sufijo de las plataformas que admiten su duración (`_yt_tt_ig_fb`); la revisión automática (imágenes negras o repetidas, formato, volumen, tramos negros, congelados o silenciosos y, con Claude, revisión visual) deja su informe en `salida/revision/`.
+Antes de gastar, el render valida el guion (esquema, recursos, prompts, duración frente a `duracionObjetivo`) y se detiene si hay errores. Los videos quedan en `salida/<canal>/` con un sufijo de las plataformas que admiten su duración (`_yt_tt_ig_fb`); la revisión automática (imágenes negras o repetidas, formato, volumen, tramos negros, congelados o silenciosos y, con Claude, revisión visual) deja su informe en `salida/<canal>/revision/`.
 
 ### Escenas con varios planos
 
@@ -108,5 +108,5 @@ MisReels/
 ├── docs/               # tipos de video y publicación
 ├── assets/             # fuentes (versionadas) y logo
 ├── musica/  sfx/        # medios de entrada (no versionados)
-└── salida/             # videos, textos de publicación y revisiones (no versionado)
+└── salida/<canal>/     # videos, textos de publicación, revisiones e imágenes del canal (no versionado)
 ```

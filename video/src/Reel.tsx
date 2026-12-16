@@ -6,7 +6,7 @@ import {TextoFrase} from './componentes/TextoFrase.tsx';
 import {Imagen} from './Narrado.tsx';
 
 /** Reel de frase: imágenes que evocan la frase (corte seco a partes iguales) + música + texto + logo. */
-export const Reel: React.FC<PropsReel> = ({texto, imagenes, musica, animacion}) => {
+export const Reel: React.FC<PropsReel> = ({texto, imagenes, musica, animacion, canal}) => {
   const {durationInFrames} = useVideoConfig();
   const cortes = imagenes.map((_, k) => Math.round((k * durationInFrames) / imagenes.length));
   return (
@@ -22,7 +22,7 @@ export const Reel: React.FC<PropsReel> = ({texto, imagenes, musica, animacion}) 
       })}
       <Audio src={staticFile(musica)} />
       <TextoFrase texto={texto} />
-      <Logo />
+      <Logo canal={canal} />
     </AbsoluteFill>
   );
 };

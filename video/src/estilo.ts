@@ -21,9 +21,52 @@ export const estilo = {
     contorno: {color: 'black', grosor: 3},
     sombra: {activada: true, color: 'black', offset: [4, 4], opacidad: 0.6},
   },
+  // Identidad de cada canal: el guion la elige con "canal" (por defecto entrelineas). Todo lo demás es común.
+  canales: {
+    entrelineas: {
+      nombre: 'Entre Líneas', // los subtítulos nunca lo parten entre dos páginas
+      logo: 'assets/entrelineas/logo.png',
+      voz: {es: 'es-MX-JorgeNeural', en: 'en-US-ChristopherNeural', velocidad: '+0%'}, // voces de edge-tts; listar con: edge-tts --list-voices
+      imagenes: {
+        // Se añade a TODOS los prompts, en todos los proveedores, para que el estilo no varíe.
+        // Fotografía cálida y cotidiana: el estilo de los videos más vistos del canal (familia, nostalgia, esperanza).
+        // La luz y el color los pone cada prompt según la emoción del momento (ver la skill crear-video): el sufijo
+        // solo fija la cámara y la textura, para que una escena triste pueda ser fría y una esperanzadora, cálida.
+        prefijo: 'Cinematic photorealistic photograph, candid and natural, shot on a full-frame camera with a 35mm lens.',
+        // Luz descrita de forma genérica: nombrar objetos (faroles, fuego, ventanas) hacía que aparecieran en todas las escenas.
+        sufijo:
+          'Natural cinematic light that matches the mood of the scene, soft glow, shallow depth of field with creamy bokeh, ' +
+          'gentle muted shadows, subtle film grain, ' +
+          'intimate emotional atmosphere, realistic skin texture, natural expressions, lived-in everyday details. ' +
+          'No text, no letters, no watermark, no logo, no UI.',
+      },
+      // Variables de .env de ese canal: cliente y secreto de su proyecto de Google Cloud, y token, el permiso que
+      // guarda npm run publicar -- --autorizar-youtube --canal=<canal>.
+      youtube: {categoria: '27', paraNinos: false, cliente: 'YOUTUBE_CLIENT_ID', secreto: 'YOUTUBE_CLIENT_SECRET', token: 'YOUTUBE_REFRESH_TOKEN'}, // 27 = Educación
+      facebook: {pagina: 'FACEBOOK_PAGE_ID', token: 'FACEBOOK_PAGE_TOKEN'}, // variables de .env de su página
+    },
+    // Canal infantil: cuentos con una lección y cuentos para dormir. «Hecho para niños» en YouTube: sin
+    // comentarios ni campana, así que el cierre no pide respuestas (ver references/canal-lumi.md de la skill).
+    lumi: {
+      nombre: 'Cuentos de Lumi',
+      logo: 'assets/lumi/logo.png',
+      voz: {es: 'es-MX-DaliaNeural', en: 'en-US-AnaNeural', velocidad: '-5%'}, // cálida y un poco más lenta
+      imagenes: {
+        prefijo:
+          "Soft watercolor children's picture-book illustration, gentle hand-painted textures, rounded friendly shapes, " +
+          'pastel colors, clean soft outlines.',
+        sufijo:
+          'Warm cozy storybook light, cute expressive characters with big gentle eyes, simple uncluttered background with ' +
+          'soft depth, calm and safe atmosphere for young children. No text, no letters, no watermark, no logo, no UI.',
+      },
+      // su propio proyecto de Google Cloud (otra cuenta), así que su propio cliente; 1 = Cine y animación
+      youtube: {categoria: '1', paraNinos: true, cliente: 'YOUTUBE_CLIENT_ID_LUMI', secreto: 'YOUTUBE_CLIENT_SECRET_LUMI', token: 'YOUTUBE_REFRESH_TOKEN_LUMI'},
+      facebook: {pagina: 'FACEBOOK_PAGE_ID_LUMI', token: 'FACEBOOK_PAGE_TOKEN_LUMI'},
+    },
+  },
   logo: {
     activado: true,
-    archivo: 'assets/logo.png',
+    // el archivo lo pone el canal (canales.<canal>.logo)
     // arriba a la derecha: abajo lo tapaban la descripción y los botones de TikTok, Reels y Shorts
     posicion: 'top-right' as 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right',
     escala: 0.15, // fracción del lado corto del video
@@ -32,9 +75,7 @@ export const estilo = {
     zonaSeguraVertical: 160, // en 9:16, px extra respecto al borde superior/inferior (pestañas e iconos de las apps)
   },
   voz: {
-    es: 'es-MX-JorgeNeural', // voces de edge-tts; listar con: edge-tts --list-voices
-    en: 'en-US-ChristopherNeural',
-    velocidad: '+0%',
+    // La voz y su velocidad las pone el canal (canales.<canal>.voz).
     // Para estimar la duración antes de generar: segundos de cada audio de voz por palabra, por signo de
     // puntuación (la voz hace pausa en comas, puntos y preguntas) y fijos por escena (silencios del TTS).
     // Ajustado con 83 audios reales (13/12/2026): error ≤ 4 % en videos de 1 a 3 min.
@@ -50,7 +91,6 @@ export const estilo = {
     anchoCaja: 950,
     margenInferior: 380, // px desde abajo (deja sitio a la interfaz de TikTok/Reels)
     agruparMs: 1200, // palabras dentro de esta ventana se muestran juntas
-    juntas: ['Entre Líneas'], // frases que nunca se parten entre dos páginas (el nombre del canal)
     horizontal: {anchoCaja: 1500, margenInferior: 110}, // 16:9 (YouTube)
   },
   tarjetas: {
@@ -63,17 +103,7 @@ export const estilo = {
     etiquetaCapitulo: {es: 'Capítulo', en: 'Chapter'},
   },
   imagenes: {
-    // Se añade a TODOS los prompts, en todos los proveedores, para que el estilo no varíe.
-    // Fotografía cálida y cotidiana: el estilo de los videos más vistos del canal (familia, nostalgia, esperanza).
-    // La luz y el color los pone cada prompt según la emoción del momento (ver la skill crear-video): el sufijo
-    // solo fija la cámara y la textura, para que una escena triste pueda ser fría y una esperanzadora, cálida.
-    prefijo: 'Cinematic photorealistic photograph, candid and natural, shot on a full-frame camera with a 35mm lens.',
-    // Luz descrita de forma genérica: nombrar objetos (faroles, fuego, ventanas) hacía que aparecieran en todas las escenas.
-    sufijo:
-      'Natural cinematic light that matches the mood of the scene, soft glow, shallow depth of field with creamy bokeh, ' +
-      'gentle muted shadows, subtle film grain, ' +
-      'intimate emotional atmosphere, realistic skin texture, natural expressions, lived-in everyday details. ' +
-      'No text, no letters, no watermark, no logo, no UI.',
+    // El estilo artístico (prefijo y sufijo de cada prompt) lo pone el canal (canales.<canal>.imagenes).
     semilla: 4242, // misma semilla en todas las escenas = resultados más homogéneos
     pasos: 8, // pasos de inferencia de FLUX schnell: más pasos, más detalle (máximo 12 en fal y 8 en Cloudflare)
     // fal cobra por megapíxel redondeando hacia arriba: <= 1 000 000 px para pagar 1 MP (múltiplos de 16)
@@ -132,7 +162,7 @@ export const estilo = {
   // npm run publicar (scripts/publicar.ts). Un proyecto de Google sin auditar deja en privado lo que suba,
   // aunque aquí diga 'public': se cambia a mano en YouTube Studio o se pide la auditoría.
   publicacion: {
-    youtube: {privacidad: 'public', categoria: '27'}, // 27 = Educación
+    youtube: {privacidad: 'public'}, // categoría, «hecho para niños» y permiso: canales.<canal>.youtube
     facebook: {versionGraph: 'v27.0'}, // versión de la Graph API de Meta (caduca a los ~2 años)
   },
   audio: {

@@ -1,4 +1,4 @@
-// Renderiza un guion JSON (validado con zod) a MP4 en salida/.
+// Renderiza un guion JSON (validado con zod) a MP4 en salida/<canal>/.
 // Uso: npm run render -- <ruta/al/guion.json> [--estimar | --solo-imagenes | --limpiar | --revisar | --borrador]
 // --estimar: valida, estima duración, imágenes por generar y coste, y sale sin gastar nada.
 // --solo-imagenes: genera las imágenes y un mosaico por orientación en salida/revision/ para revisarlas, sin voz ni video.
@@ -23,7 +23,6 @@ import {validarGuion} from './validar.ts';
 
 const dirVideo = path.resolve(import.meta.dirname, '..');
 const dirPublic = path.join(dirVideo, 'public');
-const salida = path.resolve(dirVideo, '..', 'salida');
 const python = path.resolve(dirVideo, '..', 'venv', 'Scripts', 'python.exe');
 
 const arg = process.argv[2];
@@ -63,6 +62,8 @@ if (!validado.guion || validado.problemas.some((p) => p.nivel === 'error')) {
   process.exit(1);
 }
 const guion = validado.guion;
+// Todo lo que produce un canal va en su carpeta: salida/<canal>/ (videos, textos, revision/ y borrador/).
+const salida = path.resolve(dirVideo, '..', 'salida', guion.canal);
 
 /** Un video a renderizar: composición + props + archivo de salida. */
 type Trabajo = {
@@ -99,6 +100,7 @@ const trabajosReels = async (g: GuionReels): Promise<Trabajo[]> => {
       musica: elegir(item.musica ?? g.musica, i),
       duracion: g.duracion,
       animacion: g.animacion,
+      canal: g.canal,
     },
   }));
 };
@@ -110,10 +112,11 @@ const generarVoz = async (g: GuionNarrado, escenas: EscenaPlana[]) => {
     const n = String(i + 1).padStart(2, '0');
     return {audio: `${carpeta}/${n}.mp3`, subtitulos: `${carpeta}/${n}.json`};
   });
-  console.log(`Generando voz (${estilo.voz[g.idioma]}) para ${escenas.length} escena(s)...`);
+  const voz = estilo.canales[g.canal].voz;
+  console.log(`Generando voz (${voz[g.idioma]}) para ${escenas.length} escena(s)...`);
   const tareas = {
-    voz: estilo.voz[g.idioma],
-    velocidad: estilo.voz.velocidad,
+    voz: voz[g.idioma],
+    velocidad: voz.velocidad,
     escenas: escenas.map((e, i) => ({
       texto: e.texto,
       mp3: path.join(dirPublic, rutas[i].audio),
@@ -207,7 +210,7 @@ const resolverImagenes = async (id: string, imagenes: Map<Orientacion, ImagenPla
   }
   const estado = await prepararProveedores(nuevas);
   for (const p of porGenerar) {
-    const usado = await generarImagen(p.generar!.prompt, p.generar!.tamano, path.join(dirPublic, p.relativa!), {estado});
+    const usado = await generarImagen(p.generar!.prompt, p.generar!.tamano, path.join(dirPublic, p.relativa!), {estado, canal: p.generar!.canal});
     console.log(`  imagen ${p.generar!.etiqueta} (${p.o}): ${usado === 'cache' ? 'reutilizada' : `generada con ${usado}`}`);
   }
   // antes de pagar voz y render: imágenes negras, vacías o repetidas
@@ -290,6 +293,7 @@ const trabajosNarrados = async (g: GuionNarrado): Promise<Trabajo[]> => {
     inputProps: {
       musica,
       animacion: g.animacion,
+      canal: g.canal,
       escenas: escenas.map((e, i) => {
         // imágenes de la escena en orden: la primera es la de la escena; las demás, sus planos con su `desde`
         const propias = imagenes.get(o)!.flatMap((p, k) => (p.escena === i ? [{p, profundidad: profundidades.get(o)?.[k]}] : []));

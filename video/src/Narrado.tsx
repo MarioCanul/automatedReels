@@ -77,7 +77,7 @@ const Musica: React.FC<{pistas: string[]; frames: number[]}> = ({pistas, frames}
 };
 
 /** Historias y resúmenes: escenas con voz (imagen, portada o capítulo) en secuencia, con música de fondo. */
-export const Narrado: React.FC<PropsNarrado> = ({musica, animacion, escenas, cargado, musicaFrames}) => {
+export const Narrado: React.FC<PropsNarrado> = ({musica, animacion, canal, escenas, cargado, musicaFrames}) => {
   if (!cargado || !musicaFrames) throw new Error('Video narrado sin datos cargados (calculateMetadata no se ejecutó)');
   let desde = 0;
   let plano = 0; // planos contados en todo el video: cada uno toma el movimiento siguiente del ciclo
@@ -95,12 +95,12 @@ export const Narrado: React.FC<PropsNarrado> = ({musica, animacion, escenas, car
             <Audio src={staticFile(escena.audio)} />
             {escena.sfx && <Audio src={staticFile(escena.sfx)} volume={estilo.narrado.sfx.volumen} />}
             {/* en las tarjetas el texto ya está en pantalla */}
-            {escena.tipo === 'imagen' && <Subtitulos subtitulos={subtitulos} />}
+            {escena.tipo === 'imagen' && <Subtitulos subtitulos={subtitulos} canal={canal} />}
           </Sequence>
         );
       })}
       <Musica pistas={musica} frames={musicaFrames} />
-      <Logo />
+      <Logo canal={canal} />
     </AbsoluteFill>
   );
 };

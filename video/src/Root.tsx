@@ -47,6 +47,7 @@ const musicaEjemplo = 'musica/musica.mp3';
 const imagenesEjemplo = ['01_b1d58d4be0', '02_4d90a342ea', '03_24ed4e3516'];
 const ejemploNarrado: PropsNarrado = {
   musica: [musicaEjemplo],
+  canal: 'entrelineas', // o 'lumi': logo y nombre del canal infantil
   animacion: 'zoom', // cámbialo a 'parallax' en el Studio para ver el efecto (sin mapa: cámara sin capas)
   escenas: [1, 2, 3].map((n) => ({
     tipo: 'imagen' as const,
@@ -70,6 +71,7 @@ export const RemotionRoot: React.FC = () => (
         imagenes: imagenesEjemplo.slice(0, 2).map((n) => ({imagen: `escenas/prueba-escultor/${n}.jpg`})),
         musica: musicaEjemplo,
         duracion: estilo.reel.duracion,
+        canal: 'entrelineas',
         animacion: 'zoom',
       }}
     />

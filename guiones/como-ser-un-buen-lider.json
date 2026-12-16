@@ -59,10 +59,10 @@
       ]
     },
     {
-      "texto": "Y tú, ¿a quién estás ayudando hoy a creer en sí mismo?",
+      "texto": "Y tú, ¿eres de dar órdenes o de dar confianza? Respóndeme con una palabra. Y sígueme para más Entre Líneas.",
       "prompt": "close-up of {Elena} looking into the camera with a warm gentle smile, soft warm sunrise light, golden glow",
       "planos": [
-        {"desde": "ayudando hoy", "prompt": "wide shot of {Elena} and {Diego} sitting on a wooden bench outside {Taller} at sunset, seen from behind, a finished wooden chair in front of them, soft warm golden light, gentle lens flare"}
+        {"desde": "Respóndeme con una palabra", "prompt": "wide shot of {Elena} and {Diego} sitting on a wooden bench outside {Taller} at sunset, seen from behind, a finished wooden chair in front of them, soft warm golden light, gentle lens flare"}
       ]
     }
   ]

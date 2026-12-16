@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {conVariable, esReel, etiquetasDe, leerPublicacion, problemasYoutube, segundosIso, tituloPara} from './redes.ts';
+import {conVariable, esReel, etiquetasDe, fechaProgramada, leerPublicacion, problemasYoutube, segundosIso, tituloPara} from './redes.ts';
 
 // Mismo formato que salida/<id>_<idioma>_publicacion.md (paso 6 de la skill crear-video), con CRLF de Windows.
 const md = `# Prueba (es)
@@ -70,4 +70,13 @@ test('segundosIso: duraciones de la API de YouTube', () => {
   assert.equal(segundosIso('PT1H'), 3600);
   assert.equal(segundosIso('P1DT2M'), 86520);
   assert.equal(segundosIso('raro'), 0);
+});
+
+test('fechaProgramada: hora local a ISO UTC, solo en el futuro y con formato fijo', () => {
+  const ahora = new Date('2026-12-16T01:00');
+  assert.equal(fechaProgramada('2026-12-16T09:00', ahora), new Date('2026-12-16T09:00').toISOString());
+  assert.throws(() => fechaProgramada('2026-12-16T01:10', ahora), /15 minutos/);
+  assert.throws(() => fechaProgramada('2026-12-15T09:00', ahora), /futuro/);
+  assert.throws(() => fechaProgramada('mañana 9am', ahora), /formato/);
+  assert.throws(() => fechaProgramada('2026-13-40T09:00', ahora), /no válida/);
 });

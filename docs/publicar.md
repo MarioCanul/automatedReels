@@ -5,6 +5,8 @@
 ```bash
 npm run publicar -- ../guiones/<guion>.json              # vista previa: qué se subiría y con qué texto
 npm run publicar -- ../guiones/<guion>.json --confirmar  # publica
+npm run publicar -- ../guiones/<guion>.json --confirmar --programar=2026-12-17T09:00 --orientacion=vertical
+                                                         # YouTube lo publica a esa hora local; solo el vertical; Facebook se omite
 npm run publicar -- --autorizar-youtube                  # una vez: permiso del canal de YouTube (subir y leer)
 npm run estadisticas                                     # vistas, me gusta y comentarios de cada video del canal
 ```

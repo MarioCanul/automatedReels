@@ -2,6 +2,8 @@
 // Uso: npm run publicar -- <guion.json>              muestra lo que subiría, sin publicar nada
 //      npm run publicar -- <guion.json> --confirmar  publica
 //      npm run publicar -- --autorizar-youtube       una vez: permiso del canal, se guarda en .env
+//      --programar=2026-12-17T09:00 (hora local): YouTube lo publica a esa hora; Facebook se omite
+//      --orientacion=vertical: solo esa versión del guion
 // Cada red sale del sufijo del MP4 (_yt…_fb). Lo publicado se anota en salida/<base>_publicado.json y no se repite.
 import {createHash, randomBytes} from 'node:crypto';
 import fs from 'node:fs';
@@ -12,7 +14,7 @@ import {esquemaGuion} from '../src/esquema.ts';
 import {nombreBase, orientacionesDe, type Orientacion} from './plan.ts';
 import {versionesDe} from './recursos.ts';
 import {duracionDe} from './revision.ts';
-import {conVariable, esReel, faltan, leerPublicacion, problemasYoutube, subirFacebook, subirYoutube, tituloPara, type Publicado} from './redes.ts';
+import {conVariable, esReel, faltan, fechaProgramada, leerPublicacion, problemasYoutube, subirFacebook, subirYoutube, tituloPara, type Publicado} from './redes.ts';
 
 const salida = path.resolve(import.meta.dirname, '..', '..', 'salida');
 const rutaEnv = path.resolve(import.meta.dirname, '..', '..', '.env');
@@ -69,8 +71,13 @@ const autorizarYoutube = async () => {
 const main = async () => {
   if (process.argv.includes('--autorizar-youtube')) return autorizarYoutube();
   const arg = process.argv[2];
-  if (!arg || arg.startsWith('--')) throw new Error('Uso: npm run publicar -- <guion.json> [--confirmar] | --autorizar-youtube');
+  if (!arg || arg.startsWith('--')) throw new Error('Uso: npm run publicar -- <guion.json> [--confirmar] [--programar=AAAA-MM-DDTHH:MM] [--orientacion=vertical|horizontal] | --autorizar-youtube');
   const confirmar = process.argv.includes('--confirmar');
+  const opcion = (nombre: string) => process.argv.find((a) => a.startsWith(`--${nombre}=`))?.split('=')[1];
+  const programar = opcion('programar');
+  const publicarEn = programar ? fechaProgramada(programar) : undefined;
+  const soloOrientacion = opcion('orientacion');
+  if (soloOrientacion && soloOrientacion !== 'vertical' && soloOrientacion !== 'horizontal') throw new Error('--orientacion=vertical o --orientacion=horizontal');
   const guion = esquemaGuion.parse(JSON.parse(fs.readFileSync(path.resolve(process.env.INIT_CWD ?? process.cwd(), arg), 'utf8')));
 
   const rutaMd = path.join(salida, `${guion.formato === 'reel' ? guion.prefijo : guion.id}_${guion.idioma}_publicacion.md`);
@@ -79,10 +86,11 @@ const main = async () => {
 
   const videos: {base: string; o: Orientacion}[] =
     guion.formato === 'reel' ? guion.items.map((_, i) => ({base: nombreBase(guion, 'vertical', i), o: 'vertical'})) : orientacionesDe(guion).map((o) => ({base: nombreBase(guion, o), o}));
+  const elegidos = soloOrientacion ? videos.filter((v) => v.o === soloOrientacion) : videos;
   const archivos = fs.existsSync(salida) ? fs.readdirSync(salida) : [];
   let errores = 0;
 
-  for (const {base, o} of videos) {
+  for (const {base, o} of elegidos) {
     const archivo = versionesDe(archivos, base)[0];
     if (!archivo) {
       console.log(`✗ ${base}: no hay MP4 en salida/ (renderiza primero)`);
@@ -111,6 +119,11 @@ const main = async () => {
         errores++;
         continue;
       }
+      if (publicarEn && red === 'facebook') {
+        // shortcut: Facebook no se programa; publicarlo ahora rompería la hora elegida. Súbelo aparte si hace falta.
+        console.log('  – Facebook: omitido, --programar solo programa YouTube');
+        continue;
+      }
       const sinCredenciales = faltan[red]();
       if (sinCredenciales.length) {
         console.log(`  – ${nombre}: omitido, faltan en .env ${sinCredenciales.join(', ')} (ver docs/publicar.md)`);
@@ -122,13 +135,13 @@ const main = async () => {
         console.log(
           typeof texto === 'string'
             ? `  ${nombre} (${reel ? 'reel' : 'video'}):\n${texto.replace(/^/gm, '    ')}`
-            : `  ${nombre}: «${texto.titulo}»\n${texto.descripcion.replace(/^/gm, '    ')}`,
+            : `  ${nombre}: «${texto.titulo}»${publicarEn ? ` (programado para ${new Date(publicarEn).toLocaleString('es-MX')})` : ''}\n${texto.descripcion.replace(/^/gm, '    ')}`,
         );
         continue;
       }
       try {
         process.stdout.write(`  ${nombre}: subiendo… `);
-        const hecho = typeof texto === 'string' ? await subirFacebook(path.join(salida, archivo), texto, reel) : await subirYoutube(path.join(salida, archivo), texto, guion.idioma, o);
+        const hecho = typeof texto === 'string' ? await subirFacebook(path.join(salida, archivo), texto, reel) : await subirYoutube(path.join(salida, archivo), texto, guion.idioma, o, publicarEn);
         registro[red] = hecho;
         fs.writeFileSync(rutaRegistro, JSON.stringify(registro, null, 2));
         console.log(`✓ ${hecho.url}${hecho.nota ? ` (${hecho.nota})` : ''}`);

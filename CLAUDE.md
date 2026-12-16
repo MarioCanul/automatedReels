@@ -29,7 +29,7 @@ npm run render -- ../guiones/<guion>.json --limpiar # borra de la caché las im�
 npm run render -- ../guiones/<guion>.json --revisar # revisa los MP4 ya existentes sin volver a renderizar
 npm run render -- ../guiones/<guion>.json --borrador # rápido a media resolución en salida/borrador/, sin revisión (estilo.borrador)
 npm run render -- ../guiones/prueba-estres.json --borrador # prueba de estrés de 15 s: tras cambiar estilo.ts o componentes
-npm run publicar -- ../guiones/<guion>.json [--confirmar] # sube a YouTube y Facebook (sin --confirmar, solo vista previa); configuración en docs/publicar.md
+npm run publicar -- ../guiones/<guion>.json [--confirmar] [--programar=AAAA-MM-DDTHH:MM] [--orientacion=vertical] # sube a YouTube y Facebook (sin --confirmar, solo vista previa; --programar: YouTube a esa hora local, sin Facebook); configuración en docs/publicar.md
 npm run estadisticas                              # vistas, likes y comentarios de cada video del canal de YouTube (permiso de --autorizar-youtube)
 npm run studio                                    # previsualizar
 npm run typecheck

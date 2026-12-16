@@ -45,6 +45,18 @@ export const segundosIso = (d: string) => {
   return m ? (+(m[1] ?? 0) * 24 + +(m[2] ?? 0)) * 3600 + +(m[3] ?? 0) * 60 + +(m[4] ?? 0) : 0;
 };
 
+/**
+ * Fecha de --programar ("2026-12-17T09:00", hora local de este equipo) en ISO UTC, como la pide YouTube en publishAt.
+ * Falla si no se entiende o si no es al menos 15 minutos en el futuro (YouTube rechaza fechas pasadas).
+ */
+export const fechaProgramada = (texto: string, ahora = new Date()): string => {
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(texto)) throw new Error(`--programar=${texto}: usa el formato AAAA-MM-DDTHH:MM, p. ej. 2026-12-17T09:00`);
+  const fecha = new Date(texto); // sin zona: hora local
+  if (Number.isNaN(fecha.getTime())) throw new Error(`--programar=${texto}: fecha no válida`);
+  if (fecha.getTime() - ahora.getTime() < 15 * 60_000) throw new Error(`--programar=${texto}: tiene que ser al menos 15 minutos en el futuro`);
+  return fecha.toISOString();
+};
+
 /** Pone CLAVE=valor en el texto de un .env: sustituye la línea si existe, si no la añade al final. */
 export const conVariable = (texto: string, clave: string, valor: string) => {
   const re = new RegExp(`^${clave}=.*$`, 'm');
@@ -74,7 +86,8 @@ export const tokenYoutube = async () => {
 };
 
 /** Subida reanudable de YouTube: crea el video con sus datos y luego envía el archivo. */
-export const subirYoutube = async (archivo: string, t: {titulo: string; descripcion: string}, idioma: string, o: Orientacion): Promise<Publicado> => {
+// `publicarEn` (ISO UTC, de fechaProgramada): sube el video privado y YouTube lo hace público a esa hora.
+export const subirYoutube = async (archivo: string, t: {titulo: string; descripcion: string}, idioma: string, o: Orientacion, publicarEn?: string): Promise<Publicado> => {
   const token = await tokenYoutube();
   const cfg = estilo.publicacion.youtube;
   const inicio = await fetch('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status', {
@@ -88,18 +101,30 @@ export const subirYoutube = async (archivo: string, t: {titulo: string; descripc
     body: JSON.stringify({
       snippet: {title: t.titulo, description: t.descripcion, tags: etiquetasDe(t.descripcion), categoryId: cfg.categoria, defaultLanguage: idioma, defaultAudioLanguage: idioma},
       // containsSyntheticMedia: el aviso de «contenido alterado o sintético» (imágenes y voz generadas)
-      status: {privacyStatus: cfg.privacidad, selfDeclaredMadeForKids: false, containsSyntheticMedia: true},
+      status: {
+        ...(publicarEn ? {privacyStatus: 'private', publishAt: publicarEn} : {privacyStatus: cfg.privacidad}),
+        selfDeclaredMadeForKids: false,
+        containsSyntheticMedia: true,
+      },
     }),
   });
   const sesion = inicio.headers.get('location');
   if (!inicio.ok || !sesion) throw await fallo('YouTube', 'inicio', inicio);
   const subida = await fetch(sesion, {method: 'PUT', headers: {Authorization: `Bearer ${token}`, 'Content-Type': 'video/mp4'}, body: await fs.openAsBlob(archivo)});
   if (!subida.ok) throw await fallo('YouTube', 'subida', subida);
-  const v = (await subida.json()) as {id: string; status?: {privacyStatus?: string}};
+  const v = (await subida.json()) as {id: string; status?: {privacyStatus?: string; publishAt?: string}};
+  const esperada = publicarEn ? 'private' : cfg.privacidad;
   return {
     url: o === 'vertical' ? `https://youtube.com/shorts/${v.id}` : `https://youtu.be/${v.id}`,
     fecha: new Date().toISOString(),
-    nota: v.status?.privacyStatus && v.status.privacyStatus !== cfg.privacidad ? `quedó como ${v.status.privacyStatus}` : undefined,
+    nota:
+      v.status?.privacyStatus && v.status.privacyStatus !== esperada
+        ? `quedó como ${v.status.privacyStatus}`
+        : publicarEn
+          ? v.status?.publishAt
+            ? `programado para ${new Date(v.status.publishAt).toLocaleString('es-MX')}`
+            : 'YouTube no confirmó la hora programada: revísala en YouTube Studio'
+          : undefined,
   };
 };
 

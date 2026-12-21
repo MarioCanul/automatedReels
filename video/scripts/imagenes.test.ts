@@ -134,6 +134,46 @@ test('tras un 403 de fal, el resto del render ya no lo llama', async () => {
   assert.equal(llamadasFal, 1);
 });
 
+// --- un solo proveedor por render y reintentos de fal ---
+(estilo.imagenes.reintentosFal as {esperaMs: number}).esperaMs = 0; // sin esperas reales en las pruebas
+
+test('tras la primera imagen el proveedor queda fijado: si falla, error en vez de mezclar estilos', async () => {
+  let falCaido = false;
+  const llamadas: string[] = [];
+  const fetchFalso = (async (url: string) => {
+    llamadas.push(url);
+    if (url.includes('fal.run')) return falCaido ? new Response('locked', {status: 403}) : Response.json({images: [{url: 'https://cdn/x.jpg'}]});
+    if (url.includes('cloudflare')) return Response.json({result: {image: Buffer.from('CF').toString('base64')}});
+    return new Response('FAL');
+  }) as typeof fetch;
+  const deps = {fetch: fetchFalso, env: credenciales, log: silencio, estado: {desactivados: new Set<string>()}};
+  assert.equal(await generarImagen('x', tamano, destino(), deps), 'fal');
+  falCaido = true;
+  const ruta = destino();
+  await assert.rejects(generarImagen('y', tamano, ruta, deps), /no se cambia de proveedor/);
+  assert.ok(!llamadas.some((u) => u.includes('cloudflare')));
+  assert.equal(fs.existsSync(ruta), false);
+});
+
+test('fal: reintenta un 5xx y un fallo de red; un 402 no se reintenta', async () => {
+  const respuestas: (() => Response)[] = [
+    () => new Response('caído', {status: 503}),
+    () => {
+      throw new TypeError('fetch failed');
+    },
+    () => Response.json({images: [{url: 'https://cdn/x.jpg'}]}),
+  ];
+  let llamadasFal = 0;
+  const fetchFalso = (async (url: string) => (url.includes('fal.run') ? respuestas[llamadasFal++]() : new Response('FAL'))) as typeof fetch;
+  assert.equal(await generarImagen('x', tamano, destino(), {fetch: fetchFalso, env: {FAL_KEY: 'k'}, log: silencio}), 'fal');
+  assert.equal(llamadasFal, 3);
+
+  let llamadas402 = 0;
+  const sinSaldo = (async () => (llamadas402++, new Response('Exhausted balance', {status: 402}))) as typeof fetch;
+  await assert.rejects(generarImagen('x', tamano, destino(), {fetch: sinSaldo, env: {FAL_KEY: 'k'}, log: silencio}));
+  assert.equal(llamadas402, 1);
+});
+
 test('profundidad: pide a fal el mapa de la imagen, lo guarda y luego lo reutiliza', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'prof-'));
   const imagen = path.join(dir, 'escena.jpg');

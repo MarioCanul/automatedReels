@@ -112,6 +112,9 @@ export const estilo = {
     proveedores: ['fal', 'cloudflare'], // orden de intento; si uno falla (cuota, saldo, sin key) se usa el siguiente
     costoFalPorImagen: 0.003, // USD por imagen de 1 MP (FLUX.1 schnell)
     reservaFal: 0.5, // USD: no usar fal si tras el render quedaría menos saldo que esto
+    // Errores pasajeros de fal (red, timeout, 429, 5xx): intentos en total, espera que se dobla en cada
+    // reintento y tiempo máximo de cada petición. Los de cuenta (401, 402, 403) no se reintentan.
+    reintentosFal: {intentos: 3, esperaMs: 2000, timeoutMs: 120_000},
   },
   narrado: {
     // historias y resúmenes

@@ -29,21 +29,34 @@ const exigirOk = async (r: Response, quien: string) => {
 // Errores que no se arreglan reintentando en el mismo render (credenciales, saldo, permisos).
 const ERRORES_DE_CUENTA = new Set([401, 402, 403]);
 
-const crearProveedores = (f: typeof fetch, env: Entorno): Record<string, Proveedor | null> => ({
+/** Petición a fal con tiempo máximo; reintenta los errores pasajeros (red, timeout, 429, 5xx) con espera creciente. */
+const pedirFal = async (f: typeof fetch, url: string, quien: string, log: (m: string) => void, init: RequestInit = {}) => {
+  const {intentos, esperaMs, timeoutMs} = estilo.imagenes.reintentosFal;
+  for (let i = 1; ; i++) {
+    try {
+      return await exigirOk(await f(url, {...init, signal: AbortSignal.timeout(timeoutMs)}), quien);
+    } catch (e) {
+      const pasajero = !(e instanceof ErrorHttp) || e.status === 429 || e.status >= 500;
+      if (!pasajero || i >= intentos) throw e;
+      const espera = esperaMs * 2 ** (i - 1);
+      log(`  [aviso] ${quien} falló (${(e instanceof Error ? e.message : String(e)).slice(0, 80)}); reintento ${i}/${intentos - 1} en ${espera / 1000} s`);
+      await new Promise((listo) => setTimeout(listo, espera));
+    }
+  }
+};
+
+const crearProveedores = (f: typeof fetch, env: Entorno, log: (m: string) => void): Record<string, Proveedor | null> => ({
   // FLUX.1 schnell en fal.ai (~$0.003 por megapíxel).
   fal: env.FAL_KEY
     ? async (prompt, ancho, alto, semilla) => {
-        const r = await exigirOk(
-          await f('https://fal.run/fal-ai/flux-1/schnell', {
-            method: 'POST',
-            headers: {Authorization: `Key ${env.FAL_KEY}`, 'Content-Type': 'application/json'},
-            body: JSON.stringify({prompt, image_size: {width: ancho, height: alto}, seed: semilla, num_images: 1, num_inference_steps: estilo.imagenes.pasos}),
-          }),
-          'fal',
-        );
+        const r = await pedirFal(f, 'https://fal.run/fal-ai/flux-1/schnell', 'fal', log, {
+          method: 'POST',
+          headers: {Authorization: `Key ${env.FAL_KEY}`, 'Content-Type': 'application/json'},
+          body: JSON.stringify({prompt, image_size: {width: ancho, height: alto}, seed: semilla, num_images: 1, num_inference_steps: estilo.imagenes.pasos}),
+        });
         const {images} = (await r.json()) as {images?: {url: string}[]};
         if (!images?.[0]?.url) throw new Error('fal no devolvió ninguna imagen');
-        const img = await exigirOk(await f(images[0].url), 'fal (descarga)');
+        const img = await pedirFal(f, images[0].url, 'fal (descarga)', log);
         return new Uint8Array(await img.arrayBuffer());
       }
     : null,
@@ -84,8 +97,13 @@ export const expandirPersonajes = (prompt: string, personajes: Record<string, st
     return descripcion;
   });
 
-/** Proveedores descartados durante un render (compartido entre todas sus imágenes). */
-export type EstadoProveedores = {desactivados: Set<string>};
+/**
+ * Estado de un render, compartido entre todas sus imágenes: proveedores descartados y el proveedor fijado
+ * (el primero que generó una imagen; los demás no se usan para no mezclar estilos en un video).
+ * shortcut: no se sabe de qué proveedor vienen las imágenes en caché de renders anteriores; si un render
+ * cae a Cloudflare con parte del video ya hecha con fal, se mezclan. Guardar el proveedor junto a la imagen si pasa.
+ */
+export type EstadoProveedores = {desactivados: Set<string>; fijado?: string};
 type Dependencias = {fetch?: typeof fetch; env?: Entorno; log?: (m: string) => void};
 
 /**
@@ -151,9 +169,9 @@ export const generarImagen = async (
   }: Dependencias & {estado?: EstadoProveedores; canal?: Canal} = {},
 ): Promise<string> => {
   if (fs.existsSync(destino)) return 'cache';
-  const disponibles = crearProveedores(f, env);
+  const disponibles = crearProveedores(f, env, log);
   const errores: string[] = [];
-  for (const nombre of estilo.imagenes.proveedores) {
+  for (const nombre of estado.fijado ? [estado.fijado] : estilo.imagenes.proveedores) {
     const proveedor = disponibles[nombre];
     if (!proveedor) {
       errores.push(`${nombre}: sin credenciales`);
@@ -167,14 +185,22 @@ export const generarImagen = async (
       const bytes = await proveedor(promptCompleto(prompt, canal), tamano.ancho, tamano.alto, estilo.imagenes.semilla);
       fs.mkdirSync(path.dirname(destino), {recursive: true});
       fs.writeFileSync(destino, bytes);
+      estado.fijado = nombre;
       return nombre;
     } catch (e) {
       const mensaje = e instanceof Error ? e.message : String(e);
       errores.push(`${nombre}: ${mensaje}`);
       const deCuenta = e instanceof ErrorHttp && ERRORES_DE_CUENTA.has(e.status);
       if (deCuenta) estado.desactivados.add(nombre);
+      if (estado.fijado) break;
       log(`  [aviso] ${nombre} falló (${mensaje.slice(0, 80)}); ${deCuenta ? 'desactivado en este render; ' : ''}probando el siguiente proveedor`);
     }
+  }
+  if (estado.fijado) {
+    throw new Error(
+      `${estado.fijado} no pudo generar la imagen y el resto del video ya salió de él: no se cambia de proveedor para no mezclar estilos. ` +
+        `Las imágenes hechas quedan en caché; vuelve a lanzar el render.\n  ${errores.join('\n  ')}`,
+    );
   }
   throw new Error(`Ningún proveedor pudo generar la imagen:\n  ${errores.join('\n  ')}`);
 };
@@ -211,17 +237,14 @@ export const generarProfundidad = async (
   if (!env.FAL_KEY || estado.desactivados.has('fal')) return null;
   try {
     const tipo = /\.png$/i.test(imagen) ? 'image/png' : 'image/jpeg';
-    const r = await exigirOk(
-      await f(`https://fal.run/${estilo.narrado.parallax.profundidad.modelo}`, {
-        method: 'POST',
-        headers: {Authorization: `Key ${env.FAL_KEY}`, 'Content-Type': 'application/json'},
-        body: JSON.stringify({image_url: `data:${tipo};base64,${fs.readFileSync(imagen).toString('base64')}`}),
-      }),
-      'fal (profundidad)',
-    );
+    const r = await pedirFal(f, `https://fal.run/${estilo.narrado.parallax.profundidad.modelo}`, 'fal (profundidad)', log, {
+      method: 'POST',
+      headers: {Authorization: `Key ${env.FAL_KEY}`, 'Content-Type': 'application/json'},
+      body: JSON.stringify({image_url: `data:${tipo};base64,${fs.readFileSync(imagen).toString('base64')}`}),
+    });
     const {image} = (await r.json()) as {image?: {url?: string}};
     if (!image?.url) throw new Error('fal no devolvió el mapa de profundidad');
-    const mapa = await exigirOk(await f(image.url), 'fal (descarga de profundidad)');
+    const mapa = await pedirFal(f, image.url, 'fal (descarga de profundidad)', log);
     fs.mkdirSync(path.dirname(destino), {recursive: true});
     fs.writeFileSync(destino, new Uint8Array(await mapa.arrayBuffer()));
     return 'fal';

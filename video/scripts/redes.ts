@@ -29,6 +29,13 @@ export const tituloPara = (titulo: string, o: Orientacion) => (o === 'horizontal
 /** Hashtags de la descripción como etiquetas de YouTube (sin #Shorts). */
 export const etiquetasDe = (texto: string) => [...new Set([...texto.matchAll(/#([\p{L}\p{N}_]+)/gu)].map((m) => m[1]))].filter((t) => t.toLowerCase() !== 'shorts');
 
+/** --reel=N (desde 1): solo ese reel del lote. Falla si no existe, para no publicar otro por error. */
+export const soloReel = <T>(reels: T[], n: string): T[] => {
+  const elegido = reels[Number(n) - 1];
+  if (!elegido) throw new Error(`--reel=${n}: usa un número del 1 al ${reels.length}`);
+  return [elegido];
+};
+
 /** Límites de YouTube que harían fallar la subida. */
 export const problemasYoutube = (t: Textos['youtube']): string[] => {
   if (!t) return ['falta la sección «## YouTube»'];

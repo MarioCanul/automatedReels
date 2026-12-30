@@ -2,6 +2,7 @@
   "formato": "historia",
   "idioma": "es",
   "id": "hecho-de-ellos",
+  "animacion": "parallax",
   "duracionObjetivo": 50,
   "musica": "musica/reflexion",
   "ambientacion": "a small Latin American town, colorful plastered houses, terracotta tiles, family homes full of plants and old wooden furniture",

@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {camaraDe, camaraContraluz} from '../src/animada/camaras.ts';
-import {decorados, type Accion, type LugarSilueta, type Toma} from '../src/animada/guion.ts';
+import {cortesTomas, decorados, type Accion, type LugarSilueta, type Toma} from '../src/animada/guion.ts';
 import {enPuente, ESCALON, marcas, MUELLE, ola, pisoDe, suelo, type Marca} from '../src/animada/mapa.ts';
 import {bocaDe, marchaDe, palmadasDe, posarToma, type Pose} from '../src/animada/poses.ts';
 import {CUBIERTA, CUBIERTA_BARCO, enFlota, posarContraluz, RAYOS} from '../src/animada/posesMar.ts';
@@ -156,14 +156,13 @@ test('guion animada: válido sin claves de imágenes, con 0 imágenes y 0 USD', 
   const plan = planificar('.', validarGuion(guion(), {dirPublic: '.', env: {}}).guion!);
   assert.deepEqual(plan.imagenes, [{orientacion: 'vertical', total: 0, nuevas: 0, enCache: 0}]);
   assert.equal(plan.costeImagenes, 0);
-  assert.equal(plan.clips, undefined);
 });
 
 test('guion animada: errores antes de renderizar', () => {
   const campos = (datos: unknown) => errores(datos).map((p) => p.campo);
   assert.deepEqual(campos(guion({}, {tomas: undefined, prompt: 'a fox'})).slice(0, 1), ['escenas.0']); // sin tomas
   assert.deepEqual(campos(guion({}, {prompt: undefined, imagen: 'x.jpg'})).includes('escenas.0'), true); // tomas e imagen a la vez
-  assert.deepEqual(campos(guion({animacion: 'zoom'})), ['escenas.0.tomas']); // tomas en otro modo
+  assert.deepEqual(campos(guion({animacion: 'parallax'})), ['escenas.0.tomas']); // tomas en otro modo
   assert.deepEqual(campos(guion({}, {tomas: [zorrito({}), {...zorrito({}), desde: 'el dragón'}]})), ['escenas.0.tomas.1.desde']); // no está en el texto
   assert.equal(validarGuion(guion({}, {tomas: [zorrito({}), zorrito({})]}), {dirPublic: '.'}).guion, null); // segunda toma sin desde
   assert.equal(validarGuion(guion({}, {tomas: [zorrito({hace: 'volar', hasta: 'puente'})]}), {dirPublic: '.'}).guion, null); // Zorrito no vuela
@@ -172,8 +171,30 @@ test('guion animada: errores antes de renderizar', () => {
   assert.deepEqual(errores(guion({}, {tomas: [acompanado]})), []);
   assert.equal(validarGuion(guion({}, {tomas: [zorrito({hace: 'caminar'})]}), {dirPublic: '.'}).guion, null); // caminar sin destino
   assert.equal(validarGuion(guion({}, {tomas: [{...zorrito({}), enfoca: 'Lumi'}]}), {dirPublic: '.'}).guion, null); // enfoca a quien no está
-  const reel = {formato: 'reel', idioma: 'es', prefijo: 'x', musica: '.', animacion: 'animada', items: [{texto: 'Hola.', prompts: ['a']}]};
-  assert.equal(validarGuion(reel, {dirPublic: '.'}).guion, null); // los reels no se animan así
+});
+
+test('reel animado: por defecto, sin imágenes ni claves; las tomas se reparten el tiempo a partes iguales', () => {
+  const reel = (item: object, cambios: object = {}) => ({formato: 'reel', idioma: 'es', prefijo: 'x', musica: '.', items: [{texto: 'Hola.', ...item}], ...cambios});
+  const dos = reel({tomas: [zorrito({}), zorrito({hace: 'asustarse'})]});
+  assert.deepEqual(errores(dos), []);
+  const plan = planificar('.', validarGuion(dos, {dirPublic: '.', env: {}}).guion!);
+  assert.deepEqual([plan.imagenes[0].total, plan.costeImagenes], [0, 0]);
+  assert.deepEqual(cortesTomas([zorrito({}), zorrito({}), zorrito({})], [], 30, 300), [0, 100, 200, 300]);
+  const campos = (datos: unknown) => errores(datos).map((p) => p.campo);
+  assert.deepEqual(campos(reel({prompts: ['a fox']})), ['items.0']); // imágenes sin pedir parallax
+  assert.deepEqual(campos(reel({tomas: [zorrito({})], prompts: ['a fox']})), ['items.0']); // las dos cosas
+  assert.ok(campos(reel({tomas: [zorrito({})]}, {animacion: 'parallax'})).includes('items.0.tomas'));
+  assert.equal(validarGuion(reel({tomas: [zorrito({}), {...zorrito({}), desde: 'Hola'}]}), {dirPublic: '.'}).guion, null); // sin voz no hay `desde`
+  assert.equal(validarGuion(reel({}), {dirPublic: '.'}).guion, null); // ni tomas ni imágenes
+});
+
+test('resumen animado: por defecto, con portada y tarjetas sin tomas', () => {
+  const {escenas} = guion();
+  const resumen = (escena: object) => ({formato: 'resumen', idioma: 'es', id: 'x', musica: '.', libro: {titulo: 'a', autor: 'b', intro: 'c'}, capitulos: [{titulo: 'd', escenas: [escena]}]});
+  assert.deepEqual(errores(resumen(escenas[0])), []);
+  const plan = planificar('.', validarGuion(resumen(escenas[0]), {dirPublic: '.', env: {}}).guion!);
+  assert.deepEqual([plan.escenas, plan.imagenes[0].total], [3, 0]);
+  assert.deepEqual(errores(resumen({texto: escenas[0].texto, prompt: 'a fox'})).map((p) => p.campo), ['capitulos.0.escenas.0', '']); // y sin proveedor
 });
 
 // --- el mar -------------------------------------------------------------------------------------------------------------

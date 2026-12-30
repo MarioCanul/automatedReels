@@ -2,6 +2,7 @@
   "formato": "historia",
   "idioma": "en",
   "id": "prueba-escultor",
+  "animacion": "parallax",
   "duracionObjetivo": 18,
   "ambientacion": "an ancient Mediterranean fishing village by the sea, whitewashed stone houses, olive trees, marble quarries on the cliffs",
   "personajes": {

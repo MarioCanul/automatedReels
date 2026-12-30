@@ -2,6 +2,7 @@
   "formato": "resumen",
   "idioma": "es",
   "id": "prueba-resumen",
+  "animacion": "parallax",
   "orientaciones": [
     "vertical",
     "horizontal"

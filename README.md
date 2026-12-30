@@ -2,9 +2,11 @@
 
 Fábrica de videos para redes sociales con un **estilo único**. Desde un guion JSON genera:
 
-- **Reels de frase** (9:16): 2–3 imágenes IA que transmiten la sensación de la frase, con cortes secos y zoom o parallax, música, frase con contorno y sombra, logo. Un MP4 por frase.
-- **Historias narradas** (9:16 y/o 16:9): imágenes por escena con efecto Ken Burns o parallax 2.5D, voz, subtítulos palabra por palabra y música de fondo.
+- **Reels de frase** (9:16): 2–3 tomas que transmiten la sensación de la frase, con cortes secos, música, frase con contorno y sombra, logo. Un MP4 por frase.
+- **Historias narradas** (9:16 y/o 16:9): voz, subtítulos palabra por palabra y música de fondo.
 - **Resúmenes de libros** (9:16 y/o 16:9): lo mismo que las historias, más portada y tarjetas de capítulo.
+
+Los tres son **animados** por defecto (personajes y escenario 3D hechos en código, sin imágenes que pagar); con `"animacion": "parallax"` usan imágenes IA en 2.5D.
 
 Campos de cada guion, duración, música y configuración global: [docs/tipos-de-video.md](docs/tipos-de-video.md).
 
@@ -44,7 +46,7 @@ Copia `.env.example` como `.env` (está en `.gitignore`; `npm run render` y `npm
 | `ANTHROPIC_API_KEY` | Opcional: revisión visual de cada video con Claude (o `ant auth login`) |
 | `YOUTUBE_*`, `FACEBOOK_*` | Publicación: ver [docs/publicar.md](docs/publicar.md) |
 
-Hace falta al menos un proveedor de imágenes. Sin `FAL_KEY`, el parallax mueve la cámara sin separar capas.
+Los videos animados no usan imágenes. Para los de parallax hace falta al menos un proveedor. Sin `FAL_KEY`, el parallax mueve la cámara sin separar capas.
 
 ## Uso
 

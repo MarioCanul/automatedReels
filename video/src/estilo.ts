@@ -42,8 +42,6 @@ export const estilo = {
       },
       // Parallax: px del disco de desenfoque del fondo en lo más lejano (sobre 1080 de lado corto; 0 = sin desenfoque)
       desenfoque: 10,
-      // Clips de video ("animacion": "video"): se añade al prompt de cada clip, tras el movimiento del plano
-      movimiento: 'Subtle natural realistic motion, lifelike expressions and gestures, slow gentle cinematic camera push-in.',
       // Variables de .env de ese canal: cliente y secreto de su proyecto de Google Cloud, y token, el permiso que
       // guarda npm run publicar -- --autorizar-youtube --canal=<canal>.
       youtube: {categoria: '27', paraNinos: false, cliente: 'YOUTUBE_CLIENT_ID', secreto: 'YOUTUBE_CLIENT_SECRET', token: 'YOUTUBE_REFRESH_TOKEN'}, // 27 = Educación
@@ -65,7 +63,6 @@ export const estilo = {
       },
       // sin desenfoque: en una ilustración plana el mapa de profundidad falla y emborrona líneas que van delante
       desenfoque: 0,
-      movimiento: 'Gentle storybook animation, soft slow friendly movements, calm mood, slow gentle camera push-in.',
       // su propio proyecto de Google Cloud (otra cuenta), así que su propio cliente; 1 = Cine y animación
       youtube: {categoria: '1', paraNinos: true, cliente: 'YOUTUBE_CLIENT_ID_LUMI', secreto: 'YOUTUBE_CLIENT_SECRET_LUMI', token: 'YOUTUBE_REFRESH_TOKEN_LUMI'},
       facebook: {pagina: 'FACEBOOK_PAGE_ID_LUMI', token: 'FACEBOOK_PAGE_TOKEN_LUMI'},
@@ -123,29 +120,15 @@ export const estilo = {
     // reintento y tiempo máximo de cada petición. Los de cuenta (401, 402, 403) no se reintentan.
     reintentosFal: {intentos: 3, esperaMs: 2000, timeoutMs: 120_000},
   },
-  // Clips de video IA ("animacion": "video"): cada imagen, ya generada, se anima en fal con la duración de su plano.
-  clips: {
-    modelo: 'fal-ai/kling-video/v2.6/pro/image-to-video', // Kling 2.6 Pro: sin semilla, sin audio, encuadre de la imagen
-    duraciones: [5, 10] as const, // segundos que admite el modelo: se pide la menor que cubre el plano
-    costoPorSegundo: 0.07, // USD sin audio
-    negativo: 'blur, distortion, deformed hands, extra fingers, morphing faces, warping, flickering, low quality',
-    concurrencia: 2, // clips generándose a la vez en la cola de fal
-    sondeoMs: 5000, // cada cuánto se pregunta a la cola si el clip está listo
-    esperaMaxMin: 15, // minutos máximos de un clip en la cola
-    maxUsd: 3, // si los clips nuevos de un render cuestan más, hay que relanzarlo con --aceptar-coste
-    minPlanoSegundos: 3.5, // un plano más corto paga igual un clip de 5 s: aviso
-    ralentiMin: 0.8, // un plano de más de 10 s ralentiza su clip; por debajo de esta velocidad, aviso
-  },
   narrado: {
     // historias y resúmenes
     // archivo o carpeta (relativa a public/): de una carpeta se encadenan sus pistas, rotadas según el id
     musica: 'musica',
     volumenMusica: 0.12, // la música queda por debajo de la voz
-    zoom: 0.12, // Ken Burns: acercamiento total durante cada escena
-    // Cómo se mueve cada imagen: 'zoom' (Ken Burns) o 'parallax' (2.5D: la cámara se desplaza y el
-    // primer plano se mueve más que el fondo, según un mapa de profundidad) o 'video' (cada imagen se anima
-    // con IA: ver clips; cuesta mucho más). El guion puede elegirlo.
-    animacion: 'zoom' as 'zoom' | 'parallax' | 'video',
+    zoom: 0.12, // acercamiento total durante cada escena si el navegador no tiene WebGL2 (respaldo del parallax)
+    // 'animada' (personajes y escenario 3D, sin imágenes) o 'parallax' (imágenes en 2.5D: la cámara se desplaza y el
+    // primer plano se mueve más que el fondo, según un mapa de profundidad). El guion puede elegirlo.
+    animacion: 'animada' as 'animada' | 'parallax',
     parallax: {
       // Por capas: la persona u objeto cercano y el fondo se mueven cada uno de una pieza (sin estirar caras
       // ni manos); solo la franja del fondo que rodea al primer plano se estira un poco.
@@ -302,8 +285,9 @@ export const estilo = {
   reel: {
     // archivo o carpeta: de una carpeta, cada item del lote toma el siguiente archivo
     musica: 'musica',
-    duracion: 10, // segundos de cada reel, repartidos a partes iguales entre sus imágenes (corte seco)
-    animacion: 'zoom' as 'zoom' | 'parallax' | 'video', // movimiento de las imágenes; el guion puede elegir
+    duracion: 10, // segundos de cada reel, repartidos a partes iguales entre sus tomas o imágenes (corte seco)
+    animacion: 'animada' as 'animada' | 'parallax', // como en narrado; el guion puede elegirlo
+    bajaEscena: 0.25, // animada: fracción del alto que baja la escena, para que la frase del centro no tape a los personajes
   },
   // Validación del guion y revisión automática de cada video (no cambia cómo se ven: solo qué se avisa).
   revision: {
@@ -325,7 +309,7 @@ export const estilo = {
     video: {
       lufs: 1, // ± LU respecto a estilo.audio.lufs
       negroSegundos: 0.5, // tramo negro (más largo que el fundido de entrada)
-      congeladoSegundos: 3, // imagen sin movimiento (el zoom Ken Burns siempre mueve algo)
+      congeladoSegundos: 3, // imagen sin movimiento (el parallax y la animada siempre mueven algo)
       silencioSegundos: 2, // silencio (la pausa entre escenas es de 0,4 s)
     },
     // Revisión visual con Claude de hojas de contactos (se omite sin ANTHROPIC_API_KEY ni `ant auth login`).

@@ -1,6 +1,6 @@
 ---
 name: crear-video
-description: Crea reels de frase, historias narradas o resúmenes de libros en MisReels con el estilo único del proyecto. Úsala cuando el usuario pida un video, reel, short, historia, cuento, resumen de un libro, o imágenes de escena para un video, en español o inglés.
+description: Crea reels de frase, historias narradas o resúmenes de libros en MisReels con el estilo único del proyecto. Úsala cuando el usuario pida un video, video animado, reel, short, historia, cuento, resumen de un libro, o imágenes de escena para un video, en español o inglés.
 ---
 
 # Crear un video en MisReels
@@ -11,7 +11,7 @@ Todo video se describe con **un guion JSON en `guiones/<canal>/`** y se renderiz
 
 ## Reglas que no se rompen
 
-- **No editar** `video/src/estilo.ts` ni los componentes para un video concreto. Si el usuario quiere cambiar el estilo, es un cambio global y debe pedirlo explícitamente.
+- **No editar** `video/src/estilo.ts` ni los componentes para un video concreto. Si el usuario quiere cambiar el estilo, es un cambio global y debe pedirlo explícitamente. Excepción: dibujar en `video/src/animada/` un personaje, lugar o gesto nuevo que el usuario haya elegido añadir.
 - **Los prompts de imagen describen solo el contenido** (quién, qué hace, dónde, momento del día, encuadre). El estilo artístico lo añade el código (`estilo.imagenes.prefijo/sufijo`). No escribas "cartoon", "comic", "realistic", "anime", "oil painting", nombres de artistas, de estudios ni de obras: romperían la uniformidad.
 - Prompts **en inglés** (los modelos FLUX los siguen mejor), aunque la narración sea en español.
 - Nada de texto dentro de las imágenes: no pidas carteles, letreros ni títulos.
@@ -21,19 +21,21 @@ Todo video se describe con **un guion JSON en `guiones/<canal>/`** y se renderiz
 
 0. **Pregunta primero para qué canal es**, antes de cualquier otra cosa (tema, formato, guion o gasto): con la herramienta de preguntas (AskUserQuestion), una pregunta «¿Para qué canal es el video?» con una opción por canal de `estilo.canales`: **Entre Líneas** (filosofía práctica para adultos) y **Cuentos de Lumi** (cuentos infantiles, hecho para niños). No la saltes por el tema: un cuento puede ir en cualquiera de los dos. Solo omítela si el usuario ya nombró el canal en su mensaje («un cuento para Lumi», «para Entre Líneas»). El canal decide la guía, el estilo, las carpetas (`guiones/<canal>/`, `salida/<canal>/`) y la cuenta donde se publica.
    **Lee la guía del canal** antes de proponer tema, gancho o cierre, y otra vez al escribir los textos de publicación: [references/canal.md](references/canal.md) para Entre Líneas (por defecto) o [references/canal-lumi.md](references/canal-lumi.md) para el canal infantil Cuentos de Lumi. Un video de Lumi lleva `"canal": "lumi"` en el guion: así toma su logo, voz, estilo de imagen y cuenta de YouTube (`estilo.canales`); sin ese campo, es de Entre Líneas.
-1. **Aclara** lo mínimo: formato (`reel`, `historia`, `resumen`), tema o libro, idiomas (`es`, `en` o ambos), **duración** (historias y resúmenes), **tono** (para elegir la música), las orientaciones (`vertical`, `horizontal`) y la **animación** de las imágenes (ver «Animación»; también en los reels). Si el usuario no da duración, propón una (1 min para historias cortas, 3–5 min para resúmenes).
+1. **Aclara** lo mínimo: formato (`reel`, `historia`, `resumen`), tema o libro, idiomas (`es`, `en` o ambos), **duración** (historias y resúmenes), **tono** (para elegir la música), y las orientaciones (`vertical`, `horizontal`). La **animación** no se pregunta: todo sale animado, salvo que el usuario pida imágenes (ver «Animación»). Si el usuario no da duración, propón una (1 min para historias cortas, 3–5 min para resúmenes).
    **Pregunta siempre cómo cierra el video**, también en los reels:
    - **Reflexión**: una pregunta o idea dirigida al espectador («¿estás viviendo tu vida, o la que otros esperan de ti?»).
    - **Enseñanza**: lo que el libro o la historia quiere enseñar, dicho con claridad.
    - **Sin cierre**: termina con el final de la historia.
 
    En un reel (1–3 frases, ~10 s) el cierre ocupa casi todo el texto: tiene que entenderse sin conocer la historia. Nombra el libro o el personaje solo si la frase se sostiene sola; si lo que el usuario quiere es contar la historia, propón una historia corta en lugar del reel. En historias y resúmenes, el cierre es la última escena (o el último capítulo) y cuenta en la duración.
-2. **Prepara la ficha visual y el storyboard** ([references/prompts.md](references/prompts.md)) antes de escribir un solo prompt: personajes, lugares y, en cada escena, sus momentos visuales (planos), con su tipo de plano y la luz de su emoción.
-3. **Escribe el guion** en `guiones/<canal>/<id>.json` (y `guiones/<canal>/<id>-en.json` con el **mismo `id`** si va en inglés: así se reutilizan las imágenes ya generadas). Enséñaselo al usuario y espera su aprobación antes de renderizar, porque las imágenes cuestan dinero.
+2. **Prepara lo visual** antes de escribir el guion:
+   - **Animada** (por defecto en los tres formatos): lee [references/animada.md](references/animada.md) y comprueba que sus personajes, lugares y gestos ya están dibujados; si falta alguno, deja elegir al usuario entre adaptar el video, dibujarlo o hacerlo en parallax.
+   - **Parallax** (imágenes, si el usuario lo pide): ficha visual y storyboard de [references/prompts.md](references/prompts.md) antes de escribir un solo prompt: personajes, lugares y, en cada escena, sus momentos visuales (planos), con su tipo de plano y la luz de su emoción.
+3. **Escribe el guion** en `guiones/<canal>/<id>.json` (y `guiones/<canal>/<id>-en.json` con el **mismo `id`** si va en inglés: así se reutilizan las imágenes ya generadas). Enséñaselo al usuario y espera su aprobación antes de renderizar: en parallax las imágenes cuestan dinero y en la animada cada cambio obliga a repetir el borrador.
 4. **Estima y renderiza** desde `video/`:
    - Primero `npm run render -- ../guiones/<canal>/<id>.json --estimar`: valida el guion (✗ error bloquea, ⚠ aviso, ℹ info, cada uno con su campo y una sugerencia: corrige los ✗ y los ⚠ de prompts antes de seguir) e imprime la duración estimada y las imágenes por generar con su coste, sin gastar nada. Si sale un ⚠ (más de un 15 % fuera del objetivo), ajusta el texto y repite.
-   - Luego `--solo-imagenes`: genera las imágenes que falten y deja un mosaico por orientación en `salida/revision/<id>_<orientacion>.jpg` (el orden de escenas sale en la consola). Ábrelo y revisa personajes, estilo y texto raro **antes** de gastar en voz y render; si una imagen falla, cambia solo su `prompt` y repite.
-   - Si el usuario quiere ver el ritmo antes del render final, `--borrador`: video a media resolución en `salida/borrador/<base>.mp4` en segundos, con voz y música mezcladas, sin sufijo ni revisión. Tras generar la voz, el render avisa (⚠) de los planos que se ven menos de 1 s con los tiempos reales: aleja su `desde` o alarga ese tramo del texto.
+   - En parallax, luego `--solo-imagenes`: genera las imágenes que falten y deja un mosaico por orientación en `salida/revision/<id>_<orientacion>.jpg` (el orden de escenas sale en la consola). Ábrelo y revisa personajes, estilo y texto raro **antes** de gastar en voz y render; si una imagen falla, cambia solo su `prompt` y repite.
+   - `--borrador` (siempre en la animada; en parallax, si el usuario quiere ver el ritmo antes del render final): video a media resolución en `salida/borrador/<base>.mp4` en segundos, con voz y música mezcladas, sin sufijo ni revisión. Tras generar la voz, el render avisa (⚠) de los planos que se ven menos de 1 s con los tiempos reales: aleja su `desde` o alarga ese tramo del texto.
    - Por último, el mismo comando sin opciones. Las imágenes ya están en caché (no se pagan dos veces) y la voz solo se regenera en las escenas cuyo texto cambió. `--estimar` y el render dicen en qué plataformas cabe cada orientación, y el MP4 sale con ese sufijo (ver «Nombres de salida»).
    - Tras cambiar prompts varias veces, `--limpiar` borra de la caché las imágenes que ya no usa ningún guion con ese `id`.
 5. **Revisa** antes de entregar. El render ya revisa cada video y lo resume en la consola: imágenes negras, vacías o repetidas (antes de la voz), subtítulos demasiado largos, formato, duración, volumen, tramos negros, imagen congelada, silencios y, con credenciales de Claude, una revisión visual de las hojas de contactos. Lee `salida/revision/<base>.json` y abre sus hojas (`<base>_hoja_NN.jpg`, un fotograma cada ~8 s): comprueba que los subtítulos no tapen nada importante, los cortes entre escenas y las tarjetas. Si una imagen falla, cambia solo su `prompt` y vuelve a renderizar; para revisar MP4 ya hechos sin renderizar, `--revisar`. El ritmo, la pronunciación y la mezcla solo se juzgan **en movimiento y con sonido**: pide al usuario que vea el video en el teléfono (subtítulos tapados por la app, nombres mal pronunciados, música que satura en altavoces pequeños).
@@ -64,9 +66,20 @@ Ejemplos: un reel → `estoicismo_01_yt_tt_ig_fb.mp4`; un resumen de 2:30 → `<
 ## Formatos
 
 ### Reel de frase (`formato: "reel"`)
+**Animado** (por defecto): cada frase lleva `tomas`, sin `desde` (no hay voz: se reparten la duración a partes iguales).
+```json
+{"formato": "reel", "idioma": "es", "prefijo": "estoicismo", "musica": "musica/calma", "duracion": 10,
+ "items": [
+   {"texto": "No puedes controlar la tormenta, pero sí cómo navegas.",
+    "tomas": [
+      {"lugar": "tormenta", "plano": "general", "enfoca": "Barco", "acciones": [{"quien": "Barco", "hace": "flotar", "en": "altaMar"}]},
+      {"lugar": "amanecer", "plano": "general", "enfoca": "Barca", "acciones": [{"quien": "Barca", "hace": "navegar", "en": "altaMar", "hasta": "haciaElSol"}, {"quien": "Zenon", "hace": "contemplar", "en": "altaMar"}]}]}
+ ]}
+```
+**Con imágenes** (`"animacion": "parallax"`): cada frase lleva `prompts`.
 ```json
 {"formato": "reel", "idioma": "es", "prefijo": "estoicismo", "musica": "musica/calma",
- "duracion": 10, "animacion": "zoom",
+ "duracion": 10, "animacion": "parallax",
  "ambientacion": "a quiet coastal town today, soft natural light",
  "personajes": {"Elena": "a woman in her thirties, long dark curly hair, olive green raincoat"},
  "items": [
@@ -74,13 +87,16 @@ Ejemplos: un reel → `estoicismo_01_yt_tt_ig_fb.mp4`; un resumen de 2:30 → `<
    {"texto": "...", "prompts": ["...", "...", "..."], "musica": "musica/inspiradora/pista.mp3"}
  ]}
 ```
-Un MP4 por item: `salida/<prefijo>_NN_<plataformas>.mp4`, de `duracion` segundos (por defecto `estilo.reel.duracion`, 10). Sin voz: la frase sobre **2 o 3 imágenes generadas** (`prompts`, de 1 a 4) que se reparten el tiempo con cortes secos. Las imágenes cuentan la **sensación** de la frase con una escena concreta (ver «Ideas abstractas» en [references/prompts.md](references/prompts.md)), no la ilustran palabra por palabra. `animacion` es `zoom` (por defecto), `parallax` o `video` (ver «Animación»), para todo el lote.
+Un MP4 por item: `salida/<prefijo>_NN_<plataformas>.mp4`, de `duracion` segundos (por defecto `estilo.reel.duracion`, 10). Sin voz: la frase sobre **2 o 3 tomas o imágenes** (`tomas` o `prompts`, de 1 a 4) que se reparten el tiempo con cortes secos. Lo que se ve cuenta la **sensación** de la frase con una escena concreta (ver «Ideas abstractas» en [references/prompts.md](references/prompts.md)), no la ilustran palabra por palabra.
 
 - **Textos cortos**: 1 a 3 frases breves (hasta ~25 palabras). Una frase larga tapa la imagen y no se alcanza a leer en 10 s.
-- **El centro, libre para el texto**: la frase va centrada; el sujeto, en el tercio inferior o a un lado, con cielo, pared o espacio vacío arriba y al centro (ver «Reels» en [references/prompts.md](references/prompts.md)).
+- **El centro, libre para el texto**: la frase va centrada. En la animada la escena ya baja sola en el cuadro: usa `general`, porque en un plano más corto la frase cae sobre la cara. Con imágenes, el sujeto, en el tercio inferior o a un lado, con cielo, pared o espacio vacío arriba y al centro (ver «Reels» en [references/prompts.md](references/prompts.md)).
 - Con una carpeta de música, cada item toma la siguiente pista, así el lote no repite; un item puede fijar la suya.
 
 ### Historia (`formato: "historia"`)
+**Animada** (por defecto): cada escena lleva `texto` y `tomas`, sin imágenes. Ejemplo y campos en [references/animada.md](references/animada.md).
+
+**Con imágenes** (`"animacion": "parallax"`):
 ```json
 {
   "formato": "historia", "idioma": "es", "id": "el-ultimo-soldado",
@@ -102,31 +118,26 @@ Un MP4 por item: `salida/<prefijo>_NN_<plataformas>.mp4`, de `duracion` segundos
 `orientaciones` es opcional (por defecto `["vertical"]`). Salida: `salida/<id>_<idioma>_<plataformas>.mp4` y, en horizontal, `salida/<id>_<idioma>_horizontal_<plataformas>.mp4`. El número de escenas sale de la duración (ver «Duración»); de 1 a 3 frases de narración por escena.
 
 ### Resumen de libro (`formato: "resumen"`)
+Las escenas de cada capítulo son como las de la historia: con `tomas` (animado, por defecto) o, con `"animacion": "parallax"`, con `prompt`. La portada y las tarjetas son iguales en los dos.
 ```json
 {
   "formato": "resumen", "idioma": "es", "id": "habitos-atomicos",
   "orientaciones": ["vertical", "horizontal"],
   "duracionObjetivo": 240, "musica": "musica/inspiradora",
-  "ambientacion": "...",
   "libro": {"titulo": "...", "autor": "...", "portada": "escenas/habitos-atomicos/portada.jpg", "intro": "..."},
-  "capitulos": [{"titulo": "...", "escenas": [{"texto": "...", "prompt": "..."}]}]
+  "capitulos": [{"titulo": "...", "escenas": [{"texto": "...", "tomas": [{"lugar": "portico", "plano": "general", "enfoca": "Zenon", "acciones": [{"quien": "Zenon", "hace": "hablar", "en": "columnata"}]}]}]}]
 }
 ```
 Antes de cada capítulo se añade sola una tarjeta ("Capítulo N" + título) que la voz lee. `portada` es opcional: es una imagen que aporta el usuario, colocada en `video/public/`. Salida: `salida/<id>_<idioma>_<orientacion>_<plataformas>.mp4`. De 3 a 7 capítulos, de 2 a 5 escenas por capítulo (ajústalo a la duración). Resume las ideas con tus palabras: no copies párrafos del libro.
 
-Una escena puede llevar `imagen` (ruta en `video/public/`) en lugar de `prompt`.
+En parallax, una escena puede llevar `imagen` (ruta en `video/public/`) en lugar de `prompt`.
 
 ## Animación
 
-Historias, resúmenes y reels aceptan `"animacion"`:
+Solo hay dos modos, y los dos valen para reels, historias y resúmenes:
 
-- `"zoom"` (por defecto): acercamiento lento (Ken Burns).
-- `"parallax"`: efecto 2.5D por capas. La cámara se desplaza y el primer plano (la persona) se mueve contra el fondo, cada uno de una pieza, sin deformar caras ni manos. Usa un mapa de profundidad de cada imagen (Depth Anything en fal, ~0.001 USD por imagen, en caché); sin `FAL_KEY` la cámara se mueve sin capas. La trayectoria cambia en cada plano (derecha, acercar, izquierda, subir). Funciona mejor con prompts que separan primer plano y fondo (`medium shot` con el personaje delante y el lugar detrás, o `wide shot` con capas de paisaje). El corte entre capas sigue la silueta; para que no se rasguen caras ni objetos, sigue las reglas de parallax de [references/prompts.md](references/prompts.md) (nada entre la cámara y el sujeto, lo que sostiene pegado al cuerpo). Al revisar un video con parallax, mira los fotogramas de los planos con caras y luces cerca del borde del sujeto.
-- `"video"`: **cada imagen se anima con IA** (Kling 2.6 Pro en fal, `estilo.clips`): los personajes se mueven de verdad. Las imágenes se generan igual que siempre y luego cada una pasa a un clip con la duración real de su plano (se mide con la voz). Es **mucho más caro**: lo usa solo si el usuario pide un video animado.
-  - Kling solo da clips de **5 o 10 s** (0.07 USD por segundo): un plano de 2 s paga 5 s. En modo video, **planos de 3,5 a 10 s**: una escena de ~9 s lleva 1 o 2 planos, no 4. Validar y el render avisan de los que pagarían de más o se ralentizarían.
-  - Cada escena y cada plano aceptan `"movimiento"` (en inglés): **qué se mueve**, con verbos y cámara, sin volver a describir la imagen. Ej.: `"she slowly turns her head toward the window and smiles, gentle camera push-in"`. Sin él se usa el prompt de imagen; el canal añade su tono de movimiento. Una acción por plano y física sencilla: gestos, miradas, pelo o ropa con viento, alguien que camina o levanta algo. Evita peleas, manos manipulando objetos pequeños o muchas personas moviéndose a la vez: es donde el modelo deforma.
-  - Coste: **una sola orientación** salvo que el usuario pida las dos (cada orientación tiene sus imágenes y sus clips). Historia de 1 min ≈ 12 clips de 5 s ≈ **4.20 USD**; de 3 min ≈ 13 USD. Si los clips nuevos pasan de `estilo.clips.maxUsd` (3 USD), el render para y hay que relanzarlo con `--aceptar-coste`: confirma el gasto con el usuario antes (dale la cifra de `--estimar`).
-  - Los clips se guardan junto a las imágenes (`escenas/<id>/NN_<hash>.mp4`) y no se vuelven a pagar mientras no cambien la imagen, el `movimiento` o la duración; `--limpiar` no los borra. Si un clip falla, ese plano queda como imagen con zoom (⚠ en el render).
+- **`"animada"`** (por defecto): personajes y escenario 3D dibujados en código que se mueven de verdad, con sus propios sonidos y sin coste en fal. Cada escena (o frase de un reel) necesita `tomas`: [references/animada.md](references/animada.md).
+- **`"parallax"`** (si el usuario pide imágenes o la animada no puede contarlo): imágenes generadas con efecto 2.5D por capas. La cámara se desplaza y el primer plano (la persona) se mueve contra el fondo, cada uno de una pieza, sin deformar caras ni manos. Usa un mapa de profundidad de cada imagen (Depth Anything en fal, ~0.001 USD por imagen, en caché); sin `FAL_KEY` la cámara se mueve sin capas. La trayectoria cambia en cada plano (derecha, acercar, izquierda, subir). Funciona mejor con prompts que separan primer plano y fondo (`medium shot` con el personaje delante y el lugar detrás, o `wide shot` con capas de paisaje). El corte entre capas sigue la silueta; para que no se rasguen caras ni objetos, sigue las reglas de parallax de [references/prompts.md](references/prompts.md) (nada entre la cámara y el sujeto, lo que sostiene pegado al cuerpo). Al revisar un video con parallax, mira los fotogramas de los planos con caras y luces cerca del borde del sujeto.
 
 ## Duración
 
@@ -145,7 +156,7 @@ La duración sale de lo largo que sea el texto narrado. Calcúlala al escribir y
 | 4 min | ~530 | 27 |
 | 8 min | ~1070 | 53 |
 
-Coste orientativo: cada `prompt` (de escena o de plano) es una imagen por orientación (0.003 USD en fal; con parallax, +0.001 del mapa de profundidad). Una historia de 45 s con 18 planos en las dos orientaciones son 36 imágenes, unos 0.15 USD con parallax. Un resumen de 4 min en las dos orientaciones con planos cada ~2,5 s ronda las 190 imágenes, unos 0.75 USD. Con `"animacion": "video"` los clips multiplican el coste por cien o más (ver «Animación»).
+Coste orientativo: un video animado no gasta en fal. En parallax, cada `prompt` (de escena o de plano) es una imagen por orientación (0.003 USD en fal, +0.001 del mapa de profundidad). Una historia de 45 s con 18 planos en las dos orientaciones son 36 imágenes, unos 0.15 USD. Un resumen de 4 min en las dos orientaciones con planos cada ~2,5 s ronda las 190 imágenes, unos 0.75 USD.
 
 ## Música
 
@@ -157,8 +168,8 @@ Se elige por **carpeta de ánimo**, no por archivo: `musica/<animo>/` (fuera de 
 - En una serie de videos seguidos, alterna carpetas cuando el tono lo permita.
 - Sin `musica` en el guion se usa toda la biblioteca (`musica/`).
 - Si el usuario necesita música: pistas sin derechos de 2–4 min (Pixabay Music, YouTube Audio Library); la licencia la revisa él.
-- **Efectos de transición** (historias y resúmenes): suenan solos al empezar cada escena desde `sfx/escena/` y cada tarjeta de capítulo desde `sfx/capitulo/` (`estilo.narrado.sfx`). No van en el guion. Si la carpeta no existe, el video sale sin efectos. Si el usuario los necesita: efectos cortos (0,3–1 s, un whoosh suave) sin derechos.
+- **Efectos de transición** (historias y resúmenes): suenan solos al empezar cada escena con imágenes desde `sfx/escena/` y cada tarjeta de capítulo desde `sfx/capitulo/` (`estilo.narrado.sfx`). No van en el guion. Si la carpeta no existe, el video sale sin efectos. Si el usuario los necesita: efectos cortos (0,3–1 s, un whoosh suave) sin derechos.
 
 ## Imágenes de escena
 
-Para historias y resúmenes, **lee [references/prompts.md](references/prompts.md)** antes de escribir la ficha visual y los prompts: ficha visual, cómo escribir prompts, ejemplos y proveedores de imágenes.
+Para todo lo que va en parallax, **lee [references/prompts.md](references/prompts.md)** antes de escribir la ficha visual y los prompts: ficha visual, cómo escribir prompts, ejemplos y proveedores de imágenes.

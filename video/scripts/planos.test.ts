@@ -72,6 +72,7 @@ const historia = (planos: unknown[]) => ({
   formato: 'historia',
   idioma: 'es',
   id: 'prueba-planos',
+  animacion: 'parallax',
   musica: 'musica',
   personajes: {Ana: 'a woman in a red coat'},
   lugares: {Casa: 'a small blue wooden house'},

@@ -17,6 +17,7 @@ const historia = (extra: Record<string, unknown> = {}) => ({
   formato: 'historia',
   idioma: 'es',
   id: 'prueba',
+  animacion: 'parallax',
   musica: 'musica/calma',
   personajes: {Ana: 'a woman in her thirties with short red hair, green coat'},
   escenas: [
@@ -86,6 +87,7 @@ test('reel: demasiadas frases, prompts revisados como en las historias y sin pro
     formato: 'reel',
     idioma: 'es',
     prefijo: 'p',
+    animacion: 'parallax',
     musica: 'musica',
     personajes: {Ana: 'a young woman with red hair'},
     items: [
@@ -101,14 +103,17 @@ test('reel: demasiadas frases, prompts revisados como en las historias y sin pro
   assert.equal(validarGuion({...reel, items: [{texto: 'Sola.'}]}, {dirPublic, env: conFal}).guion, null);
 });
 
-test('historia: zoom y solo vertical por defecto; acepta parallax y horizontal', async () => {
+test('historia: animada y solo vertical por defecto; acepta parallax y horizontal', async () => {
   const {nombreBase, orientacionesDe} = await import('./plan.ts');
-  const normal = validarGuion(historia(), {dirPublic, env: conFal}).guion!;
-  assert.ok(normal.formato === 'historia' && normal.animacion === 'zoom');
+  // sin "animacion" es animada: con imágenes en lugar de tomas, el error dice cómo pasar a parallax
+  const porDefecto = validarGuion(historia({animacion: undefined}), {dirPublic, env: conFal});
+  const normal = porDefecto.guion!;
+  assert.ok(normal.formato === 'historia' && normal.animacion === 'animada');
+  assert.ok(porDefecto.problemas.some((p) => p.nivel === 'error' && p.campo === 'escenas.0' && p.sugerencia?.includes('"parallax"')));
   assert.deepEqual(orientacionesDe(normal as any), ['vertical']);
   const g = validarGuion(historia({animacion: 'parallax', orientaciones: ['vertical', 'horizontal']}), {dirPublic, env: conFal}).guion!;
   assert.ok(g.formato === 'historia' && g.animacion === 'parallax');
   // el vertical conserva el nombre de siempre; el horizontal lleva la orientación
   assert.deepEqual(orientacionesDe(g as any).map((o) => nombreBase(g, o)), [`${g.id}_es`, `${g.id}_es_horizontal`]);
-  assert.ok(validarGuion(historia({animacion: 'temblor'}), {dirPublic, env: conFal}).problemas.some((p) => p.campo === 'animacion'));
+  for (const animacion of ['zoom', 'video', 'temblor']) assert.ok(validarGuion(historia({animacion}), {dirPublic, env: conFal}).problemas.some((p) => p.campo === 'animacion'));
 });

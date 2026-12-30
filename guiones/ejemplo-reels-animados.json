@@ -1,0 +1,30 @@
+{
+  "formato": "reel",
+  "idioma": "es",
+  "prefijo": "reel_animado",
+  "musica": "musica/epica",
+  "items": [
+    {
+      "texto": "No puedes controlar la tormenta, pero sí cómo navegas.",
+      "tomas": [
+        {"lugar": "tormenta", "plano": "general", "enfoca": "Barco", "acciones": [{"quien": "Barco", "hace": "flotar", "en": "altaMar"}]},
+        {"lugar": "amanecer", "plano": "general", "enfoca": "Barca", "acciones": [
+          {"quien": "Barca", "hace": "navegar", "en": "altaMar", "hasta": "haciaElSol"},
+          {"quien": "Zenon", "hace": "contemplar", "en": "altaMar"}
+        ]}
+      ]
+    },
+    {
+      "texto": "Lo que ves en la pared no es el mundo. Date la vuelta.",
+      "tomas": [
+        {"lugar": "caverna", "plano": "general", "enfoca": "Prisioneros", "acciones": [
+          {"quien": "Prisioneros", "hace": "sentarse", "en": "fila"},
+          {"quien": "Liberado", "hace": "sentarse", "en": "fila"},
+          {"quien": "Sombras", "hace": "pasar", "en": "pared"}
+        ]},
+        {"lugar": "salida", "plano": "general", "enfoca": "Liberado", "acciones": [{"quien": "Liberado", "hace": "caminar", "en": "subida", "hasta": "boca"}]},
+        {"lugar": "caminoAlba", "plano": "general", "enfoca": "Liberado", "acciones": [{"quien": "Liberado", "hace": "contemplar", "en": "cuesta"}]}
+      ]
+    }
+  ]
+}

@@ -5,7 +5,7 @@
   "id": "lumi-naturaleza",
   "duracionObjetivo": 40,
   "musica": "musica/alegre",
-  "animacion": "video",
+  "animacion": "parallax",
   "personajes": {
     "Lumi": "a tiny cute firefly with a round cream-colored head, big round dark eyes, small rosy cheeks, two long thin antennae with curled tips, translucent pale-green wings and a smooth softly glowing golden-yellow belly",
     "Mora": "a small brown bear cub with a pink bow on one ear, a red berry-colored sweater",
@@ -22,11 +22,9 @@
       "planos": [
         {
           "desde": "quiero todas",
-          "prompt": "medium shot of {Mora} hugging a huge bouquet of colorful wildflowers against her chest, happy greedy smile, {Prado} with only green grass behind her",
-          "movimiento": "the little bear hugs the bouquet tighter and sways happily from side to side"
+          "prompt": "medium shot of {Mora} hugging a huge bouquet of colorful wildflowers against her chest, happy greedy smile, {Prado} with only green grass behind her"
         }
-      ],
-      "movimiento": "the little bear looks around the meadow in wonder and smiles, flowers sway gently in the breeze"
+      ]
     },
     {
       "texto": "Al rato llegó Abejita buscando flores... pero en el prado ya no quedaba ninguna.",
@@ -34,11 +32,9 @@
       "planos": [
         {
           "desde": "pero en el prado",
-          "prompt": "close-up of {Abejita} sitting on a bare green stem with a small sad face, empty grassy {Prado} softly blurred behind",
-          "movimiento": "the little bee lowers its head sadly and its wings droop, the grass sways softly"
+          "prompt": "close-up of {Abejita} sitting on a bare green stem with a small sad face, empty grassy {Prado} softly blurred behind"
         }
-      ],
-      "movimiento": "the little bee flies slowly over the grass, looking left and right, wings fluttering"
+      ]
     },
     {
       "texto": "Lumi se posó junto a Mora: «Las flores son la comida de las abejas y las mariposas».",
@@ -46,11 +42,9 @@
       "planos": [
         {
           "desde": "de las abejas",
-          "prompt": "close-up of {Abejita} and a pastel butterfly resting on bright wildflowers in {Bosque}, warm afternoon light",
-          "movimiento": "the bee and the butterfly gently flap their wings on the flowers, the flowers sway in the breeze"
+          "prompt": "close-up of {Abejita} and a pastel butterfly resting on bright wildflowers in {Bosque}, warm afternoon light"
         }
-      ],
-      "movimiento": "the firefly flutters her wings and glows softly while the little bear blinks in surprise"
+      ]
     },
     {
       "texto": "Mora puso sus flores en agua y, con Lumi, plantó semillas. En primavera, el prado se llenó de colores.",
@@ -58,17 +52,14 @@
       "planos": [
         {
           "desde": "En primavera",
-          "prompt": "medium shot of {Mora} lying happily on her back among tall colorful blooming wildflowers, {Abejita} and pastel butterflies flying above her, bright spring light",
-          "movimiento": "butterflies and the little bee fly around the smiling little bear, the flowers sway gently in the spring breeze"
+          "prompt": "medium shot of {Mora} lying happily on her back among tall colorful blooming wildflowers, {Abejita} and pastel butterflies flying above her, bright spring light"
         }
-      ],
-      "movimiento": "the little bear smiles proudly and nods, the tiny sprouts sway softly"
+      ]
     },
     {
       "texto": "Cuidar la naturaleza es cuidar la casa de todos. ¿Y tú, cómo cuidas las plantas y los animales?",
       "prompt": "close-up of {Lumi} glowing softly among wildflowers at night, smiling warmly toward the viewer, dark deep blue starry night sky, flowers lit by her golden glow, {Prado} softly blurred behind",
-      "ambiente": "luciernagas",
-      "movimiento": "the firefly flutters her wings and her belly glows brighter, the stars twinkle softly, the flowers sway gently"
+      "ambiente": "luciernagas"
     }
   ]
 }

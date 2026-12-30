@@ -13,9 +13,10 @@ const h = estilo.narrado;
 
 /**
  * Escena del modo animada: un solo mundo 3D y una cámara que cambia de toma cuando la voz dice su `desde`.
- * `indice` es el número de su primera toma en todo el video.
+ * Sin voz (`subtitulos` vacío: un reel), las tomas se reparten el tiempo a partes iguales. `indice` es el número de su
+ * primera toma en todo el video y `baja`, lo que baja la escena en el cuadro (mundo.ts).
  */
-export const EscenaAnimada: React.FC<{tomas: Toma[]; subtitulos: Caption[]; frames: number; indice: number}> = ({tomas, subtitulos, frames, indice}) => {
+export const EscenaAnimada: React.FC<{tomas: Toma[]; subtitulos: Caption[]; frames: number; indice: number; baja?: number}> = ({tomas, subtitulos, frames, indice, baja}) => {
   const frame = useCurrentFrame();
   const {fps, width, height} = useVideoConfig();
   const lienzo = useRef<HTMLCanvasElement>(null);
@@ -36,7 +37,7 @@ export const EscenaAnimada: React.FC<{tomas: Toma[]; subtitulos: Caption[]; fram
       // el agua a saltos parecería un fallo: en el mar todo se dibuja en cada fotograma
       const [seg, t] = [(frame - cortes[k]) / fps, frame / fps];
       const zenon = toma.acciones.find((a) => a.quien === 'Zenon');
-      mundo.current!.dibujar({t, seg, lugar, llama: llamaDe(zenon, seg), entra: zenon?.hace === 'caminar', poses: posarContraluz(toma, seg, t, palabrasEn(subtitulos, cortes[k], cortes[k + 1], fps)), camara: camaraContraluz(toma, u, seg, t, width / height)});
+      mundo.current!.dibujar({t, seg, lugar, baja, llama: llamaDe(zenon, seg), entra: zenon?.hace === 'caminar', poses: posarContraluz(toma, seg, t, palabrasEn(subtitulos, cortes[k], cortes[k + 1], fps)), camara: camaraContraluz(toma, u, seg, t, width / height)});
       return;
     }
     const {fotogramasPorDibujo: n} = h.animada;
@@ -45,10 +46,11 @@ export const EscenaAnimada: React.FC<{tomas: Toma[]; subtitulos: Caption[]; fram
     mundo.current!.dibujar({
       t: dibujo / fps,
       lugar: lugar ?? 'bosque',
+      baja,
       poses: posarToma(toma, (dibujo - cortes[k]) / fps, bocaDe(subtitulos, (dibujo / fps) * 1000), palabrasEn(subtitulos, cortes[k], cortes[k + 1], fps)),
       camara: camaraDe(toma, u, indice + k, width / height),
     });
-  }, [frame, fps, frames, width, height, cortes, tomas, subtitulos, indice]);
+  }, [frame, fps, frames, width, height, cortes, tomas, subtitulos, indice, baja]);
 
   // solo el video entra desde negro, y el mar ni eso: la tormenta es el gancho. Entre escenas, corte seco, como en un corto
   const directo = indice > 0 || !enBosque(tomas[0].lugar);

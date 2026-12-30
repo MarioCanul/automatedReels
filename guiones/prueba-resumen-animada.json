@@ -1,0 +1,52 @@
+{
+  "formato": "resumen",
+  "idioma": "es",
+  "id": "prueba-resumen-animada",
+  "orientaciones": ["vertical", "horizontal"],
+  "duracionObjetivo": 29,
+  "musica": "musica/epica",
+  "libro": {
+    "titulo": "La República",
+    "autor": "Platón",
+    "intro": "La República, de Platón. Dos ideas del mito de la caverna."
+  },
+  "capitulos": [
+    {
+      "titulo": "Las sombras",
+      "escenas": [
+        {
+          "texto": "Unos prisioneros miran la pared de una cueva desde niños. Para ellos, las sombras son todo el mundo.",
+          "tomas": [
+            {"lugar": "caverna", "plano": "general", "enfoca": "Prisioneros", "acciones": [
+              {"quien": "Prisioneros", "hace": "sentarse", "en": "fila"},
+              {"quien": "Liberado", "hace": "sentarse", "en": "fila"},
+              {"quien": "Sombras", "hace": "pasar", "en": "pared"}
+            ]},
+            {"desde": "Para ellos", "lugar": "caverna", "plano": "medio", "enfoca": "Liberado", "acciones": [
+              {"quien": "Liberado", "hace": "sentarse", "en": "fila"},
+              {"quien": "Prisioneros", "hace": "sentarse", "en": "fila"},
+              {"quien": "Sombras", "hace": "pasar", "en": "pared"}
+            ]}
+          ]
+        }
+      ]
+    },
+    {
+      "titulo": "La salida",
+      "escenas": [
+        {
+          "texto": "Uno de ellos se suelta de la cadena, sube despacio hacia la luz y descubre que había mucho más que mirar.",
+          "tomas": [
+            {"lugar": "caverna", "plano": "general", "enfoca": "Liberado", "acciones": [
+              {"quien": "Liberado", "hace": "levantarse", "en": "fila"},
+              {"quien": "Prisioneros", "hace": "sentarse", "en": "fila"},
+              {"quien": "Sombras", "hace": "pasar", "en": "pared"}
+            ]},
+            {"desde": "sube despacio", "lugar": "salida", "plano": "general", "enfoca": "Liberado", "acciones": [{"quien": "Liberado", "hace": "caminar", "en": "subida", "hasta": "boca"}]},
+            {"desde": "y descubre", "lugar": "caminoAlba", "plano": "general", "enfoca": "Liberado", "acciones": [{"quien": "Liberado", "hace": "contemplar", "en": "cuesta"}]}
+          ]
+        }
+      ]
+    }
+  ]
+}

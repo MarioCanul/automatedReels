@@ -5,6 +5,7 @@
 //      npm run publicar -- --autorizar-youtube --canal=lumi   lo mismo para otro canal (estilo.canales)
 //      --programar=2026-12-17T09:00 (hora local): YouTube lo publica a esa hora; Facebook se omite
 //      --orientacion=vertical: solo esa versión del guion
+//      --reel=2: solo ese reel del lote (cada reel tiene su archivo de textos)
 // Cada red sale del sufijo del MP4 (_yt…_fb). Lo publicado se anota en salida/<canal>/<base>_publicado.json y no se repite.
 import {createHash, randomBytes} from 'node:crypto';
 import fs from 'node:fs';
@@ -16,7 +17,7 @@ import {esquemaGuion, type Canal} from '../src/esquema.ts';
 import {nombreBase, orientacionesDe, type Orientacion} from './plan.ts';
 import {versionesDe} from './recursos.ts';
 import {duracionDe} from './revision.ts';
-import {conVariable, esReel, faltan, fechaProgramada, leerPublicacion, problemasYoutube, subirFacebook, subirYoutube, tituloPara, type Publicado} from './redes.ts';
+import {conVariable, esReel, faltan, fechaProgramada, leerPublicacion, problemasYoutube, soloReel, subirFacebook, subirYoutube, tituloPara, type Publicado} from './redes.ts';
 
 const raizSalida = path.resolve(import.meta.dirname, '..', '..', 'salida');
 const rutaEnv = path.resolve(import.meta.dirname, '..', '..', '.env');
@@ -80,7 +81,7 @@ const main = async () => {
     return autorizarYoutube(canal as Canal);
   }
   const arg = process.argv[2];
-  if (!arg || arg.startsWith('--')) throw new Error('Uso: npm run publicar -- <guion.json> [--confirmar] [--programar=AAAA-MM-DDTHH:MM] [--orientacion=vertical|horizontal] | --autorizar-youtube [--canal=<canal>]');
+  if (!arg || arg.startsWith('--')) throw new Error('Uso: npm run publicar -- <guion.json> [--confirmar] [--programar=AAAA-MM-DDTHH:MM] [--orientacion=vertical|horizontal] [--reel=N] | --autorizar-youtube [--canal=<canal>]');
   const confirmar = process.argv.includes('--confirmar');
   const programar = opcion('programar');
   const publicarEn = programar ? fechaProgramada(programar) : undefined;
@@ -89,13 +90,12 @@ const main = async () => {
   const guion = esquemaGuion.parse(JSON.parse(fs.readFileSync(path.resolve(process.env.INIT_CWD ?? process.cwd(), arg), 'utf8')));
   const salida = path.join(raizSalida, guion.canal); // cada canal en su carpeta, como el render
 
-  const rutaMd = path.join(salida, `${guion.formato === 'reel' ? guion.prefijo : guion.id}_${guion.idioma}_publicacion.md`);
-  if (!fs.existsSync(rutaMd)) throw new Error(`No existe ${rutaMd}: escribe antes los textos de publicación (paso 6 de la skill crear-video).`);
-  const textos = leerPublicacion(fs.readFileSync(rutaMd, 'utf8'));
+  const numeroReel = opcion('reel');
+  if (numeroReel !== undefined && guion.formato !== 'reel') throw new Error('--reel solo vale para guiones de reels');
 
   const videos: {base: string; o: Orientacion}[] =
     guion.formato === 'reel' ? guion.items.map((_, i) => ({base: nombreBase(guion, 'vertical', i), o: 'vertical'})) : orientacionesDe(guion).map((o) => ({base: nombreBase(guion, o), o}));
-  const elegidos = soloOrientacion ? videos.filter((v) => v.o === soloOrientacion) : videos;
+  const elegidos = numeroReel !== undefined ? soloReel(videos, numeroReel) : soloOrientacion ? videos.filter((v) => v.o === soloOrientacion) : videos;
   const archivos = fs.existsSync(salida) ? fs.readdirSync(salida) : [];
   const perfil = estilo.canales[guion.canal];
   console.log(`Canal: ${perfil.nombre}${perfil.youtube.paraNinos ? ' (hecho para niños)' : ''}`);
@@ -108,6 +108,14 @@ const main = async () => {
       errores++;
       continue;
     }
+    // un reel es un video distinto de los demás del lote: cada uno lleva sus textos
+    const rutaMd = path.join(salida, `${guion.formato === 'reel' ? base : guion.id}_${guion.idioma}_publicacion.md`);
+    if (!fs.existsSync(rutaMd)) {
+      console.log(`✗ ${base}: no existe ${path.basename(rutaMd)}; escribe antes los textos de publicación (paso 6 de la skill crear-video)`);
+      errores++;
+      continue;
+    }
+    const textos = leerPublicacion(fs.readFileSync(rutaMd, 'utf8'));
     const sufijo = archivo.slice(base.length + 1, -4).split('_');
     const reel = esReel(o, duracionDe(path.join(salida, archivo)));
     const rutaRegistro = path.join(salida, `${base}_publicado.json`);

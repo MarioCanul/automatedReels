@@ -1,12 +1,13 @@
 # Publicar en YouTube y Facebook
 
-`npm run publicar` sube los MP4 de `salida/<canal>/` a las redes que indica su sufijo (`_yt…_fb`), con los textos de `salida/<canal>/<id>_<idioma>_publicacion.md`. Las credenciales se configuran una sola vez en `.env`, siguiendo los pasos de abajo.
+`npm run publicar` sube los MP4 de `salida/<canal>/` a las redes que indica su sufijo (`_yt…_fb`), con los textos de `salida/<canal>/<id>_<idioma>_publicacion.md` (cada reel de un lote, con los suyos: `<prefijo>_01_<idioma>_publicacion.md`). Las credenciales se configuran una sola vez en `.env`, siguiendo los pasos de abajo.
 
 ```bash
 npm run publicar -- ../guiones/<guion>.json              # vista previa: qué se subiría y con qué texto
 npm run publicar -- ../guiones/<guion>.json --confirmar  # publica
 npm run publicar -- ../guiones/<guion>.json --confirmar --programar=2026-12-17T09:00 --orientacion=vertical
                                                          # YouTube lo publica a esa hora local; solo el vertical; Facebook se omite
+npm run publicar -- ../guiones/<reels>.json --reel=2     # solo el segundo reel del lote (p. ej. para programar cada uno en su día)
 npm run publicar -- --autorizar-youtube                  # una vez: permiso del canal de YouTube (subir y leer)
 npm run publicar -- --autorizar-youtube --canal=lumi     # lo mismo para otro canal (estilo.canales); se guarda en su variable
 npm run estadisticas                                     # vistas, me gusta y comentarios de cada video del canal

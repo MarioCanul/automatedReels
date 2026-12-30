@@ -1,0 +1,62 @@
+{
+  "formato": "historia",
+  "idioma": "es",
+  "canal": "lumi",
+  "id": "lumi-valentia",
+  "duracionObjetivo": 40,
+  "musica": "musica/alegre",
+  "animacion": "parallax",
+  "personajes": {
+    "Lumi": "a tiny cute firefly with a round cream-colored head, big round dark eyes, small rosy cheeks, two long thin antennae with curled tips, translucent pale-green wings and a smooth softly glowing golden-yellow belly",
+    "Zorrito": "a small orange fox cub with a fluffy white-tipped tail, big amber eyes, a tiny green scarf"
+  },
+  "lugares": {
+    "Bosque": "a gentle pastel forest with round trees, mushrooms, a little stream and soft fireflies in the air"
+  },
+  "escenas": [
+    {
+      "texto": "Zorrito quería cruzar el puente de troncos para ver las flores del otro lado. Pero el arroyo sonaba fuerte: ¡glu, glu!",
+      "prompt": "medium shot of {Zorrito} standing at the start of a small log bridge over a stream in {Bosque}, looking across at a meadow of colorful flowers, soft morning light",
+      "planos": [
+        {
+          "desde": "el arroyo sonaba fuerte",
+          "prompt": "close-up of the bubbling stream splashing gently around round stones under a small log bridge, {Bosque} softly blurred behind, soft morning light"
+        }
+      ]
+    },
+    {
+      "texto": "Le temblaban las patitas. «¿Y si me caigo?», pensó, y dio un paso hacia atrás.",
+      "prompt": "close-up of {Zorrito} with worried wide eyes and trembling paws at the edge of the log bridge, the stream behind him in {Bosque}",
+      "planos": [
+        {
+          "desde": "dio un paso hacia atrás",
+          "prompt": "medium shot of {Zorrito} stepping back from the log bridge with his ears down and tail tucked, {Bosque} behind him"
+        }
+      ]
+    },
+    {
+      "texto": "Lumi voló a su lado: «Ser valiente no es no tener miedo. Es dar un pasito, aunque lo tengas».",
+      "prompt": "medium shot of {Zorrito} at the log bridge with {Lumi} hovering near his ear, glowing softly and smiling encouragingly, {Bosque} behind them",
+      "planos": [
+        {
+          "desde": "Es dar un pasito",
+          "prompt": "detail shot of {Zorrito}'s small orange paw carefully stepping onto the log bridge, the stream below, warm golden light"
+        }
+      ]
+    },
+    {
+      "texto": "Paso a paso, con Lumi alumbrando el camino, Zorrito cruzó. ¡Y las flores eran aún más bonitas de cerca!",
+      "prompt": "wide shot of {Zorrito} carefully walking across the log bridge over the stream with {Lumi} glowing above him, {Bosque} around them, warm golden afternoon light",
+      "planos": [
+        {
+          "desde": "¡Y las flores eran",
+          "prompt": "medium shot of {Zorrito} smiling happily among tall colorful flowers in a sunny meadow, butterflies around him, bright warm daylight"
+        }
+      ]
+    },
+    {
+      "texto": "Ser valiente es intentarlo poquito a poco. ¿Qué cosa nueva te animarías a probar?",
+      "prompt": "close-up of {Lumi} glowing softly and smiling warmly toward the viewer above a sunny flower meadow, {Bosque} softly blurred behind"
+    }
+  ]
+}

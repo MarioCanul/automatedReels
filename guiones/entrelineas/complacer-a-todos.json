@@ -1,0 +1,75 @@
+{
+  "formato": "historia",
+  "idioma": "es",
+  "id": "complacer-a-todos",
+  "duracionObjetivo": 50,
+  "musica": "musica/inspiradora",
+  "animacion": "parallax",
+  "ambientacion": "present-day Latin American city, everyday life",
+  "personajes": {
+    "Lucas": "a man in his early thirties with short curly brown hair, olive skin, brown eyes and a clean-shaven face, wearing a light blue button-up shirt"
+  },
+  "lugares": {
+    "Depa": "a small apartment living room with white walls, a grey sofa, plants and a big window"
+  },
+  "escenas": [
+    {
+      "texto": "¿Alguna vez sentiste que vives para complacer a todos, menos a ti mismo?",
+      "prompt": "close-up of {Lucas} at an office desk forcing a polite smile, tired eyes, flat fluorescent light, muted desaturated colors",
+      "planos": [
+        {
+          "desde": "menos a ti mismo",
+          "prompt": "medium shot of {Lucas} sitting alone on the edge of his bed at night, staring at the floor, cold dim bluish light"
+        }
+      ]
+    },
+    {
+      "texto": "Lucas decía que sí a todo: horas extra, favores, planes que no quería. Nunca le quedaba tiempo para pintar.",
+      "prompt": "medium shot of {Lucas} nodding while a man seen from behind hands him a tall stack of folders in an office, tired face, cool tones",
+      "planos": [
+        {
+          "desde": "planes que no quería",
+          "prompt": "medium shot of {Lucas} standing at a crowded noisy party holding a glass, bored distant look, low-key light with deep shadows"
+        },
+        {
+          "desde": "Nunca le quedaba tiempo",
+          "prompt": "detail shot of dusty paintbrushes and dried paint tubes in an old box under a bed, faded warm late-afternoon light, soft hazy glow"
+        }
+      ]
+    },
+    {
+      "texto": "Nietzsche repetía una frase de un antiguo poeta griego: llega a ser el que eres.",
+      "prompt": "medium shot of {Lucas} sitting on the floor of {Depa} leaning against the wall at night, holding an old paintbrush, thoughtful face, low-key light",
+      "planos": [
+        {
+          "desde": "llega a ser el que eres",
+          "prompt": "close-up of {Lucas} lifting his eyes with a sudden determined look, warm lamp light, soft amber tones"
+        }
+      ]
+    },
+    {
+      "texto": "No eres egoísta por decir que no. A veces es la única forma de decirte que sí a ti.",
+      "prompt": "medium shot of {Lucas} in the office calmly shaking his head with a kind smile at a coworker seen from behind, warm golden afternoon light",
+      "planos": [
+        {
+          "desde": "decirte que sí a ti",
+          "prompt": "wide shot of {Lucas} setting up a wooden easel by the big window of {Depa} at sunrise, soft warm sunrise light, golden glow, gentle lens flare"
+        }
+      ]
+    },
+    {
+      "texto": "Ese sábado, Lucas volvió a pintar. Y por primera vez en años, se sintió él mismo.",
+      "prompt": "medium shot of {Lucas} painting bright abstract colors on a canvas on the easel in {Depa}, paint on his fingers, bright warm daylight, rich warm colors",
+      "planos": [
+        {
+          "desde": "se sintió él mismo",
+          "prompt": "close-up of {Lucas} smiling peacefully with a smudge of blue paint on his cheek, soft warm sunrise light, golden glow, gentle lens flare"
+        }
+      ]
+    },
+    {
+      "texto": "Y tú, ¿vives más para los demás o para ti? Respóndeme con una palabra.",
+      "prompt": "medium shot of {Lucas} sitting on the windowsill of {Depa} beside his finished colorful canvas, looking straight at the camera with a calm warm smile, soft warm sunrise light, golden glow, gentle lens flare"
+    }
+  ]
+}

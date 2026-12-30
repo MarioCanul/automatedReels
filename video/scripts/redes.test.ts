@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {conVariable, esReel, etiquetasDe, fechaProgramada, leerPublicacion, problemasYoutube, segundosIso, tituloPara} from './redes.ts';
+import {conVariable, esReel, etiquetasDe, faltan, fechaProgramada, leerPublicacion, problemasYoutube, segundosIso, tituloPara} from './redes.ts';
 
 // Mismo formato que salida/<id>_<idioma>_publicacion.md (paso 6 de la skill crear-video), con CRLF de Windows.
 const md = `# Prueba (es)
@@ -79,4 +79,21 @@ test('fechaProgramada: hora local a ISO UTC, solo en el futuro y con formato fij
   assert.throws(() => fechaProgramada('2026-12-15T09:00', ahora), /futuro/);
   assert.throws(() => fechaProgramada('mañana 9am', ahora), /formato/);
   assert.throws(() => fechaProgramada('2026-13-40T09:00', ahora), /no válida/);
+});
+
+test('faltan: cada canal pide su propio cliente y permiso de YouTube y su propia página de Facebook', () => {
+  const antes = {...process.env};
+  try {
+    Object.assign(process.env, {YOUTUBE_CLIENT_ID: 'a', YOUTUBE_CLIENT_SECRET: 'b', YOUTUBE_REFRESH_TOKEN: 'c'});
+    for (const v of ['YOUTUBE_CLIENT_ID_LUMI', 'YOUTUBE_CLIENT_SECRET_LUMI', 'YOUTUBE_REFRESH_TOKEN_LUMI']) delete process.env[v];
+    assert.deepEqual(faltan.youtube(), []);
+    assert.deepEqual(faltan.youtube('lumi'), ['YOUTUBE_CLIENT_ID_LUMI', 'YOUTUBE_CLIENT_SECRET_LUMI', 'YOUTUBE_REFRESH_TOKEN_LUMI']);
+    Object.assign(process.env, {FACEBOOK_PAGE_ID: 'p', FACEBOOK_PAGE_TOKEN: 't'});
+    delete process.env.FACEBOOK_PAGE_ID_LUMI;
+    delete process.env.FACEBOOK_PAGE_TOKEN_LUMI;
+    assert.deepEqual(faltan.facebook(), []);
+    assert.deepEqual(faltan.facebook('lumi'), ['FACEBOOK_PAGE_ID_LUMI', 'FACEBOOK_PAGE_TOKEN_LUMI']);
+  } finally {
+    process.env = antes;
+  }
 });

@@ -51,6 +51,17 @@ Antes de escribir prompts, lee el texto de cada escena y marca sus **momentos vi
   - **Nada entre la cámara y el sujeto:** evita marcos de puerta, esquinas o paredes pegadas a la cámara delante del personaje (`peeking from a doorway`, `over-the-shoulder` con un hombro u objeto delante). Son una tercera profundidad y el corte puede pasar por la cara.
   - **Lo que sostiene, pegado al cuerpo:** `holding a flashlight at chest height`, no extendido hacia la cámara. Una luz intensa (linterna encendida, vela) apuntando a cámara en primer plano es donde más se nota un rasgado.
   - **Una sola profundidad para el sujeto:** de frente o de perfil, mejor que en 3/4 girando el cuerpo con la cabeza hacia atrás.
+- **Modo video (`"animacion": "video"`):** otro ritmo. Cada plano es un clip de 5 o 10 s, así que se corta **cada 4–10 s** (unas 12–30 palabras), no cada 1,5–3 s: el movimiento del clip ya da el ritmo que antes daban los cortes. El gancho puede abrir con un plano corto de ~4 s. Cada plano lleva su `movimiento` (inglés): verbo de acción + qué hace la cámara, sin repetir lo que ya describe la imagen.
+  ```json
+  {"texto": "Diego abrió la puerta del taller y, al verlo vacío, sintió que nadie creía en él.",
+   "prompt": "medium shot of {Diego} standing at the open wooden door of {Taller}, morning light",
+   "movimiento": "he pushes the door fully open and steps inside, looking around slowly, gentle camera push-in",
+   "planos": [
+     {"desde": "sintió", "prompt": "close-up of {Diego} looking down, eyes wet, cold dim light",
+      "movimiento": "he lowers his head and closes his eyes, a tear runs down his cheek, very slow push-in"}]}
+  ```
+  - La imagen tiene que **permitir** el movimiento: si el clip hace que alguien camine hacia la puerta, que la imagen lo muestre a unos pasos de ella, de cuerpo entero o en plano medio.
+  - Movimientos que salen bien: girar la cabeza, sonreír, llorar, mirar algo, pelo o ropa con viento, caminar, sentarse, levantar una taza, luces que parpadean, hojas cayendo. Movimientos arriesgados: peleas, manos manipulando objetos pequeños, bailes, multitudes, texto o pantallas.
 
 ## Que el modelo dibuje lo que pide la escena
 

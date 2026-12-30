@@ -1,10 +1,11 @@
-// Renderiza un guion JSON (validado con zod) a MP4 en salida/.
+// Renderiza un guion JSON (validado con zod) a MP4 en salida/<canal>/.
 // Uso: npm run render -- <ruta/al/guion.json> [--estimar | --solo-imagenes | --limpiar | --revisar | --borrador]
 // --estimar: valida, estima duración, imágenes por generar y coste, y sale sin gastar nada.
 // --solo-imagenes: genera las imágenes y un mosaico por orientación en salida/revision/ para revisarlas, sin voz ni video.
 // --limpiar: borra de la caché las imágenes generadas que ya no usa ningún guion con el mismo id.
 // --revisar: revisa los MP4 ya renderizados de este guion (sin volver a renderizar) y deja su informe en salida/revision/.
 // --borrador: render rápido a escala reducida en salida/borrador/, sin revisión, para ver ritmo, subtítulos y mezcla con sonido.
+// --aceptar-coste: con "animacion": "video", permite generar clips que cuesten más que estilo.clips.maxUsd.
 import {spawn, spawnSync} from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -13,17 +14,17 @@ import {bundle} from '@remotion/bundler';
 import {renderMedia, selectComposition} from '@remotion/renderer';
 import type {Caption} from '@remotion/captions';
 import {estilo} from '../src/estilo.ts';
+import {sonidos} from '../src/animada/sonidos.ts';
 import {duracionesPlanos} from '../src/planos.ts';
 import {esquemaGuion, type Guion, type GuionReels} from '../src/esquema.ts';
-import {generarImagen, generarProfundidad, prepararProveedores, rutaProfundidad} from './imagenes.ts';
-import {escenasDe, escenasReel, fuenteReel, nombreBase, orientacionesDe, planificar, planificarImagenes, type EscenaPlana, type GuionNarrado, type ImagenPlan, type Orientacion} from './plan.ts';
+import {consultarSaldoFal, duracionClip, esErrorDeCuenta, generarClip, generarImagen, generarProfundidad, prepararProveedores, promptClip, rutaClip, rutaProfundidad} from './imagenes.ts';
+import {desdesDe, escenasDe, escenasReel, fuenteReel, nombreBase, orientacionesDe, planificar, planificarImagenes, type EscenaPlana, type GuionNarrado, type ImagenPlan, type Orientacion} from './plan.ts';
 import {AUDIO, huerfanas, listarMedios, listarOpcional, plataformasPara, rotar, versionesDe} from './recursos.ts';
 import {duracionDe, parsearLoudnorm, resumirInforme, revisarImagenes, revisarVideo, type Comprobacion, type Tramo} from './revision.ts';
 import {validarGuion} from './validar.ts';
 
 const dirVideo = path.resolve(import.meta.dirname, '..');
 const dirPublic = path.join(dirVideo, 'public');
-const salida = path.resolve(dirVideo, '..', 'salida');
 const python = path.resolve(dirVideo, '..', 'venv', 'Scripts', 'python.exe');
 
 const arg = process.argv[2];
@@ -32,8 +33,9 @@ const soloImagenes = process.argv.includes('--solo-imagenes');
 const limpiar = process.argv.includes('--limpiar');
 const soloRevisar = process.argv.includes('--revisar');
 const borrador = process.argv.includes('--borrador');
+const aceptarCoste = process.argv.includes('--aceptar-coste');
 if (!arg || arg.startsWith('--')) {
-  console.error('Uso: npm run render -- <guion.json> [--estimar | --solo-imagenes | --limpiar | --revisar | --borrador]');
+  console.error('Uso: npm run render -- <guion.json> [--estimar | --solo-imagenes | --limpiar | --revisar | --borrador] [--aceptar-coste]');
   process.exit(1);
 }
 // npm cambia el cwd a video/: resolver contra la carpeta desde donde se llamó.
@@ -63,6 +65,8 @@ if (!validado.guion || validado.problemas.some((p) => p.nivel === 'error')) {
   process.exit(1);
 }
 const guion = validado.guion;
+// Todo lo que produce un canal va en su carpeta: salida/<canal>/ (videos, textos, revision/ y borrador/).
+const salida = path.resolve(dirVideo, '..', 'salida', guion.canal);
 
 /** Un video a renderizar: composición + props + archivo de salida. */
 type Trabajo = {
@@ -71,7 +75,7 @@ type Trabajo = {
   nombre: string;
   descripcion: string;
   orientacion: Orientacion;
-  parallax?: boolean; // necesita WebGL en el navegador del render
+  webgl?: boolean; // parallax y animada lo necesitan en el navegador del render
 };
 
 const trabajosReels = async (g: GuionReels): Promise<Trabajo[]> => {
@@ -87,18 +91,24 @@ const trabajosReels = async (g: GuionReels): Promise<Trabajo[]> => {
   };
   const planes = planificarImagenes(dirPublic, fuenteReel(g), escenasReel(g), 'vertical');
   const profundidades = (await resolverImagenes(g.prefijo, new Map([['vertical', planes]]), g.animacion, () => true)).get('vertical');
+  // modo video: cada imagen dura la parte que le toca del reel (Reel.tsx reparte a partes iguales)
+  const clips =
+    g.animacion === 'video'
+      ? (await resolverClips(g.prefijo, g.canal, new Map([['vertical', planes]]), (p) => g.duracion / g.items[p.escena].prompts.length)).get('vertical')
+      : undefined;
   return g.items.map((item, i) => ({
     id: 'Reel',
     nombre: `${nombreBase(g, 'vertical', i)}.mp4`,
     descripcion: `"${item.texto}"`,
     orientacion: 'vertical',
-    parallax: g.animacion === 'parallax',
+    webgl: g.animacion === 'parallax',
     inputProps: {
       texto: item.texto,
-      imagenes: planes.flatMap((p, k) => (p.escena === i ? [{imagen: p.relativa!, profundidad: profundidades?.[k]}] : [])),
+      imagenes: planes.flatMap((p, k) => (p.escena === i ? [{imagen: p.relativa!, profundidad: profundidades?.[k], ...clips?.[k]}] : [])),
       musica: elegir(item.musica ?? g.musica, i),
       duracion: g.duracion,
       animacion: g.animacion,
+      canal: g.canal,
     },
   }));
 };
@@ -110,10 +120,11 @@ const generarVoz = async (g: GuionNarrado, escenas: EscenaPlana[]) => {
     const n = String(i + 1).padStart(2, '0');
     return {audio: `${carpeta}/${n}.mp3`, subtitulos: `${carpeta}/${n}.json`};
   });
-  console.log(`Generando voz (${estilo.voz[g.idioma]}) para ${escenas.length} escena(s)...`);
+  const voz = estilo.canales[g.canal].voz;
+  console.log(`Generando voz (${voz[g.idioma]}) para ${escenas.length} escena(s)...`);
   const tareas = {
-    voz: estilo.voz[g.idioma],
-    velocidad: estilo.voz.velocidad,
+    voz: voz[g.idioma],
+    velocidad: voz.velocidad,
     escenas: escenas.map((e, i) => ({
       texto: e.texto,
       mp3: path.join(dirPublic, rutas[i].audio),
@@ -190,7 +201,7 @@ const revisionImagenes = new Map<Orientacion, Comprobacion[]>();
  * de profundidad. Con --estimar o --solo-imagenes el proceso termina aquí. Devuelve, por orientación, el mapa de
  * cada imagen en el orden de `imagenes` (undefined sin mapa). `conCapas` dice qué imágenes llevan mapa.
  */
-const resolverImagenes = async (id: string, imagenes: Map<Orientacion, ImagenPlan[]>, animacion: 'zoom' | 'parallax', conCapas: (p: ImagenPlan) => boolean) => {
+const resolverImagenes = async (id: string, imagenes: Map<Orientacion, ImagenPlan[]>, animacion: Guion['animacion'], conCapas: (p: ImagenPlan) => boolean) => {
   const orientaciones = [...imagenes.keys()];
   // El saldo de fal se consulta una sola vez, con el número de imágenes que de verdad faltan.
   const porGenerar = orientaciones.flatMap((o) => imagenes.get(o)!.filter((p) => p.generar).map((p) => ({...p, o})));
@@ -207,7 +218,7 @@ const resolverImagenes = async (id: string, imagenes: Map<Orientacion, ImagenPla
   }
   const estado = await prepararProveedores(nuevas);
   for (const p of porGenerar) {
-    const usado = await generarImagen(p.generar!.prompt, p.generar!.tamano, path.join(dirPublic, p.relativa!), {estado});
+    const usado = await generarImagen(p.generar!.prompt, p.generar!.tamano, path.join(dirPublic, p.relativa!), {estado, canal: p.generar!.canal});
     console.log(`  imagen ${p.generar!.etiqueta} (${p.o}): ${usado === 'cache' ? 'reutilizada' : `generada con ${usado}`}`);
   }
   // antes de pagar voz y render: imágenes negras, vacías o repetidas
@@ -242,6 +253,75 @@ const resolverImagenes = async (id: string, imagenes: Map<Orientacion, ImagenPla
   return profundidades;
 };
 
+type Clip = {video: string; ritmo?: number};
+
+/**
+ * Modo video: anima cada imagen con estilo.clips según lo que dura su plano (`segundosDe`; null = sin clip, p. ej.
+ * una tarjeta). Antes de gastar, para si los clips nuevos superan estilo.clips.maxUsd sin --aceptar-coste o si el
+ * saldo de fal no llega. Si la cuenta falla (401/402/403), para todo: lo generado queda en caché. Otro fallo deja
+ * ese plano como imagen con zoom. Devuelve, por orientación, el clip de cada imagen en el orden de `imagenes`.
+ */
+const resolverClips = async (id: string, canal: Guion['canal'], imagenes: Map<Orientacion, ImagenPlan[]>, segundosDe: (p: ImagenPlan) => number | null) => {
+  const {concurrencia, costoPorSegundo, maxUsd, minPlanoSegundos, ralentiMin} = estilo.clips;
+  const etiqueta = (p: ImagenPlan) => (p.plano ? `${p.escena + 1}.${p.plano + 1}` : `${p.escena + 1}`);
+  const tareas = [...imagenes].flatMap(([o, planes]) =>
+    planes.flatMap((p, k) => {
+      const segundos = p.relativa ? segundosDe(p) : null;
+      if (segundos === null) return [];
+      const {duracion, ritmo} = duracionClip(segundos);
+      const prompt = promptClip(p.movimiento, canal);
+      return [{o, k, p, segundos, duracion, ritmo, prompt, ruta: rutaClip(dirPublic, id, {...p, relativa: p.relativa!}, prompt, duracion)}];
+    }),
+  );
+  for (const t of tareas) {
+    // solo los que se van a pagar: uno en caché ya no cuesta nada
+    if (t.segundos < minPlanoSegundos && !fs.existsSync(path.join(dirPublic, t.ruta))) {
+      console.log(`  ⚠ plano ${etiqueta(t.p)} (${t.o}) dura ${t.segundos.toFixed(1)} s: se paga un clip de ${t.duracion} s. Únelo con el siguiente o alarga su texto.`);
+    }
+    if (t.ritmo < ralentiMin) {
+      console.log(`  ⚠ plano ${etiqueta(t.p)} (${t.o}) dura ${t.segundos.toFixed(1)} s: su clip va al ${Math.round(t.ritmo * 100)} % de velocidad. Pártelo con un plano.`);
+    }
+  }
+  const nuevas = tareas.filter((t) => !fs.existsSync(path.join(dirPublic, t.ruta)));
+  const coste = nuevas.reduce((s, t) => s + t.duracion, 0) * costoPorSegundo;
+  console.log(`Clips de video: ${nuevas.length} por generar de ${tareas.length} (~${coste.toFixed(2)} USD en fal)`);
+  if (nuevas.length) {
+    if (coste > maxUsd && !aceptarCoste) {
+      throw new Error(`Los clips nuevos cuestan ~${coste.toFixed(2)} USD, más que estilo.clips.maxUsd (${maxUsd} USD). Si es lo esperado, vuelve a lanzarlo con --aceptar-coste.`);
+    }
+    const saldo = await consultarSaldoFal(fetch, process.env, console.log);
+    if (saldo === null) console.log('  saldo fal desconocido → se intentará igualmente');
+    else if (saldo < coste + estilo.imagenes.reservaFal) {
+      throw new Error(`Saldo de fal insuficiente para los clips: $${saldo.toFixed(2)}, hacen falta $${(coste + estilo.imagenes.reservaFal).toFixed(2)} con la reserva.`);
+    }
+  }
+  const resultado = new Map([...imagenes].map(([o, planes]) => [o, planes.map((): Clip | undefined => undefined)] as const));
+  let errorCuenta: unknown = null;
+  const cola = [...tareas];
+  // `concurrencia` trabajadores que van sacando clips de la cola: Kling tarda minutos por clip
+  await Promise.all(
+    Array.from({length: Math.min(concurrencia, cola.length)}, async () => {
+      for (let t = cola.shift(); t && !errorCuenta; t = cola.shift()) {
+        try {
+          const usado = await generarClip(path.join(dirPublic, t.p.relativa!), t.prompt, t.duracion, path.join(dirPublic, t.ruta));
+          resultado.get(t.o)![t.k] = {video: t.ruta, ritmo: t.ritmo < 1 ? t.ritmo : undefined};
+          console.log(`  clip ${etiqueta(t.p)} (${t.o}): ${usado === 'cache' ? 'reutilizado' : `generado (${t.duracion} s)`}`);
+        } catch (e) {
+          if (esErrorDeCuenta(e)) {
+            errorCuenta = e;
+            return;
+          }
+          console.log(`  ⚠ clip ${etiqueta(t.p)} (${t.o}) falló (${(e instanceof Error ? e.message : String(e)).slice(0, 120)}): ese plano queda como imagen con zoom`);
+        }
+      }
+    }),
+  );
+  if (errorCuenta) {
+    throw new Error(`fal rechazó la cuenta (${errorCuenta instanceof Error ? errorCuenta.message.slice(0, 120) : errorCuenta}). Los clips ya generados quedan en caché: revisa el saldo y vuelve a lanzar el render.`);
+  }
+  return resultado;
+};
+
 const trabajosNarrados = async (g: GuionNarrado): Promise<Trabajo[]> => {
   const escenas = escenasDe(g);
   const orientaciones = orientacionesDe(g);
@@ -254,30 +334,40 @@ const trabajosNarrados = async (g: GuionNarrado): Promise<Trabajo[]> => {
   // imágenes primero: si falla un proveedor no se gasta tiempo en la voz
   const profundidades = await resolverImagenes(g.id, imagenes, g.animacion, (p) => escenas[p.escena].tipo === 'imagen');
   const audios = await generarVoz(g, escenas);
-  // con los tiempos reales de la voz: planos que se ven tan poco que el corte parece un parpadeo
+  // Con los tiempos reales de la voz: ms que dura cada plano de cada escena de imagen (con su fundido de entrada).
   const {fps} = estilo.video;
-  escenas.forEach((e, i) => {
-    if (!e.planos?.length) return;
+  const entradaMs = (estilo.narrado.fundidoFrames / fps) * 1000;
+  const duraciones = escenas.map((e, i) => {
+    if (e.tipo !== 'imagen') return [];
     const subtitulos: Caption[] = JSON.parse(fs.readFileSync(path.join(dirPublic, audios[i].subtitulos), 'utf8'));
     // como Root.tsx: el MP3 (con su silencio final) más la pausa; sin ffprobe, el fin de la última palabra
     const vozMs = (duracionDe(path.join(dirPublic, audios[i].audio)) ?? 0) * 1000 || subtitulos[subtitulos.length - 1].endMs;
-    const escenaMs = vozMs + estilo.narrado.pausaMs;
-    const entradaMs = (estilo.narrado.fundidoFrames / fps) * 1000;
-    duracionesPlanos(e.planos.map((p) => p.desde), subtitulos, escenaMs, estilo.narrado.planos.adelantoMs, entradaMs).forEach((ms, k) => {
-      if (ms < estilo.revision.planoMinSegundos * 1000) {
-        console.log(`  ⚠ plano ${i + 1}.${k + 1} solo se ve ${(ms / 1000).toFixed(1)} s (mín. ${estilo.revision.planoMinSegundos} s): aleja su corte (\`desde\`) o alarga ese tramo del texto.`);
+    return duracionesPlanos(desdesDe(e), subtitulos, vozMs + estilo.narrado.pausaMs, estilo.narrado.planos.adelantoMs, 0);
+  });
+  // planos que se ven tan poco que el corte parece un parpadeo (el primero, sin contar su fundido desde negro)
+  duraciones.forEach((lista, i) => {
+    if (lista.length < 2) return;
+    lista.forEach((ms, k) => {
+      const visto = ms - (k === 0 ? entradaMs : 0);
+      if (visto < estilo.revision.planoMinSegundos * 1000) {
+        console.log(`  ⚠ plano ${i + 1}.${k + 1} solo se ve ${(visto / 1000).toFixed(1)} s (mín. ${estilo.revision.planoMinSegundos} s): aleja su corte (\`desde\`) o alarga ese tramo del texto.`);
       }
     });
   });
+  const clips =
+    g.animacion === 'video'
+      ? await resolverClips(g.id, g.canal, imagenes, (p) => (escenas[p.escena].tipo === 'imagen' ? (duraciones[p.escena][p.plano] ?? 0) / 1000 : null))
+      : undefined;
 
-  // Efecto en cada transición (no en la primera escena); sin la carpeta sfx/ no suena nada.
+  // Efecto en cada transición (no en la primera escena); sin la carpeta sfx/ no suena nada. El modo animada va a corte
+  // seco y suena lo que pasa en la escena.
   const {sfx} = estilo.narrado;
   const efectos = {
     imagen: rotar(listarOpcional(dirPublic, sfx.escena, AUDIO), g.id),
     capitulo: rotar(listarOpcional(dirPublic, sfx.capitulo, AUDIO), g.id),
   };
   const efectoDe = (e: EscenaPlana, i: number) => {
-    const lista = e.tipo === 'portada' || i === 0 ? [] : efectos[e.tipo];
+    const lista = e.tipo === 'portada' || i === 0 || g.animacion === 'animada' ? [] : efectos[e.tipo];
     return lista.length ? lista[i % lista.length] : undefined;
   };
 
@@ -286,22 +376,27 @@ const trabajosNarrados = async (g: GuionNarrado): Promise<Trabajo[]> => {
     nombre: `${nombreBase(g, o)}.mp4`,
     descripcion: `${escenas.length} escena(s), ${o}`,
     orientacion: o,
-    parallax: g.animacion === 'parallax',
+    webgl: g.animacion === 'parallax' || g.animacion === 'animada',
     inputProps: {
       musica,
       animacion: g.animacion,
+      canal: g.canal,
+      sonidos: g.animacion === 'animada' ? Object.fromEntries(sonidos.map((s) => [s, listarOpcional(dirPublic, `${estilo.narrado.animada.sonidos.carpeta}/${s}`, AUDIO)])) : undefined,
       escenas: escenas.map((e, i) => {
         // imágenes de la escena en orden: la primera es la de la escena; las demás, sus planos con su `desde`
-        const propias = imagenes.get(o)!.flatMap((p, k) => (p.escena === i ? [{p, profundidad: profundidades.get(o)?.[k]}] : []));
+        const propias = imagenes.get(o)!.flatMap((p, k) => (p.escena === i ? [{p, profundidad: profundidades.get(o)?.[k], clip: clips?.get(o)?.[k]}] : []));
         const [primera, ...extra] = propias;
         return {
           tipo: e.tipo,
           imagen: primera.p.relativa,
+          tomas: e.tomas,
           profundidad: primera.profundidad,
-          planos: extra.length ? extra.map(({p, profundidad}) => ({imagen: p.relativa!, profundidad, desde: p.desde!})) : undefined,
+          ...primera.clip,
+          planos: extra.length ? extra.map(({p, profundidad, clip}) => ({imagen: p.relativa!, profundidad, desde: p.desde!, ...clip})) : undefined,
           titulo: e.titulo,
           subtitulo: e.subtitulo,
           sfx: efectoDe(e, i),
+          ambiente: e.ambiente,
           ...audios[i],
         };
       }),
@@ -342,6 +437,10 @@ try {
 if (guion.formato !== 'reel') {
   console.log(`Duración estimada: ~${Math.round(plan.segundos)} s${guion.duracionObjetivo ? ` (objetivo ${guion.duracionObjetivo} s)` : ''}`);
   console.log(`Plataformas: ${Object.entries(plan.plataformas).map(([o, p]) => `${o} → ${p}`).join(', ')}`);
+}
+if (plan.clips) {
+  const {total, enCache, costeMinimo} = plan.clips;
+  console.log(`Clips de video: ${total - enCache} por generar de ${total} (~${costeMinimo.toFixed(2)} USD en fal como mínimo: cada plano de más de ${estilo.clips.duraciones[0]} s cuesta el doble)`);
 }
 
 if (soloRevisar) {
@@ -405,8 +504,8 @@ for (const [i, t] of trabajos.entries()) {
   // Avisos del navegador durante el render (texto que no cabe, subtítulos demasiado largos); sin repetir.
   const avisosNavegador = new Set<string>();
   try {
-    // WebGL solo para el parallax, para no cambiar cómo se renderiza lo demás
-    const chromiumOptions = t.parallax ? {gl: (process.env.REMOTION_GL ?? estilo.narrado.parallax.gl) as typeof estilo.narrado.parallax.gl} : {};
+    // WebGL solo para el parallax y el modo animada, para no cambiar cómo se renderiza lo demás
+    const chromiumOptions = t.webgl ? {gl: (process.env.REMOTION_GL ?? estilo.narrado.parallax.gl) as typeof estilo.narrado.parallax.gl} : {};
     const composition = await selectComposition({serveUrl, id: t.id, inputProps: t.inputProps, chromiumOptions});
     await renderMedia({
       composition,
@@ -468,6 +567,10 @@ for (const [i, t] of trabajos.entries()) {
     fs.rmSync(temporal, {force: true});
   }
 }
+
+// Remotion deja cada bundle (copia de public/, ~135 MB) en la carpeta temporal y nunca lo borra.
+// Solo se borra si de verdad está dentro de ella: serveUrl también podría ser una URL.
+if (path.resolve(serveUrl).startsWith(path.resolve(os.tmpdir()) + path.sep)) fs.rmSync(serveUrl, {recursive: true, force: true});
 
 console.log(`\nListo: ${exitos}/${total} video(s) generados en ${salida}`);
 process.exitCode = exitos === total ? 0 : 1;

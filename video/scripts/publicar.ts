@@ -1,27 +1,32 @@
-// Publica en YouTube y Facebook los MP4 ya renderizados de un guion, con los textos de salida/<…>_publicacion.md.
+// Publica en YouTube y Facebook los MP4 ya renderizados de un guion, con los textos de salida/<canal>/<…>_publicacion.md.
 // Uso: npm run publicar -- <guion.json>              muestra lo que subiría, sin publicar nada
 //      npm run publicar -- <guion.json> --confirmar  publica
 //      npm run publicar -- --autorizar-youtube       una vez: permiso del canal, se guarda en .env
+//      npm run publicar -- --autorizar-youtube --canal=lumi   lo mismo para otro canal (estilo.canales)
 //      --programar=2026-12-17T09:00 (hora local): YouTube lo publica a esa hora; Facebook se omite
 //      --orientacion=vertical: solo esa versión del guion
-// Cada red sale del sufijo del MP4 (_yt…_fb). Lo publicado se anota en salida/<base>_publicado.json y no se repite.
+// Cada red sale del sufijo del MP4 (_yt…_fb). Lo publicado se anota en salida/<canal>/<base>_publicado.json y no se repite.
 import {createHash, randomBytes} from 'node:crypto';
 import fs from 'node:fs';
 import http from 'node:http';
 import type {AddressInfo} from 'node:net';
 import path from 'node:path';
-import {esquemaGuion} from '../src/esquema.ts';
+import {estilo} from '../src/estilo.ts';
+import {esquemaGuion, type Canal} from '../src/esquema.ts';
 import {nombreBase, orientacionesDe, type Orientacion} from './plan.ts';
 import {versionesDe} from './recursos.ts';
 import {duracionDe} from './revision.ts';
 import {conVariable, esReel, faltan, fechaProgramada, leerPublicacion, problemasYoutube, subirFacebook, subirYoutube, tituloPara, type Publicado} from './redes.ts';
 
-const salida = path.resolve(import.meta.dirname, '..', '..', 'salida');
+const raizSalida = path.resolve(import.meta.dirname, '..', '..', 'salida');
 const rutaEnv = path.resolve(import.meta.dirname, '..', '..', '.env');
+const opcion = (nombre: string) => process.argv.find((a) => a.startsWith(`--${nombre}=`))?.split('=')[1];
 
 /** OAuth de escritorio con PKCE: abre el consentimiento de Google y guarda el refresh token en .env sin mostrarlo. */
-const autorizarYoutube = async () => {
-  const sinCliente = ['YOUTUBE_CLIENT_ID', 'YOUTUBE_CLIENT_SECRET'].filter((v) => !process.env[v]);
+const autorizarYoutube = async (canal: Canal) => {
+  // cada canal tiene su proyecto de Google Cloud: su cliente y su secreto (estilo.canales.<canal>.youtube)
+  const {cliente, secreto, token: variable} = estilo.canales[canal].youtube;
+  const sinCliente = [cliente, secreto].filter((v) => !process.env[v]);
   if (sinCliente.length) throw new Error(`Faltan en .env: ${sinCliente.join(', ')} (ver docs/publicar.md)`);
   const verificador = randomBytes(32).toString('base64url');
   const estado = randomBytes(16).toString('hex');
@@ -29,7 +34,7 @@ const autorizarYoutube = async () => {
   await new Promise<void>((ok) => servidor.listen(0, '127.0.0.1', ok));
   const redirect = `http://127.0.0.1:${(servidor.address() as AddressInfo).port}`;
   const url = `https://accounts.google.com/o/oauth2/v2/auth?${new URLSearchParams({
-    client_id: process.env.YOUTUBE_CLIENT_ID!,
+    client_id: process.env[cliente]!,
     redirect_uri: redirect,
     response_type: 'code',
     // subida + lectura del canal (npm run estadisticas); un permiso viejo solo de subida obliga a repetir esto
@@ -40,7 +45,7 @@ const autorizarYoutube = async () => {
     code_challenge_method: 'S256',
     state: estado,
   })}`;
-  console.log(`Abre esta dirección, entra con la cuenta del canal y acepta:\n\n${url}\n\nEsperando la respuesta de Google…`);
+  console.log(`Abre esta dirección, entra con la cuenta y elige el canal «${estilo.canales[canal].nombre}»:\n\n${url}\n\nEsperando la respuesta de Google…`);
   const codigo = await new Promise<string>((ok, mal) =>
     servidor.on('request', (req, res) => {
       const q = new URL(req.url ?? '/', redirect).searchParams;
@@ -55,8 +60,8 @@ const autorizarYoutube = async () => {
     method: 'POST',
     body: new URLSearchParams({
       code: codigo,
-      client_id: process.env.YOUTUBE_CLIENT_ID!,
-      client_secret: process.env.YOUTUBE_CLIENT_SECRET!,
+      client_id: process.env[cliente]!,
+      client_secret: process.env[secreto]!,
       redirect_uri: redirect,
       grant_type: 'authorization_code',
       code_verifier: verificador,
@@ -64,21 +69,25 @@ const autorizarYoutube = async () => {
   });
   const j = (await r.json()) as {refresh_token?: string; error?: string};
   if (!r.ok || !j.refresh_token) throw new Error(`No llegó el permiso (${j.error ?? `HTTP ${r.status}`})`);
-  fs.writeFileSync(rutaEnv, conVariable(fs.existsSync(rutaEnv) ? fs.readFileSync(rutaEnv, 'utf8') : '', 'YOUTUBE_REFRESH_TOKEN', j.refresh_token));
-  console.log('Permiso guardado en .env (YOUTUBE_REFRESH_TOKEN). Ya puedes publicar y ver estadísticas.');
+  fs.writeFileSync(rutaEnv, conVariable(fs.existsSync(rutaEnv) ? fs.readFileSync(rutaEnv, 'utf8') : '', variable, j.refresh_token));
+  console.log(`Permiso guardado en .env (${variable}). Ya puedes publicar y ver estadísticas.`);
 };
 
 const main = async () => {
-  if (process.argv.includes('--autorizar-youtube')) return autorizarYoutube();
+  if (process.argv.includes('--autorizar-youtube')) {
+    const canal = opcion('canal') ?? 'entrelineas';
+    if (!(canal in estilo.canales)) throw new Error(`--canal=${canal}: no existe; canales: ${Object.keys(estilo.canales).join(', ')}`);
+    return autorizarYoutube(canal as Canal);
+  }
   const arg = process.argv[2];
-  if (!arg || arg.startsWith('--')) throw new Error('Uso: npm run publicar -- <guion.json> [--confirmar] [--programar=AAAA-MM-DDTHH:MM] [--orientacion=vertical|horizontal] | --autorizar-youtube');
+  if (!arg || arg.startsWith('--')) throw new Error('Uso: npm run publicar -- <guion.json> [--confirmar] [--programar=AAAA-MM-DDTHH:MM] [--orientacion=vertical|horizontal] | --autorizar-youtube [--canal=<canal>]');
   const confirmar = process.argv.includes('--confirmar');
-  const opcion = (nombre: string) => process.argv.find((a) => a.startsWith(`--${nombre}=`))?.split('=')[1];
   const programar = opcion('programar');
   const publicarEn = programar ? fechaProgramada(programar) : undefined;
   const soloOrientacion = opcion('orientacion');
   if (soloOrientacion && soloOrientacion !== 'vertical' && soloOrientacion !== 'horizontal') throw new Error('--orientacion=vertical o --orientacion=horizontal');
   const guion = esquemaGuion.parse(JSON.parse(fs.readFileSync(path.resolve(process.env.INIT_CWD ?? process.cwd(), arg), 'utf8')));
+  const salida = path.join(raizSalida, guion.canal); // cada canal en su carpeta, como el render
 
   const rutaMd = path.join(salida, `${guion.formato === 'reel' ? guion.prefijo : guion.id}_${guion.idioma}_publicacion.md`);
   if (!fs.existsSync(rutaMd)) throw new Error(`No existe ${rutaMd}: escribe antes los textos de publicación (paso 6 de la skill crear-video).`);
@@ -88,12 +97,14 @@ const main = async () => {
     guion.formato === 'reel' ? guion.items.map((_, i) => ({base: nombreBase(guion, 'vertical', i), o: 'vertical'})) : orientacionesDe(guion).map((o) => ({base: nombreBase(guion, o), o}));
   const elegidos = soloOrientacion ? videos.filter((v) => v.o === soloOrientacion) : videos;
   const archivos = fs.existsSync(salida) ? fs.readdirSync(salida) : [];
+  const perfil = estilo.canales[guion.canal];
+  console.log(`Canal: ${perfil.nombre}${perfil.youtube.paraNinos ? ' (hecho para niños)' : ''}`);
   let errores = 0;
 
   for (const {base, o} of elegidos) {
     const archivo = versionesDe(archivos, base)[0];
     if (!archivo) {
-      console.log(`✗ ${base}: no hay MP4 en salida/ (renderiza primero)`);
+      console.log(`✗ ${base}: no hay MP4 en salida/${guion.canal}/ (renderiza primero)`);
       errores++;
       continue;
     }
@@ -124,7 +135,7 @@ const main = async () => {
         console.log('  – Facebook: omitido, --programar solo programa YouTube');
         continue;
       }
-      const sinCredenciales = faltan[red]();
+      const sinCredenciales = red === 'youtube' ? faltan.youtube(guion.canal) : faltan.facebook(guion.canal);
       if (sinCredenciales.length) {
         console.log(`  – ${nombre}: omitido, faltan en .env ${sinCredenciales.join(', ')} (ver docs/publicar.md)`);
         continue;
@@ -141,7 +152,7 @@ const main = async () => {
       }
       try {
         process.stdout.write(`  ${nombre}: subiendo… `);
-        const hecho = typeof texto === 'string' ? await subirFacebook(path.join(salida, archivo), texto, reel) : await subirYoutube(path.join(salida, archivo), texto, guion.idioma, o, publicarEn);
+        const hecho = typeof texto === 'string' ? await subirFacebook(path.join(salida, archivo), texto, reel, guion.canal) : await subirYoutube(path.join(salida, archivo), texto, guion.idioma, o, publicarEn, guion.canal);
         registro[red] = hecho;
         fs.writeFileSync(rutaRegistro, JSON.stringify(registro, null, 2));
         console.log(`✓ ${hecho.url}${hecho.nota ? ` (${hecho.nota})` : ''}`);

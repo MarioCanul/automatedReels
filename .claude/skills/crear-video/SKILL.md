@@ -5,7 +5,9 @@ description: Crea reels de frase, historias narradas o resúmenes de libros en M
 
 # Crear un video en MisReels
 
-Todo video se describe con **un guion JSON en `guiones/`** y se renderiza con `npm run render`. Nunca se escribe JSX ni CSS por video.
+Todo video se describe con **un guion JSON en `guiones/<canal>/`** y se renderiza con `npm run render`. Nunca se escribe JSX ni CSS por video.
+
+**Cada canal va en sus carpetas**: guiones en `guiones/entrelineas/` o `guiones/lumi/`, y todo lo producido (MP4, textos, `revision/`, `borrador/`, imágenes del canal) en `salida/<canal>/`, que el render elige según el `canal` del guion. En esta guía, `salida/` quiere decir `salida/<canal>/`.
 
 ## Reglas que no se rompen
 
@@ -17,7 +19,8 @@ Todo video se describe con **un guion JSON en `guiones/`** y se renderiza con `n
 
 ## Flujo
 
-0. **Lee [references/canal.md](references/canal.md)** (identidad de Entre Líneas, series, fórmula, voz y ganchos) antes de proponer tema, gancho o cierre, y otra vez al escribir los textos de publicación.
+0. **Pregunta primero para qué canal es**, antes de cualquier otra cosa (tema, formato, guion o gasto): con la herramienta de preguntas (AskUserQuestion), una pregunta «¿Para qué canal es el video?» con una opción por canal de `estilo.canales`: **Entre Líneas** (filosofía práctica para adultos) y **Cuentos de Lumi** (cuentos infantiles, hecho para niños). No la saltes por el tema: un cuento puede ir en cualquiera de los dos. Solo omítela si el usuario ya nombró el canal en su mensaje («un cuento para Lumi», «para Entre Líneas»). El canal decide la guía, el estilo, las carpetas (`guiones/<canal>/`, `salida/<canal>/`) y la cuenta donde se publica.
+   **Lee la guía del canal** antes de proponer tema, gancho o cierre, y otra vez al escribir los textos de publicación: [references/canal.md](references/canal.md) para Entre Líneas (por defecto) o [references/canal-lumi.md](references/canal-lumi.md) para el canal infantil Cuentos de Lumi. Un video de Lumi lleva `"canal": "lumi"` en el guion: así toma su logo, voz, estilo de imagen y cuenta de YouTube (`estilo.canales`); sin ese campo, es de Entre Líneas.
 1. **Aclara** lo mínimo: formato (`reel`, `historia`, `resumen`), tema o libro, idiomas (`es`, `en` o ambos), **duración** (historias y resúmenes), **tono** (para elegir la música), las orientaciones (`vertical`, `horizontal`) y la **animación** de las imágenes (ver «Animación»; también en los reels). Si el usuario no da duración, propón una (1 min para historias cortas, 3–5 min para resúmenes).
    **Pregunta siempre cómo cierra el video**, también en los reels:
    - **Reflexión**: una pregunta o idea dirigida al espectador («¿estás viviendo tu vida, o la que otros esperan de ti?»).
@@ -26,9 +29,9 @@ Todo video se describe con **un guion JSON en `guiones/`** y se renderiza con `n
 
    En un reel (1–3 frases, ~10 s) el cierre ocupa casi todo el texto: tiene que entenderse sin conocer la historia. Nombra el libro o el personaje solo si la frase se sostiene sola; si lo que el usuario quiere es contar la historia, propón una historia corta en lugar del reel. En historias y resúmenes, el cierre es la última escena (o el último capítulo) y cuenta en la duración.
 2. **Prepara la ficha visual y el storyboard** ([references/prompts.md](references/prompts.md)) antes de escribir un solo prompt: personajes, lugares y, en cada escena, sus momentos visuales (planos), con su tipo de plano y la luz de su emoción.
-3. **Escribe el guion** en `guiones/<id>.json` (y `guiones/<id>-en.json` con el **mismo `id`** si va en inglés: así se reutilizan las imágenes ya generadas). Enséñaselo al usuario y espera su aprobación antes de renderizar, porque las imágenes cuestan dinero.
+3. **Escribe el guion** en `guiones/<canal>/<id>.json` (y `guiones/<canal>/<id>-en.json` con el **mismo `id`** si va en inglés: así se reutilizan las imágenes ya generadas). Enséñaselo al usuario y espera su aprobación antes de renderizar, porque las imágenes cuestan dinero.
 4. **Estima y renderiza** desde `video/`:
-   - Primero `npm run render -- ../guiones/<id>.json --estimar`: valida el guion (✗ error bloquea, ⚠ aviso, ℹ info, cada uno con su campo y una sugerencia: corrige los ✗ y los ⚠ de prompts antes de seguir) e imprime la duración estimada y las imágenes por generar con su coste, sin gastar nada. Si sale un ⚠ (más de un 15 % fuera del objetivo), ajusta el texto y repite.
+   - Primero `npm run render -- ../guiones/<canal>/<id>.json --estimar`: valida el guion (✗ error bloquea, ⚠ aviso, ℹ info, cada uno con su campo y una sugerencia: corrige los ✗ y los ⚠ de prompts antes de seguir) e imprime la duración estimada y las imágenes por generar con su coste, sin gastar nada. Si sale un ⚠ (más de un 15 % fuera del objetivo), ajusta el texto y repite.
    - Luego `--solo-imagenes`: genera las imágenes que falten y deja un mosaico por orientación en `salida/revision/<id>_<orientacion>.jpg` (el orden de escenas sale en la consola). Ábrelo y revisa personajes, estilo y texto raro **antes** de gastar en voz y render; si una imagen falla, cambia solo su `prompt` y repite.
    - Si el usuario quiere ver el ritmo antes del render final, `--borrador`: video a media resolución en `salida/borrador/<base>.mp4` en segundos, con voz y música mezcladas, sin sufijo ni revisión. Tras generar la voz, el render avisa (⚠) de los planos que se ven menos de 1 s con los tiempos reales: aleja su `desde` o alarga ese tramo del texto.
    - Por último, el mismo comando sin opciones. Las imágenes ya están en caché (no se pagan dos veces) y la voz solo se regenera en las escenas cuyo texto cambió. `--estimar` y el render dicen en qué plataformas cabe cada orientación, y el MP4 sale con ese sufijo (ver «Nombres de salida»).
@@ -43,7 +46,7 @@ Todo video se describe con **un guion JSON en `guiones/`** y se renderiza con `n
    - Formato de títulos, hashtags y aviso de IA: sección «Textos de publicación» de [references/canal.md](references/canal.md).
    - `npm run publicar` lee este archivo: cada red va bajo `## YouTube`, `## TikTok`, `## Instagram` o `## Facebook`. En YouTube, una línea `**Título:** …` y, debajo de una línea `**Descripción:**`, la descripción completa (con el aviso de IA y los hashtags). En Facebook, la sección entera es el texto que se publica.
 7. **Entrega** las rutas de `salida/` (videos y textos) y lo que revisaste.
-8. **Publica** solo cuando el usuario lo pida («súbelo», «publícalo»): desde `video/`, `npm run publicar -- ../guiones/<id>.json` (vista previa, sin publicar). Si no hay ✗, repite con `--confirmar` en el mismo turno, porque la orden del usuario ya es la confirmación, y entrega los enlaces. Si pide una hora («prográmalo para mañana a las 9»), añade `--programar=AAAA-MM-DDTHH:MM` (hora local del equipo; Facebook se omite) y, si quiere una sola versión, `--orientacion=vertical`. Sube a YouTube y Facebook según el sufijo del MP4; TikTok e Instagram se suben a mano. Si una red sale «omitido, faltan…», remite a [docs/publicar.md](../../../docs/publicar.md). Recuerda que en YouTube el video queda privado hasta que el proyecto de Google pase la auditoría.
+8. **Publica** solo cuando el usuario lo pida («súbelo», «publícalo»): desde `video/`, `npm run publicar -- ../guiones/<canal>/<id>.json` (vista previa, sin publicar). Si no hay ✗, repite con `--confirmar` en el mismo turno, porque la orden del usuario ya es la confirmación, y entrega los enlaces. Si pide una hora («prográmalo para mañana a las 9»), añade `--programar=AAAA-MM-DDTHH:MM` (hora local del equipo; Facebook se omite) y, si quiere una sola versión, `--orientacion=vertical`. Sube a YouTube y Facebook según el sufijo del MP4; TikTok e Instagram se suben a mano. Si una red sale «omitido, faltan…», remite a [docs/publicar.md](../../../docs/publicar.md). Recuerda que en YouTube el video queda privado hasta que el proyecto de Google pase la auditoría.
 
 ## Nombres de salida
 
@@ -71,7 +74,7 @@ Ejemplos: un reel → `estoicismo_01_yt_tt_ig_fb.mp4`; un resumen de 2:30 → `<
    {"texto": "...", "prompts": ["...", "...", "..."], "musica": "musica/inspiradora/pista.mp3"}
  ]}
 ```
-Un MP4 por item: `salida/<prefijo>_NN_<plataformas>.mp4`, de `duracion` segundos (por defecto `estilo.reel.duracion`, 10). Sin voz: la frase sobre **2 o 3 imágenes generadas** (`prompts`, de 1 a 4) que se reparten el tiempo con cortes secos. Las imágenes cuentan la **sensación** de la frase con una escena concreta (ver «Ideas abstractas» en [references/prompts.md](references/prompts.md)), no la ilustran palabra por palabra. `animacion` es `zoom` (por defecto) o `parallax`, para todo el lote.
+Un MP4 por item: `salida/<prefijo>_NN_<plataformas>.mp4`, de `duracion` segundos (por defecto `estilo.reel.duracion`, 10). Sin voz: la frase sobre **2 o 3 imágenes generadas** (`prompts`, de 1 a 4) que se reparten el tiempo con cortes secos. Las imágenes cuentan la **sensación** de la frase con una escena concreta (ver «Ideas abstractas» en [references/prompts.md](references/prompts.md)), no la ilustran palabra por palabra. `animacion` es `zoom` (por defecto), `parallax` o `video` (ver «Animación»), para todo el lote.
 
 - **Textos cortos**: 1 a 3 frases breves (hasta ~25 palabras). Una frase larga tapa la imagen y no se alcanza a leer en 10 s.
 - **El centro, libre para el texto**: la frase va centrada; el sujeto, en el tercio inferior o a un lado, con cielo, pared o espacio vacío arriba y al centro (ver «Reels» en [references/prompts.md](references/prompts.md)).
@@ -95,6 +98,7 @@ Un MP4 por item: `salida/<prefijo>_NN_<plataformas>.mp4`, de `duracion` segundos
 }
 ```
 `planos` (opcional) añade imágenes dentro de la escena: cada una entra con un corte cuando la voz dice su `desde` (copiado literal del texto). Ver «Storyboard» en [references/prompts.md](references/prompts.md). `lugares` funciona como `personajes`.
+`"ambiente": "luciernagas"` (opcional, por escena) pone luciérnagas que flotan y laten sobre todos sus planos, sin coste. Solo en escenas de noche o atardecer con fondo oscuro: sobre fondos claros casi no se ven. Encaja sobre todo en Cuentos de Lumi.
 `orientaciones` es opcional (por defecto `["vertical"]`). Salida: `salida/<id>_<idioma>_<plataformas>.mp4` y, en horizontal, `salida/<id>_<idioma>_horizontal_<plataformas>.mp4`. El número de escenas sale de la duración (ver «Duración»); de 1 a 3 frases de narración por escena.
 
 ### Resumen de libro (`formato: "resumen"`)
@@ -118,6 +122,11 @@ Historias, resúmenes y reels aceptan `"animacion"`:
 
 - `"zoom"` (por defecto): acercamiento lento (Ken Burns).
 - `"parallax"`: efecto 2.5D por capas. La cámara se desplaza y el primer plano (la persona) se mueve contra el fondo, cada uno de una pieza, sin deformar caras ni manos. Usa un mapa de profundidad de cada imagen (Depth Anything en fal, ~0.001 USD por imagen, en caché); sin `FAL_KEY` la cámara se mueve sin capas. La trayectoria cambia en cada plano (derecha, acercar, izquierda, subir). Funciona mejor con prompts que separan primer plano y fondo (`medium shot` con el personaje delante y el lugar detrás, o `wide shot` con capas de paisaje). El corte entre capas sigue la silueta; para que no se rasguen caras ni objetos, sigue las reglas de parallax de [references/prompts.md](references/prompts.md) (nada entre la cámara y el sujeto, lo que sostiene pegado al cuerpo). Al revisar un video con parallax, mira los fotogramas de los planos con caras y luces cerca del borde del sujeto.
+- `"video"`: **cada imagen se anima con IA** (Kling 2.6 Pro en fal, `estilo.clips`): los personajes se mueven de verdad. Las imágenes se generan igual que siempre y luego cada una pasa a un clip con la duración real de su plano (se mide con la voz). Es **mucho más caro**: lo usa solo si el usuario pide un video animado.
+  - Kling solo da clips de **5 o 10 s** (0.07 USD por segundo): un plano de 2 s paga 5 s. En modo video, **planos de 3,5 a 10 s**: una escena de ~9 s lleva 1 o 2 planos, no 4. Validar y el render avisan de los que pagarían de más o se ralentizarían.
+  - Cada escena y cada plano aceptan `"movimiento"` (en inglés): **qué se mueve**, con verbos y cámara, sin volver a describir la imagen. Ej.: `"she slowly turns her head toward the window and smiles, gentle camera push-in"`. Sin él se usa el prompt de imagen; el canal añade su tono de movimiento. Una acción por plano y física sencilla: gestos, miradas, pelo o ropa con viento, alguien que camina o levanta algo. Evita peleas, manos manipulando objetos pequeños o muchas personas moviéndose a la vez: es donde el modelo deforma.
+  - Coste: **una sola orientación** salvo que el usuario pida las dos (cada orientación tiene sus imágenes y sus clips). Historia de 1 min ≈ 12 clips de 5 s ≈ **4.20 USD**; de 3 min ≈ 13 USD. Si los clips nuevos pasan de `estilo.clips.maxUsd` (3 USD), el render para y hay que relanzarlo con `--aceptar-coste`: confirma el gasto con el usuario antes (dale la cifra de `--estimar`).
+  - Los clips se guardan junto a las imágenes (`escenas/<id>/NN_<hash>.mp4`) y no se vuelven a pagar mientras no cambien la imagen, el `movimiento` o la duración; `--limpiar` no los borra. Si un clip falla, ese plano queda como imagen con zoom (⚠ en el render).
 
 ## Duración
 
@@ -136,7 +145,7 @@ La duración sale de lo largo que sea el texto narrado. Calcúlala al escribir y
 | 4 min | ~530 | 27 |
 | 8 min | ~1070 | 53 |
 
-Coste orientativo: cada `prompt` (de escena o de plano) es una imagen por orientación (0.003 USD en fal; con parallax, +0.001 del mapa de profundidad). Una historia de 45 s con 18 planos en las dos orientaciones son 36 imágenes, unos 0.15 USD con parallax. Un resumen de 4 min en las dos orientaciones con planos cada ~2,5 s ronda las 190 imágenes, unos 0.75 USD.
+Coste orientativo: cada `prompt` (de escena o de plano) es una imagen por orientación (0.003 USD en fal; con parallax, +0.001 del mapa de profundidad). Una historia de 45 s con 18 planos en las dos orientaciones son 36 imágenes, unos 0.15 USD con parallax. Un resumen de 4 min en las dos orientaciones con planos cada ~2,5 s ronda las 190 imágenes, unos 0.75 USD. Con `"animacion": "video"` los clips multiplican el coste por cien o más (ver «Animación»).
 
 ## Música
 

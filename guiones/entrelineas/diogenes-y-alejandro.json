@@ -1,0 +1,246 @@
+{
+  "formato": "historia",
+  "idioma": "es",
+  "canal": "entrelineas",
+  "id": "diogenes-y-alejandro",
+  "duracionObjetivo": 43,
+  "musica": "musica/epica",
+  "animacion": "animada",
+  "escenas": [
+    {
+      "texto": "El rey más poderoso de Grecia le ofreció lo que quisiera. Él solo le pidió que no le tapara el sol.",
+      "tomas": [
+        {
+          "lugar": "plaza",
+          "plano": "general",
+          "enfoca": "Alejandro",
+          "acciones": [
+            {
+              "quien": "Alejandro",
+              "hace": "caminar",
+              "en": "llegada",
+              "hasta": "anteTinaja",
+              "sigue": true
+            },
+            {
+              "quien": "Diogenes",
+              "hace": "sentarse",
+              "en": "juntoATinaja"
+            },
+            {
+              "quien": "Tinaja",
+              "hace": "quieto",
+              "en": "tinaja"
+            }
+          ]
+        },
+        {
+          "desde": "Él solo",
+          "lugar": "plaza",
+          "plano": "medio",
+          "enfoca": "Alejandro",
+          "acciones": [
+            {
+              "quien": "Alejandro",
+              "hace": "contemplar",
+              "en": "anteTinaja",
+              "mira": "Diogenes"
+            },
+            {
+              "quien": "Diogenes",
+              "hace": "hablar",
+              "en": "juntoATinaja"
+            },
+            {
+              "quien": "Tinaja",
+              "hace": "quieto",
+              "en": "tinaja"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "texto": "Se llamaba Diógenes. Vivía en una tinaja y no tenía casi nada: un manto y un bastón.",
+      "tomas": [
+        {
+          "lugar": "plaza",
+          "plano": "primerPlano",
+          "enfoca": "Diogenes",
+          "acciones": [
+            {
+              "quien": "Diogenes",
+              "hace": "sentarse",
+              "en": "juntoATinaja"
+            },
+            {
+              "quien": "Tinaja",
+              "hace": "quieto",
+              "en": "tinaja"
+            }
+          ]
+        },
+        {
+          "desde": "Vivía en",
+          "lugar": "plaza",
+          "plano": "medio",
+          "enfoca": "Tinaja",
+          "acciones": [
+            {
+              "quien": "Diogenes",
+              "hace": "sentarse",
+              "en": "juntoATinaja"
+            },
+            {
+              "quien": "Tinaja",
+              "hace": "quieto",
+              "en": "tinaja"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "texto": "El rey era Alejandro Magno, y no se enfadó. Cuentan que dijo: si no fuera Alejandro, querría ser Diógenes.",
+      "tomas": [
+        {
+          "lugar": "plaza",
+          "plano": "primerPlano",
+          "enfoca": "Alejandro",
+          "acciones": [
+            {
+              "quien": "Alejandro",
+              "hace": "contemplar",
+              "en": "anteTinaja",
+              "mira": "Diogenes"
+            },
+            {
+              "quien": "Diogenes",
+              "hace": "sentarse",
+              "en": "juntoATinaja"
+            }
+          ]
+        },
+        {
+          "desde": "Cuentan",
+          "lugar": "plaza",
+          "plano": "aereo",
+          "enfoca": "Diogenes",
+          "acciones": [
+            {
+              "quien": "Alejandro",
+              "hace": "caminar",
+              "en": "anteTinaja",
+              "hasta": "aparte"
+            },
+            {
+              "quien": "Diogenes",
+              "hace": "sentarse",
+              "en": "juntoATinaja"
+            },
+            {
+              "quien": "Tinaja",
+              "hace": "quieto",
+              "en": "tinaja"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "texto": "Uno todavía quería el mundo entero. Al otro le bastaba una mañana de sol.",
+      "tomas": [
+        {
+          "lugar": "caminoAlba",
+          "plano": "general",
+          "enfoca": "Alejandro",
+          "acciones": [
+            {
+              "quien": "Alejandro",
+              "hace": "caminar",
+              "en": "pieCuesta",
+              "hasta": "cuesta",
+              "sigue": true
+            }
+          ]
+        },
+        {
+          "desde": "Al otro",
+          "lugar": "plaza",
+          "plano": "detalle",
+          "enfoca": "Diogenes",
+          "acciones": [
+            {
+              "quien": "Diogenes",
+              "hace": "contemplar",
+              "en": "juntoATinaja"
+            },
+            {
+              "quien": "Tinaja",
+              "hace": "quieto",
+              "en": "tinaja"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "texto": "¿Y tú, qué le pides a este año: más cosas o más sol? Respóndeme con una palabra. Y sígueme para más Entre Líneas.",
+      "tomas": [
+        {
+          "lugar": "plaza",
+          "plano": "general",
+          "enfoca": "Tinaja",
+          "acciones": [
+            {
+              "quien": "Diogenes",
+              "hace": "contemplar",
+              "en": "juntoATinaja"
+            },
+            {
+              "quien": "Tinaja",
+              "hace": "quieto",
+              "en": "tinaja"
+            }
+          ]
+        },
+        {
+          "desde": "Respóndeme",
+          "lugar": "plaza",
+          "plano": "primerPlano",
+          "enfoca": "Diogenes",
+          "acciones": [
+            {
+              "quien": "Diogenes",
+              "hace": "volverse",
+              "en": "juntoATinaja"
+            },
+            {
+              "quien": "Tinaja",
+              "hace": "quieto",
+              "en": "tinaja"
+            }
+          ]
+        },
+        {
+          "desde": "Y sígueme",
+          "lugar": "plaza",
+          "plano": "aereo",
+          "enfoca": "Tinaja",
+          "acciones": [
+            {
+              "quien": "Diogenes",
+              "hace": "contemplar",
+              "en": "juntoATinaja"
+            },
+            {
+              "quien": "Tinaja",
+              "hace": "quieto",
+              "en": "tinaja"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

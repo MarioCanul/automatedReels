@@ -1,0 +1,103 @@
+{
+  "formato": "historia",
+  "idioma": "es",
+  "id": "la-ultima-vez",
+  "duracionObjetivo": 50,
+  "musica": "musica/inspiradora/a-baby-story-530.mp3",
+  "animacion": "zoom",
+  "ambientacion": "present-day Latin American town, warm everyday family life",
+  "personajes": {
+    "Martin": "a man in his mid-forties with short black hair graying at the temples, a light stubble and brown eyes, wearing a dark green flannel shirt",
+    "MateoNino": "a four-year-old boy with messy dark brown hair and round cheeks, wearing yellow pajamas",
+    "MateoGrande": "a tall slim twelve-year-old boy with messy dark brown hair, wearing a blue hoodie and grey sweatpants"
+  },
+  "lugares": {
+    "Sala": "a cozy living room with a beige sofa, a woven rug and a wooden bookshelf"
+  },
+  "escenas": [
+    {
+      "texto": "Un día cargaste a tu hijo en brazos por última vez, y ninguno de los dos lo supo.",
+      "prompt": "medium shot of {Martin} carrying {MateoNino} asleep against his chest, tender smile, faded warm late-afternoon light, soft hazy glow",
+      "planos": [
+        {
+          "desde": "por última vez",
+          "prompt": "close-up of {MateoNino} sleeping with his cheek on a man's shoulder in a dark green flannel shirt, faded warm light, soft hazy glow"
+        },
+        {
+          "desde": "ninguno de los dos",
+          "prompt": "wide shot of {Martin} seen from behind walking down a long hallway, a small boy's sleeping face resting over his shoulder, small arms around his neck, faded warm light, soft hazy glow"
+        }
+      ]
+    },
+    {
+      "texto": "Martín lo pensó al ver a su hijo de doce años dormido en el sofá: ya no podía cargarlo.",
+      "prompt": "medium shot of {Martin} standing in {Sala} at night looking down, surprised tender face, warm lamp light, soft amber tones",
+      "planos": [
+        {
+          "desde": "dormido en el sofá",
+          "prompt": "wide shot of {MateoGrande} asleep stretched out on the beige sofa in {Sala}, long legs hanging over the armrest, warm lamp light"
+        },
+        {
+          "desde": "ya no podía cargarlo",
+          "prompt": "close-up of {Martin} with wet eyes and a small sad smile, low-key light, cool tones"
+        }
+      ]
+    },
+    {
+      "texto": "San Agustín, el filósofo, escribió que el pasado ya no existe y que el futuro todavía no llega.",
+      "prompt": "medium shot of {Martin} sitting on the woven rug in {Sala} at night with an open shoebox of old photographs on his lap, warm lamp light",
+      "planos": [
+        {
+          "desde": "el pasado ya no",
+          "prompt": "detail shot of a tiny pair of worn red children's shoes in a man's open palms, faded warm late-afternoon light, soft hazy glow"
+        },
+        {
+          "desde": "el futuro todavía",
+          "prompt": "extreme wide shot of a dirt path fading into thick morning fog between green hills, a single tree beside it, soft pale light"
+        }
+      ]
+    },
+    {
+      "texto": "Solo tenemos este rato: la cena con ruido, la pregunta número cien, el abrazo antes de dormir.",
+      "prompt": "detail shot of a wall clock above a kitchen window with golden sunlight coming in, warm golden afternoon light",
+      "planos": [
+        {
+          "desde": "la cena con ruido",
+          "prompt": "medium shot of {MateoGrande} laughing with a fork in his hand at a kitchen table full of food, bright warm light, rich warm colors"
+        },
+        {
+          "desde": "la pregunta número cien",
+          "prompt": "close-up of {MateoGrande} looking up with raised eyebrows and a curious open mouth, warm golden light"
+        },
+        {
+          "desde": "el abrazo antes de",
+          "prompt": "medium shot of {Martin} on the left hugging {MateoGrande} on the right, side view, the boy almost as tall as his shoulder, both eyes closed, bedroom behind, warm lamp light, soft amber tones"
+        }
+      ]
+    },
+    {
+      "texto": "Al día siguiente, Martín apagó el teléfono, se sentó junto a él y le preguntó por su día.",
+      "prompt": "detail shot of a man's hand in a green flannel sleeve placing a dark phone face down on a wooden table, soft morning light",
+      "planos": [
+        {
+          "desde": "se sentó junto a él",
+          "prompt": "wide shot of {Martin} on the left and {MateoGrande} on the right sitting side by side on the front steps of a house, talking, warm golden afternoon light"
+        },
+        {
+          "desde": "le preguntó por su día",
+          "prompt": "close-up of {Martin} in side view listening with a proud warm smile, wooden front door behind him, warm golden afternoon light"
+        }
+      ]
+    },
+    {
+      "texto": "Y tú, si pudieras volver a un solo día, ¿irías a tu infancia o a la de tus hijos? Respóndeme con una palabra.",
+      "prompt": "wide shot of a small child in yellow running through a sunny field of tall grass at sunset, faded warm late-afternoon light, soft hazy glow",
+      "planos": [
+        {
+          "desde": "Respóndeme con una palabra",
+          "prompt": "close-up of {Martin} looking straight at the camera with a calm warm smile, garden softly blurred behind him, soft warm sunrise light, golden glow, gentle lens flare"
+        }
+      ]
+    }
+  ]
+}

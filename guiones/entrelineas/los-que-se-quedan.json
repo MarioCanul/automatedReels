@@ -1,0 +1,72 @@
+{
+  "formato": "historia",
+  "idioma": "es",
+  "id": "los-que-se-quedan",
+  "duracionObjetivo": 50,
+  "musica": "musica/epica",
+  "animacion": "parallax",
+  "ambientacion": "present-day Latin American city, everyday life",
+  "personajes": {
+    "Javier": "a man in his mid-forties with short dark brown hair graying at the temples, a short beard and brown eyes, wearing a burgundy hoodie",
+    "Tono": "a heavyset man in his late forties, bald with a thick black mustache and warm brown eyes, wearing a light blue denim shirt"
+  },
+  "lugares": {
+    "Sala": "a cozy living room with a brown leather sofa, a knitted blanket and a small wooden coffee table"
+  },
+  "escenas": [
+    {
+      "texto": "Cuando todo te va bien, tienes muchos amigos. Cuando algo se rompe, descubres quiénes se quedan.",
+      "prompt": "wide shot of {Javier} laughing at a crowded backyard party with friends seen from behind raising their glasses, bright warm daylight, rich warm colors",
+      "planos": [
+        {
+          "desde": "Cuando algo se rompe",
+          "prompt": "medium shot of {Javier} sitting alone on the sofa in {Sala} at night, shoulders slumped, cold dim bluish light, muted desaturated colors"
+        }
+      ]
+    },
+    {
+      "texto": "Cuando Javier enfermó, el teléfono dejó de sonar. Solo Toño siguió viniendo cada domingo.",
+      "prompt": "close-up of {Javier} lying on the sofa in {Sala} with the knitted blanket pulled up to his chin, pale tired face, looking at a silent phone in his hand with the screen facing away, cold dim light",
+      "planos": [
+        {
+          "desde": "Solo Toño",
+          "prompt": "medium shot of {Tono} standing at an open front door holding a pot of soup with both hands, warm smile, warm golden afternoon light"
+        }
+      ]
+    },
+    {
+      "texto": "Aristóteles decía que hay amistades por interés, por diversión y por el bien del otro.",
+      "prompt": "medium shot of {Tono} on the left and {Javier} on the right playing dominoes at a wooden kitchen table, both smiling, warm lamp light, soft amber tones",
+      "planos": [
+        {
+          "desde": "por el bien del otro",
+          "prompt": "detail shot of a man's hand placing a cup of hot tea next to another man's hand on a wooden table, warm lamp light"
+        }
+      ]
+    },
+    {
+      "texto": "Las dos primeras se van cuando se acaba el interés o la diversión. La tercera se queda.",
+      "prompt": "wide shot of an empty backyard party table at night with leftover cups and paper plates, string lights switched off, cold dim bluish light",
+      "planos": [
+        {
+          "desde": "La tercera se queda",
+          "prompt": "medium shot of {Tono} helping {Javier} walk slowly along a park path with an arm around his shoulders, soft warm sunrise light, golden glow, gentle lens flare"
+        }
+      ]
+    },
+    {
+      "texto": "Javier se recuperó. Y entendió que no necesitaba muchos amigos, sino amigos de verdad.",
+      "prompt": "medium shot of {Javier} on the left and {Tono} on the right laughing together on a park bench, bright warm daylight, rich warm colors",
+      "planos": [
+        {
+          "desde": "amigos de verdad",
+          "prompt": "detail shot of two men's hands clasped in a firm friendly handshake in the park, soft warm sunrise light, golden glow, gentle lens flare"
+        }
+      ]
+    },
+    {
+      "texto": "Y tú, ¿tienes muchos amigos o amigos de verdad? Respóndeme con una palabra. Y sígueme para más Entre Líneas.",
+      "prompt": "close-up of {Javier} in the park looking straight at the camera with a calm warm smile, soft warm sunrise light, golden glow, gentle lens flare"
+    }
+  ]
+}

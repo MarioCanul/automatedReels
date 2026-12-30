@@ -1,6 +1,8 @@
 // Vistas, me gusta y comentarios de cada video del canal de YouTube, del más visto al menos visto.
-// Uso: npm run estadisticas
+// Uso: npm run estadisticas [-- --canal=lumi]   (por defecto, entrelineas)
 // Necesita el permiso de lectura: si el de .env es anterior (solo subida), repite npm run publicar -- --autorizar-youtube
+import {estilo} from '../src/estilo.ts';
+import type {Canal as NombreCanal} from '../src/esquema.ts';
 import {faltan, segundosIso, tokenYoutube} from './redes.ts';
 
 type Lista<T> = {items?: T[]; nextPageToken?: string};
@@ -13,13 +15,15 @@ type Video = {
 };
 
 const main = async () => {
-  const sin = faltan.youtube();
+  const cuenta = (process.argv.find((a) => a.startsWith('--canal='))?.split('=')[1] ?? 'entrelineas') as NombreCanal;
+  if (!(cuenta in estilo.canales)) throw new Error(`--canal=${cuenta}: no existe; canales: ${Object.keys(estilo.canales).join(', ')}`);
+  const sin = faltan.youtube(cuenta);
   if (sin.length) throw new Error(`Faltan en .env: ${sin.join(', ')} (ver docs/publicar.md)`);
-  const token = await tokenYoutube();
+  const token = await tokenYoutube(cuenta);
   const api = async <T>(ruta: string, params: Record<string, string>): Promise<Lista<T>> => {
     const r = await fetch(`https://www.googleapis.com/youtube/v3/${ruta}?${new URLSearchParams(params)}`, {headers: {Authorization: `Bearer ${token}`}});
     if (r.status === 403 && (await r.clone().text()).includes('insufficient')) {
-      throw new Error('El permiso de .env es solo de subida. Repite: npm run publicar -- --autorizar-youtube');
+      throw new Error(`El permiso de .env es solo de subida. Repite: npm run publicar -- --autorizar-youtube --canal=${cuenta}`);
     }
     if (!r.ok) throw new Error(`YouTube (${ruta}): HTTP ${r.status} ${(await r.text()).slice(0, 300)}`);
     return r.json() as Promise<Lista<T>>;

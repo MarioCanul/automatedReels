@@ -1,0 +1,63 @@
+{
+  "formato": "historia",
+  "idioma": "es",
+  "canal": "lumi",
+  "id": "lumi-gracias",
+  "duracionObjetivo": 40,
+  "musica": "musica/alegre",
+  "animacion": "parallax",
+  "personajes": {
+    "Lumi": "a tiny cute firefly with a round cream-colored head, big round dark eyes, small rosy cheeks, two long thin antennae with curled tips, translucent pale-green wings and a smooth softly glowing golden-yellow belly",
+    "Zorrito": "a small orange fox cub with a fluffy white-tipped tail, big amber eyes, a tiny green scarf",
+    "Tula": "a little turtle with a pastel green shell covered in tiny painted flowers, round glasses, a calm smile"
+  },
+  "lugares": {
+    "Bosque": "a gentle pastel forest with round trees, mushrooms, a little stream and soft fireflies in the air"
+  },
+  "escenas": [
+    {
+      "texto": "Llegó la primera nieve al bosque. Tula había tejido bufandas de colores para todos sus amigos.",
+      "prompt": "wide shot of {Bosque} covered in soft fresh snow, snowflakes gently falling, round trees with white tops, soft morning light",
+      "planos": [
+        {
+          "desde": "Tula había tejido",
+          "prompt": "medium shot of {Tula} holding a stack of colorful knitted scarves in the snowy {Bosque}, proud gentle smile, snowflakes falling"
+        }
+      ]
+    },
+    {
+      "texto": "Zorrito tomó la suya y salió corriendo a jugar en la nieve, sin decir nada.",
+      "prompt": "medium shot of {Zorrito} wearing a red and yellow striped knitted scarf, leaping joyfully into deep snow in {Bosque}, snowflakes flying",
+      "planos": [
+        {
+          "desde": "sin decir nada",
+          "prompt": "close-up of {Tula} holding colorful scarves and watching with a small sad smile, snowy {Bosque} behind her"
+        }
+      ]
+    },
+    {
+      "texto": "Lumi le preguntó a Zorrito: «¿No olvidaste algo?». Zorrito tocó su bufanda nueva... y entendió.",
+      "prompt": "medium shot of {Lumi} glowing softly beside {Zorrito} in the snow, tilting her head with a curious look, snowy {Bosque} behind them",
+      "planos": [
+        {
+          "desde": "Zorrito tocó su bufanda",
+          "prompt": "close-up of {Zorrito} in the snowy {Bosque} touching his red and yellow striped knitted scarf with one paw, surprised realizing face, snowflakes falling"
+        }
+      ]
+    },
+    {
+      "texto": "Volvió corriendo y la abrazó: «¡Gracias, Tula! Es la bufanda más calientita del mundo».",
+      "prompt": "medium shot of {Zorrito} wearing a red and yellow striped scarf hugging {Tula} in the snowy {Bosque}, both smiling with closed eyes, warm soft light",
+      "planos": [
+        {
+          "desde": "Es la bufanda",
+          "prompt": "close-up of {Tula} beaming with happy rosy cheeks in the snow, snowflakes falling, warm soft light"
+        }
+      ]
+    },
+    {
+      "texto": "Dar las gracias hace sentir querido a quien te cuida. ¿A quién le darías las gracias hoy?",
+      "prompt": "close-up of {Lumi} glowing softly among gently falling snowflakes, smiling warmly toward the viewer, snowy {Bosque} softly blurred behind"
+    }
+  ]
+}

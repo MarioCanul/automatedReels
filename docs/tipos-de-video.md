@@ -187,7 +187,7 @@ Cambia todos los videos a la vez. Solo debe tocarse cuando se quiere un cambio d
 | `texto` | Frase de los reels | Blanco, 70 px (baja hasta 30 si no cabe), contorno negro, sombra |
 | `subtitulos` | Subtítulos de historias y resúmenes | 72 px, palabra actual en `#FFD400`, a 380 px del borde inferior |
 | `tarjetas` | Portada y capítulos | Fondo `#111111`, acento `#FFD400` |
-| `logo` | Marca de agua | `assets/logo.png`, arriba a la derecha (en 9:16, a 200 px del borde para librar la interfaz de las apps), 15 % del lado corto, opacidad 0,8 |
+| `logo` | Marca de agua | `assets/<canal>/logo.png` (el del canal del guion), arriba a la derecha (en 9:16, a 200 px del borde para librar la interfaz de las apps), 15 % del lado corto, opacidad 0,8 |
 | `voz` | Voces y ritmo | `es-MX-JorgeNeural`, `en-US-ChristopherNeural`; estimación por idioma con palabras, signos y escenas, calibrada con audios reales (error < 4 %) |
 | `imagenes` | Estilo de las imágenes IA | Fotografía cinematográfica cálida y cotidiana (luz dorada, poca profundidad de campo, tonos ámbar); FLUX schnell, 8 pasos, fal → Cloudflare |
 | `narrado` | Historias y resúmenes | Música al 12 %, animación `zoom` por defecto (12 %) o `parallax` (desplazamiento 3 %, zoom 8 %), corte de plano 120 ms antes de su palabra, fundidos de entrada y entre pistas; efectos de transición de `sfx/` al 35 % |

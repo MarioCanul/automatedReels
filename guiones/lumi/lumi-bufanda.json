@@ -1,0 +1,137 @@
+{
+  "formato": "historia",
+  "idioma": "es",
+  "canal": "lumi",
+  "id": "lumi-bufanda",
+  "duracionObjetivo": 43,
+  "musica": "musica/alegre",
+  "animacion": "animada",
+  "escenas": [
+    {
+      "texto": "Una mañana, el viento se llevó la bufanda verde de Zorrito. ¡Fiuuu! Voló sobre el arroyo y cayó entre las flores.",
+      "tomas": [
+        {"plano": "general", "enfoca": "Zorrito", "acciones": [{"quien": "Zorrito", "hace": "caminar", "en": "sendero", "hasta": "entradaPuente"}]},
+        {
+          "desde": "¡Fiuuu!",
+          "plano": "general",
+          "enfoca": ["Zorrito", "Bufanda"],
+          "acciones": [
+            {"quien": "Zorrito", "hace": "alcanzar", "en": "entradaPuente", "mira": "Bufanda"},
+            {"quien": "Bufanda", "hace": "volar", "en": "cuello", "hasta": "entreFlores"}
+          ]
+        },
+        {"desde": "cayó entre las flores", "plano": "primerPlano", "enfoca": "Bufanda", "acciones": [{"quien": "Bufanda", "hace": "volar", "en": "sobreFlores", "hasta": "entreFlores"}]}
+      ]
+    },
+    {
+      "texto": "Para recuperarla, había que cruzar el puente de troncos. A Zorrito le temblaron las patitas: «¿Y si me caigo?».",
+      "tomas": [
+        {
+          "plano": "general",
+          "enfoca": "arroyo",
+          "acciones": [
+            {"quien": "Zorrito", "hace": "quieto", "en": "entradaPuente", "mira": "Bufanda"},
+            {"quien": "Bufanda", "hace": "quieto", "en": "entreFlores"}
+          ]
+        },
+        {
+          "desde": "A Zorrito le temblaron",
+          "plano": "detalle",
+          "enfoca": "Zorrito",
+          "acciones": [
+            {"quien": "Zorrito", "hace": "asustarse", "en": "entradaPuente", "sigue": true},
+            {"quien": "Bufanda", "hace": "quieto", "en": "entreFlores"}
+          ]
+        },
+        {
+          "desde": "¿Y si me caigo?",
+          "plano": "primerPlano",
+          "enfoca": "Zorrito",
+          "acciones": [
+            {"quien": "Zorrito", "hace": "asustarse", "en": "entradaPuente", "sigue": true},
+            {"quien": "Bufanda", "hace": "quieto", "en": "entreFlores"}
+          ]
+        }
+      ]
+    },
+    {
+      "texto": "Lumi voló a su lado: «Cuando tengo miedo, respiro hondo… y cuento mis pasos». Zorrito respiró hondo.",
+      "tomas": [
+        {
+          "plano": "medio",
+          "enfoca": ["Zorrito", "Lumi"],
+          "acciones": [
+            {"quien": "Lumi", "hace": "volar", "en": "cielo", "hasta": "juntoAlPuente", "mira": "Zorrito"},
+            {"quien": "Zorrito", "hace": "asustarse", "en": "entradaPuente", "mira": "Lumi", "sigue": true},
+            {"quien": "Bufanda", "hace": "quieto", "en": "entreFlores"}
+          ]
+        },
+        {
+          "desde": "Cuando tengo miedo",
+          "plano": "primerPlano",
+          "enfoca": "Lumi",
+          "acciones": [
+            {"quien": "Lumi", "hace": "hablar", "en": "juntoAlPuente", "mira": "Zorrito"},
+            {"quien": "Zorrito", "hace": "quieto", "en": "entradaPuente", "mira": "Lumi"},
+            {"quien": "Bufanda", "hace": "quieto", "en": "entreFlores"}
+          ]
+        },
+        {
+          "desde": "Zorrito respiró hondo",
+          "plano": "primerPlano",
+          "enfoca": "Zorrito",
+          "acciones": [
+            {"quien": "Zorrito", "hace": "respirar", "en": "entradaPuente"},
+            {"quien": "Bufanda", "hace": "quieto", "en": "entreFlores"}
+          ]
+        }
+      ]
+    },
+    {
+      "texto": "Uno… dos… tres… ¡y llegó al otro lado! Su bufanda lo esperaba entre las flores.",
+      "tomas": [
+        {
+          "plano": "detalle",
+          "enfoca": "Zorrito",
+          "acciones": [
+            {"quien": "Zorrito", "hace": "caminar", "en": "entradaPuente", "hasta": "puente", "aCompas": true},
+            {"quien": "Bufanda", "hace": "quieto", "en": "entreFlores"}
+          ]
+        },
+        {
+          "desde": "¡y llegó",
+          "plano": "general",
+          "enfoca": ["Zorrito", "Lumi"],
+          "acciones": [
+            {"quien": "Zorrito", "hace": "caminar", "en": "mitadPuente", "hasta": "flores"},
+            {"quien": "Lumi", "hace": "acompanar", "en": "sobrePuente", "hasta": "juntoAFlores", "mira": "Zorrito"},
+            {"quien": "Bufanda", "hace": "quieto", "en": "entreFlores"}
+          ]
+        },
+        {
+          "desde": "Su bufanda",
+          "plano": "medio",
+          "enfoca": ["Zorrito", "Bufanda"],
+          "acciones": [
+            {"quien": "Zorrito", "hace": "alegrarse", "en": "flores", "mira": "Bufanda"},
+            {"quien": "Bufanda", "hace": "quieto", "en": "entreFlores"}
+          ]
+        }
+      ]
+    },
+    {
+      "texto": "El miedo se hace chiquito cuando vas pasito a pasito. ¿Y tú, qué haces cuando algo te da miedo?",
+      "tomas": [
+        {
+          "plano": "medio",
+          "enfoca": ["Zorrito", "Lumi"],
+          "acciones": [
+            {"quien": "Zorrito", "hace": "alegrarse", "en": "flores", "mira": "Lumi"},
+            {"quien": "Lumi", "hace": "quieto", "en": "juntoAFlores", "mira": "Zorrito"}
+          ]
+        },
+        {"desde": "¿Y tú, qué haces", "plano": "primerPlano", "enfoca": "Lumi", "acciones": [{"quien": "Lumi", "hace": "hablar", "en": "juntoAFlores"}]}
+      ]
+    }
+  ]
+}

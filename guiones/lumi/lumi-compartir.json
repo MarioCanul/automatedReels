@@ -1,0 +1,54 @@
+{
+  "formato": "historia",
+  "idioma": "es",
+  "canal": "lumi",
+  "id": "lumi-compartir",
+  "duracionObjetivo": 45,
+  "musica": "musica/alegre",
+  "animacion": "parallax",
+  "personajes": {
+    "Lumi": "a tiny cute firefly with a round cream-colored head, big round dark eyes, small rosy cheeks, two long thin antennae with curled tips, translucent pale-green wings and a smooth softly glowing golden-yellow belly",
+    "Zorrito": "a small orange fox cub with a fluffy white-tipped tail, big amber eyes, a tiny green scarf",
+    "Mora": "a small brown bear cub with a pink bow on one ear, a red berry-colored sweater"
+  },
+  "lugares": {
+    "Bosque": "a gentle pastel forest with round trees, mushrooms, a little stream and soft fireflies in the air"
+  },
+  "escenas": [
+    {
+      "texto": "En el bosque de Lumi, Zorrito encontró la última fresa. Era roja, grande… ¡y solo había una!",
+      "prompt": "medium shot of {Zorrito} sitting on the grass and hugging a big red strawberry, smiling happily, {Lumi} floating beside him, {Bosque} behind them, golden afternoon light",
+      "planos": [
+        {"desde": "y solo había una", "prompt": "close-up of one big shiny red strawberry resting on a green leaf, {Bosque} softly blurred behind, warm golden light"}
+      ]
+    },
+    {
+      "texto": "Osita Mora llegó corriendo: «¿Me das un poquito?». Pero Zorrito escondió la fresa detrás de su cola.",
+      "prompt": "medium shot of {Mora} standing in {Bosque}, paws pressed together, asking with hopeful eyes, warm afternoon light",
+      "planos": [
+        {"desde": "Pero Zorrito escondió", "prompt": "medium shot of {Zorrito} turning away with a pout, the strawberry tucked behind his fluffy tail, {Bosque} behind him"}
+      ]
+    },
+    {
+      "texto": "Zorrito se comió la fresa solito, pero ya no sabía tan dulce. Mora se fue triste.",
+      "prompt": "medium shot of {Zorrito} sitting alone on a mossy log, chewing slowly with a puzzled frown, {Bosque} behind him, light turning cooler",
+      "planos": [
+        {"desde": "Mora se fue triste", "prompt": "wide shot of {Mora} walking away down a forest path with her head down, small in the frame, {Bosque} in soft bluish evening light"}
+      ]
+    },
+    {
+      "texto": "Entonces Lumi encendió su luz y le mostró un arbusto lleno de fresas. Zorrito corrió a buscar a Mora: «¡Hay para los dos!».",
+      "prompt": "medium shot of {Zorrito} standing on the grass in front of a round bush covered in red strawberries, looking up amazed at {Lumi} glowing brightly above the bush, {Bosque} at dusk",
+      "planos": [
+        {"desde": "Zorrito corrió", "prompt": "wide shot of {Zorrito} running happily along a forest path toward {Mora}, waving a paw, {Bosque} at dusk with glowing fireflies"}
+      ]
+    },
+    {
+      "texto": "Juntos, las fresas sabían más dulces. Compartir hace que la alegría crezca. ¿Y tú, con quién compartirías tu fresa?",
+      "prompt": "medium shot of {Zorrito} and {Mora} sitting side by side on the grass sharing strawberries and laughing, {Lumi} glowing above them, {Bosque} in warm sunset light",
+      "planos": [
+        {"desde": "¿Y tú", "prompt": "close-up of {Lumi} smiling warmly and glowing softly, looking toward the viewer, {Bosque} softly blurred behind at night"}
+      ]
+    }
+  ]
+}

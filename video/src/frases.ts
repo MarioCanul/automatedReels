@@ -1,4 +1,4 @@
-// Frases que los subtítulos nunca parten entre dos páginas (estilo.subtitulos.juntas, p. ej. el nombre del canal).
+// Frases que los subtítulos nunca parten entre dos páginas (el nombre del canal, estilo.canales.<canal>.nombre).
 import type {Caption} from '@remotion/captions';
 import {normalizar, palabrasDe} from './planos.ts';
 

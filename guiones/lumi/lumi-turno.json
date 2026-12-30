@@ -1,0 +1,59 @@
+{
+  "formato": "historia",
+  "idioma": "es",
+  "canal": "lumi",
+  "id": "lumi-turno",
+  "duracionObjetivo": 35,
+  "musica": "musica/alegre",
+  "animacion": "parallax",
+  "personajes": {
+    "Lumi": "a tiny cute firefly with a round cream-colored head, big round dark eyes, small rosy cheeks, two long thin antennae with curled tips, translucent pale-green wings and a smooth softly glowing golden-yellow belly",
+    "Zorrito": "a small orange fox cub with a fluffy white-tipped tail, big amber eyes, a tiny green scarf",
+    "Tula": "a little turtle with a pastel green shell covered in tiny painted flowers, round glasses, a calm smile"
+  },
+  "lugares": {
+    "Bosque": "a gentle pastel forest with round trees, mushrooms, a little stream and soft fireflies in the air"
+  },
+  "escenas": [
+    {
+      "texto": "En el bosque de Lumi había un columpio colgado de un gran roble. Todos hacían fila para subir.",
+      "prompt": "wide shot of a wooden swing hanging from a big round oak tree in {Bosque}, little animals waiting in a line, sunny afternoon light",
+      "planos": [
+        {
+          "desde": "Todos hacían fila",
+          "prompt": "medium shot of {Tula} waiting patiently first in line next to the swing, {Bosque} behind her"
+        }
+      ]
+    },
+    {
+      "texto": "Pero Zorrito llegó corriendo y se coló delante de Tula: «¡Yo primero, yo primero!».",
+      "prompt": "medium shot of {Zorrito} running eagerly toward the swing in {Bosque}, afternoon light",
+      "planos": [
+        {
+          "desde": "se coló delante",
+          "prompt": "medium shot of {Zorrito} sitting on the wooden swing with a cheeky grin while {Tula} looks at him sadly, {Bosque} behind them"
+        }
+      ]
+    },
+    {
+      "texto": "Lumi voló hasta él: «Si todos esperamos nuestro turno, todos jugamos». Zorrito miró a Tula y se bajó del columpio.",
+      "prompt": "medium shot of {Lumi} glowing in the air in front of {Zorrito} on the swing, speaking gently, {Bosque} behind them",
+      "planos": [
+        {
+          "desde": "Zorrito miró a Tula",
+          "prompt": "medium shot of {Zorrito} stepping off the swing and smiling at {Tula}, {Bosque} in warm light"
+        }
+      ]
+    },
+    {
+      "texto": "Tula subió primero, y luego Zorrito se columpió más alto que nadie. ¿Tú sabes esperar tu turno?",
+      "prompt": "medium shot of {Tula} the little turtle sitting on the wooden swing with a big happy smile, {Zorrito} standing beside the swing cheering with raised paws, {Bosque} in golden afternoon light",
+      "planos": [
+        {
+          "desde": "¿Tú sabes esperar",
+          "prompt": "close-up of {Lumi} smiling warmly and glowing softly, looking toward the viewer, {Bosque} softly blurred behind"
+        }
+      ]
+    }
+  ]
+}

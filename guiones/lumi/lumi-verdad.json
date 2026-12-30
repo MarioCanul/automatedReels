@@ -1,0 +1,59 @@
+{
+  "formato": "historia",
+  "idioma": "es",
+  "canal": "lumi",
+  "id": "lumi-verdad",
+  "duracionObjetivo": 40,
+  "musica": "musica/alegre",
+  "animacion": "parallax",
+  "personajes": {
+    "Lumi": "a tiny cute firefly with a round cream-colored head, big round dark eyes, small rosy cheeks, two long thin antennae with curled tips, translucent pale-green wings and a smooth softly glowing golden-yellow belly",
+    "Mora": "a small brown bear cub with a pink bow on one ear, a red berry-colored sweater",
+    "Tula": "a little turtle with a pastel green shell covered in tiny painted flowers, round glasses, a calm smile"
+  },
+  "lugares": {
+    "Bosque": "a gentle pastel forest with round trees, mushrooms, a little stream and soft fireflies in the air"
+  },
+  "escenas": [
+    {
+      "texto": "En el bosque de Lumi, Osita Mora jugaba con su pelota… y, ¡pum!, rompió la flor favorita de Tortuga Tula.",
+      "prompt": "medium shot of {Mora} happily kicking a small red ball on the grass in {Bosque}, sunny morning light",
+      "planos": [
+        {
+          "desde": "rompió la flor",
+          "prompt": "close-up of a tall blue flower bent and broken on the grass beside a small red ball, {Bosque} softly blurred behind"
+        }
+      ]
+    },
+    {
+      "texto": "«¿Quién rompió mi flor?», preguntó Tula. Mora sintió miedo y dijo bajito: «Fue el viento».",
+      "prompt": "medium shot of {Tula} looking sadly at a broken blue flower in {Bosque}, soft morning light",
+      "planos": [
+        {
+          "desde": "Mora sintió miedo",
+          "prompt": "close-up of {Mora} looking down nervously with her paws behind her back, {Bosque} behind her"
+        }
+      ]
+    },
+    {
+      "texto": "Esa noche, Mora no podía dormir. Lumi se acercó con su luz: «La verdad pesa menos cuando la dices».",
+      "prompt": "medium shot of {Mora} tucked under a soft patchwork quilt inside a cozy hollow tree at night, eyes wide open and worried, gentle moonlight through a round window",
+      "planos": [
+        {
+          "desde": "Lumi se acercó",
+          "prompt": "medium shot of {Lumi} glowing softly beside {Mora} in her cozy bed inside a hollow tree at night, warm golden glow"
+        }
+      ]
+    },
+    {
+      "texto": "Al día siguiente, Mora le dijo la verdad a Tula, y juntas plantaron una flor nueva. ¿Tú te atreves a decir la verdad?",
+      "prompt": "medium shot of {Mora} and {Tula} kneeling together and planting a small blue flower in {Bosque}, warm morning light",
+      "planos": [
+        {
+          "desde": "¿Tú te atreves",
+          "prompt": "close-up of {Lumi} smiling warmly and glowing softly, looking toward the viewer, {Bosque} softly blurred behind"
+        }
+      ]
+    }
+  ]
+}

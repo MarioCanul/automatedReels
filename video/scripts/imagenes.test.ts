@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {test} from 'node:test';
 import {estilo} from '../src/estilo.ts';
-import {generarImagen, generarProfundidad, prepararProveedores} from './imagenes.ts';
+import {generarImagen, generarProfundidad, prepararProveedores, promptCompleto} from './imagenes.ts';
 
 const tamano = {ancho: 768, alto: 1344};
 const destino = () => path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'img-')), 'escena.jpg');
@@ -27,7 +27,8 @@ test('si fal falla por saldo, usa cloudflare y aplica el estilo al prompt', asyn
   assert.equal(fs.readFileSync(ruta, 'utf8'), 'JPEG');
   for (const {body} of llamadas) {
     const {prompt} = JSON.parse(body!);
-    assert.ok(prompt.startsWith(estilo.imagenes.prefijo) && prompt.includes('un faro en la tormenta') && prompt.endsWith(estilo.imagenes.sufijo));
+    const {prefijo, sufijo} = estilo.canales.entrelineas.imagenes;
+    assert.ok(prompt.startsWith(prefijo) && prompt.includes('un faro en la tormenta') && prompt.endsWith(sufijo));
   }
 });
 
@@ -133,6 +134,46 @@ test('tras un 403 de fal, el resto del render ya no lo llama', async () => {
   assert.equal(llamadasFal, 1);
 });
 
+// --- un solo proveedor por render y reintentos de fal ---
+(estilo.imagenes.reintentosFal as {esperaMs: number}).esperaMs = 0; // sin esperas reales en las pruebas
+
+test('tras la primera imagen el proveedor queda fijado: si falla, error en vez de mezclar estilos', async () => {
+  let falCaido = false;
+  const llamadas: string[] = [];
+  const fetchFalso = (async (url: string) => {
+    llamadas.push(url);
+    if (url.includes('fal.run')) return falCaido ? new Response('locked', {status: 403}) : Response.json({images: [{url: 'https://cdn/x.jpg'}]});
+    if (url.includes('cloudflare')) return Response.json({result: {image: Buffer.from('CF').toString('base64')}});
+    return new Response('FAL');
+  }) as typeof fetch;
+  const deps = {fetch: fetchFalso, env: credenciales, log: silencio, estado: {desactivados: new Set<string>()}};
+  assert.equal(await generarImagen('x', tamano, destino(), deps), 'fal');
+  falCaido = true;
+  const ruta = destino();
+  await assert.rejects(generarImagen('y', tamano, ruta, deps), /no se cambia de proveedor/);
+  assert.ok(!llamadas.some((u) => u.includes('cloudflare')));
+  assert.equal(fs.existsSync(ruta), false);
+});
+
+test('fal: reintenta un 5xx y un fallo de red; un 402 no se reintenta', async () => {
+  const respuestas: (() => Response)[] = [
+    () => new Response('caído', {status: 503}),
+    () => {
+      throw new TypeError('fetch failed');
+    },
+    () => Response.json({images: [{url: 'https://cdn/x.jpg'}]}),
+  ];
+  let llamadasFal = 0;
+  const fetchFalso = (async (url: string) => (url.includes('fal.run') ? respuestas[llamadasFal++]() : new Response('FAL'))) as typeof fetch;
+  assert.equal(await generarImagen('x', tamano, destino(), {fetch: fetchFalso, env: {FAL_KEY: 'k'}, log: silencio}), 'fal');
+  assert.equal(llamadasFal, 3);
+
+  let llamadas402 = 0;
+  const sinSaldo = (async () => (llamadas402++, new Response('Exhausted balance', {status: 402}))) as typeof fetch;
+  await assert.rejects(generarImagen('x', tamano, destino(), {fetch: sinSaldo, env: {FAL_KEY: 'k'}, log: silencio}));
+  assert.equal(llamadas402, 1);
+});
+
 test('profundidad: pide a fal el mapa de la imagen, lo guarda y luego lo reutiliza', async () => {
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'prof-'));
   const imagen = path.join(dir, 'escena.jpg');
@@ -168,4 +209,10 @@ test('profundidad: sin FAL_KEY o sin saldo no para el render (profundidad aproxi
   assert.equal(await generarProfundidad(imagen, path.join(dir, 'b.png'), {fetch: sinSaldo, env: {FAL_KEY: 'k'}, log: silencio, estado}), null);
   assert.ok(estado.desactivados.has('fal'));
   assert.ok(!fs.existsSync(path.join(dir, 'b.png')));
+});
+
+test('canal: cada canal pone su estilo de imagen; sin canal, el de Entre Líneas (no invalida la caché)', () => {
+  const lumi = estilo.canales.lumi.imagenes;
+  assert.equal(promptCompleto('a firefly'), `${estilo.canales.entrelineas.imagenes.prefijo} a firefly. ${estilo.canales.entrelineas.imagenes.sufijo}`);
+  assert.equal(promptCompleto('a firefly', 'lumi'), `${lumi.prefijo} a firefly. ${lumi.sufijo}`);
 });

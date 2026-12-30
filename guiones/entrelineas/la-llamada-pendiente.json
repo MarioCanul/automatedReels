@@ -1,0 +1,80 @@
+{
+  "formato": "historia",
+  "idioma": "es",
+  "id": "la-llamada-pendiente",
+  "duracionObjetivo": 50,
+  "musica": "musica/melancolica",
+  "animacion": "parallax",
+  "ambientacion": "present-day Latin American city, everyday life",
+  "personajes": {
+    "Sofia": "a woman in her early thirties with long straight black hair in a low ponytail, dark brown eyes and small gold hoop earrings, wearing a teal blue blazer over a white t-shirt",
+    "Madre": "a woman in her late sixties with short curly grey hair, round reading glasses and a warm wrinkled face, wearing a lilac knit cardigan"
+  },
+  "lugares": {
+    "Cocina": "a small home kitchen with yellow wall tiles, a round wooden table with two chairs and a window with potted red geraniums"
+  },
+  "escenas": [
+    {
+      "texto": "Tienes una llamada pendiente desde hace semanas, y siempre te dices lo mismo: mañana la hago.",
+      "prompt": "close-up of {Sofia} sitting at an office desk at night looking down at her phone held at chest height with the screen facing away, tired eyes, cold bluish light from a desk lamp",
+      "planos": [
+        {
+          "desde": "y siempre te dices",
+          "prompt": "detail shot of a woman's hand placing a phone face down next to a laptop on a cluttered office desk at night, cold dim bluish light"
+        },
+        {
+          "desde": "mañana la hago",
+          "prompt": "wide shot of {Sofia} walking fast along a wet city sidewalk at night, a bag on her shoulder, blurred car headlights and trees behind her, cool tones"
+        }
+      ]
+    },
+    {
+      "texto": "Mientras tanto, en otra casa, alguien mira el teléfono cada tarde, esperando.",
+      "prompt": "medium shot of {Madre} sitting at the round table in {Cocina}, looking down at a phone lying on the table, faded warm late-afternoon light, soft hazy glow",
+      "planos": [
+        {
+          "desde": "cada tarde, esperando",
+          "prompt": "close-up of {Madre} looking out the window of {Cocina} with a gentle sad smile, faded warm late-afternoon light, soft hazy glow"
+        }
+      ]
+    },
+    {
+      "texto": "Séneca, el filósofo romano, escribió que no tenemos poco tiempo, sino que perdemos mucho.",
+      "prompt": "detail shot of a round wooden wall clock above the window of {Cocina}, faded warm late-afternoon light, soft hazy glow",
+      "planos": [
+        {
+          "desde": "sino que perdemos mucho",
+          "prompt": "medium shot of {Sofia} sitting alone in a dim office break room at dusk, staring blankly at a cold cup of coffee in her hands, cold dim bluish light, muted desaturated colors"
+        }
+      ]
+    },
+    {
+      "texto": "Lo urgente siempre parece más importante. Hasta que un día ya no hay a quién llamar.",
+      "prompt": "medium shot of {Sofia} typing fast on a laptop surrounded by stacks of papers, stressed frown, low-key light with deep shadows, cool tones",
+      "planos": [
+        {
+          "desde": "Hasta que un día",
+          "prompt": "wide shot of the empty round table and two empty chairs in {Cocina} at dusk, cold dim bluish light, muted desaturated colors"
+        }
+      ]
+    },
+    {
+      "texto": "Esa noche, Sofía marcó. Su madre contestó al primer tono, como si hubiera estado esperando todo el día.",
+      "prompt": "close-up of {Sofia} on her apartment balcony at night holding the phone to her ear, nervous hopeful face, city lights blurred behind, warm lamp light from inside",
+      "planos": [
+        {
+          "desde": "Su madre contestó",
+          "prompt": "close-up of {Madre} holding the phone to her ear in {Cocina}, her face lighting up with joy, warm lamp light, rich warm colors"
+        },
+        {
+          "desde": "como si hubiera estado",
+          "prompt": "medium shot of {Sofia} laughing on the phone while sitting on the balcony floor with her knees up, warm lamp light, soft amber tones"
+        }
+      ]
+    },
+    {
+      "texto": "Y tú, esa llamada, ¿la haces hoy o mañana? Respóndeme con una palabra.",
+      "prompt": "close-up of {Sofia} holding her phone at chest height and looking straight at the camera with a soft warm smile, soft warm sunrise light, golden glow, gentle lens flare"
+    }
+  ]
+}

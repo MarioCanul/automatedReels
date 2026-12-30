@@ -1,0 +1,49 @@
+{
+  "formato": "historia",
+  "idioma": "es",
+  "canal": "lumi",
+  "id": "prueba-animada",
+  "animacion": "animada",
+  "musica": "musica/alegre",
+  "duracionObjetivo": 17,
+  "escenas": [
+    {
+      "texto": "Zorrito quería cruzar el puente de troncos. Pero el arroyo sonaba fuerte: ¡glu, glu!",
+      "tomas": [
+        {"plano": "general", "enfoca": "Zorrito", "acciones": [{"quien": "Zorrito", "hace": "caminar", "en": "sendero", "hasta": "entradaPuente"}]},
+        {"desde": "el arroyo", "plano": "primerPlano", "enfoca": "Zorrito", "acciones": [{"quien": "Zorrito", "hace": "asustarse", "en": "entradaPuente"}]}
+      ]
+    },
+    {
+      "texto": "Lumi voló a su lado: «Da un pasito, aunque tengas miedo». Y Zorrito se animó: un pasito… ¡y otro!",
+      "tomas": [
+        {
+          "plano": "medio",
+          "enfoca": "todos",
+          "acciones": [
+            {"quien": "Lumi", "hace": "volar", "en": "cielo", "hasta": "juntoAlPuente", "mira": "Zorrito"},
+            {"quien": "Zorrito", "hace": "asustarse", "en": "entradaPuente", "mira": "Lumi", "sigue": true}
+          ]
+        },
+        {
+          "desde": "Da un pasito",
+          "plano": "primerPlano",
+          "enfoca": "Lumi",
+          "acciones": [
+            {"quien": "Lumi", "hace": "hablar", "en": "juntoAlPuente", "mira": "Zorrito"},
+            {"quien": "Zorrito", "hace": "asustarse", "en": "entradaPuente", "mira": "Lumi", "sigue": true}
+          ]
+        },
+        {
+          "desde": "Y Zorrito se animó",
+          "plano": "medio",
+          "enfoca": "todos",
+          "acciones": [
+            {"quien": "Zorrito", "hace": "animarse", "en": "entradaPuente", "hasta": "puente"},
+            {"quien": "Lumi", "hace": "quieto", "en": "juntoAlPuente", "mira": "Zorrito"}
+          ]
+        }
+      ]
+    }
+  ]
+}

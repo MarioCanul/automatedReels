@@ -1,0 +1,94 @@
+{
+  "formato": "historia",
+  "idioma": "es",
+  "canal": "entrelineas",
+  "id": "prueba-naufragio",
+  "musica": "musica/epica",
+  "animacion": "animada",
+  "escenas": [
+    {
+      "texto": "Un hombre lo perdió todo en un naufragio. Y años después dijo que había sido un buen viaje.",
+      "tomas": [
+        {
+          "lugar": "tormenta",
+          "plano": "general",
+          "enfoca": "Barco",
+          "acciones": [
+            {
+              "quien": "Barco",
+              "hace": "flotar",
+              "en": "altaMar"
+            }
+          ]
+        },
+        {
+          "desde": "naufragio",
+          "lugar": "tormenta",
+          "plano": "medio",
+          "enfoca": "Zenon",
+          "acciones": [
+            {
+              "quien": "Zenon",
+              "hace": "aferrarse",
+              "en": "altaMar"
+            }
+          ]
+        },
+        {
+          "desde": "Y años después",
+          "lugar": "amanecer",
+          "plano": "medio",
+          "enfoca": "Zenon",
+          "acciones": [
+            {
+              "quien": "Barca",
+              "hace": "flotar",
+              "en": "altaMar"
+            },
+            {
+              "quien": "Zenon",
+              "hace": "contemplar",
+              "en": "altaMar"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "texto": "Quizá este año tú también perdiste algo. Eso no significa que tu viaje haya terminado.",
+      "tomas": [
+        {
+          "lugar": "gris",
+          "plano": "aereo",
+          "enfoca": "Restos",
+          "acciones": [
+            {
+              "quien": "Restos",
+              "hace": "flotar",
+              "en": "altaMar"
+            }
+          ]
+        },
+        {
+          "desde": "Eso no significa",
+          "lugar": "amanecer",
+          "plano": "general",
+          "enfoca": "Barca",
+          "acciones": [
+            {
+              "quien": "Barca",
+              "hace": "navegar",
+              "en": "altaMar",
+              "hasta": "haciaElSol"
+            },
+            {
+              "quien": "Zenon",
+              "hace": "contemplar",
+              "en": "altaMar"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

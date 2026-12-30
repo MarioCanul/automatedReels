@@ -6,6 +6,7 @@ import {estilo} from './estilo.ts';
 import {esquemaNarrado, esquemaReel, type PropsNarrado, type PropsReel} from './esquema.ts';
 import {Narrado} from './Narrado.tsx';
 import {Reel} from './Reel.tsx';
+import {HojaPersonajes} from './animada/HojaPersonajes.tsx';
 
 const url = (ruta: string) => new URL(staticFile(ruta), window.location.origin).toString();
 
@@ -97,5 +98,7 @@ export const RemotionRoot: React.FC = () => (
       durationInFrames={fps}
       defaultProps={ejemploNarrado}
     />
+    {/* aspecto de los personajes 3D: npx remotion still Personajes hoja.png --gl=angle */}
+    <Composition id="Personajes" component={HojaPersonajes} {...comun} durationInFrames={1} defaultProps={{vista: 'hoja' as 'hoja' | 'puente'}} />
   </>
 );

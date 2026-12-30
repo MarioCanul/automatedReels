@@ -16,7 +16,7 @@ export const Reel: React.FC<PropsReel> = ({texto, imagenes, musica, animacion, c
         return (
           <Sequence key={k} from={cortes[k]} durationInFrames={frames}>
             {/* la primera aparece desde negro; el movimiento de cámara cambia en cada imagen */}
-            <Imagen src={im.imagen} profundidad={im.profundidad} frames={frames} animacion={animacion} indice={k} entrada={k === 0} />
+            <Imagen src={im.imagen} profundidad={im.profundidad} video={im.video} ritmo={im.ritmo} frames={frames} animacion={animacion} indice={k} entrada={k === 0} canal={canal} />
           </Sequence>
         );
       })}

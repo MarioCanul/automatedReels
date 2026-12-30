@@ -1,0 +1,246 @@
+{
+  "formato": "historia",
+  "idioma": "es",
+  "canal": "entrelineas",
+  "id": "la-caverna",
+  "duracionObjetivo": 42,
+  "musica": "musica/epica",
+  "animacion": "animada",
+  "escenas": [
+    {
+      "texto": "¿Y si todo lo que ves fuera solo una sombra? Platón imaginó a unos prisioneros encadenados en una cueva desde niños.",
+      "tomas": [
+        {
+          "lugar": "caverna",
+          "plano": "primerPlano",
+          "enfoca": "Sombras",
+          "acciones": [
+            {
+              "quien": "Sombras",
+              "hace": "pasar",
+              "en": "pared"
+            }
+          ]
+        },
+        {
+          "desde": "Platón imaginó",
+          "lugar": "caverna",
+          "plano": "general",
+          "enfoca": "Prisioneros",
+          "acciones": [
+            {
+              "quien": "Prisioneros",
+              "hace": "sentarse",
+              "en": "fila"
+            },
+            {
+              "quien": "Liberado",
+              "hace": "sentarse",
+              "en": "fila"
+            },
+            {
+              "quien": "Sombras",
+              "hace": "pasar",
+              "en": "pared"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "texto": "Solo veían la pared y las sombras que pasaban. Para ellos, eso era el mundo.",
+      "tomas": [
+        {
+          "lugar": "caverna",
+          "plano": "medio",
+          "enfoca": "Liberado",
+          "acciones": [
+            {
+              "quien": "Liberado",
+              "hace": "sentarse",
+              "en": "fila"
+            },
+            {
+              "quien": "Prisioneros",
+              "hace": "sentarse",
+              "en": "fila"
+            },
+            {
+              "quien": "Sombras",
+              "hace": "pasar",
+              "en": "pared"
+            }
+          ]
+        },
+        {
+          "desde": "Para ellos",
+          "lugar": "caverna",
+          "plano": "general",
+          "enfoca": "Sombras",
+          "acciones": [
+            {
+              "quien": "Sombras",
+              "hace": "pasar",
+              "en": "pared"
+            },
+            {
+              "quien": "Prisioneros",
+              "hace": "sentarse",
+              "en": "fila"
+            },
+            {
+              "quien": "Liberado",
+              "hace": "sentarse",
+              "en": "fila"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "texto": "Un día, uno se soltó. Subió hacia la luz y el sol le dolió en los ojos.",
+      "tomas": [
+        {
+          "lugar": "caverna",
+          "plano": "general",
+          "enfoca": "Liberado",
+          "acciones": [
+            {
+              "quien": "Liberado",
+              "hace": "levantarse",
+              "en": "fila"
+            },
+            {
+              "quien": "Prisioneros",
+              "hace": "sentarse",
+              "en": "fila"
+            },
+            {
+              "quien": "Sombras",
+              "hace": "pasar",
+              "en": "pared"
+            }
+          ]
+        },
+        {
+          "desde": "Subió hacia",
+          "lugar": "salida",
+          "plano": "general",
+          "enfoca": "Liberado",
+          "acciones": [
+            {
+              "quien": "Liberado",
+              "hace": "caminar",
+              "en": "subida",
+              "hasta": "boca",
+              "sigue": true
+            }
+          ]
+        },
+        {
+          "desde": "le dolió",
+          "lugar": "caminoAlba",
+          "plano": "medio",
+          "enfoca": "Liberado",
+          "acciones": [
+            {
+              "quien": "Liberado",
+              "hace": "deslumbrarse",
+              "en": "pieCuesta"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "texto": "Volvió a contarlo y se rieron de él. Quizá tu pared sea lo que siempre te dijeron de ti: que no puedes, que eres así.",
+      "tomas": [
+        {
+          "lugar": "salida",
+          "plano": "medio",
+          "enfoca": "Liberado",
+          "acciones": [
+            {
+              "quien": "Liberado",
+              "hace": "caminar",
+              "en": "boca",
+              "hasta": "subida",
+              "sigue": true
+            }
+          ]
+        },
+        {
+          "desde": "rieron de él",
+          "lugar": "caverna",
+          "plano": "medio",
+          "enfoca": "Prisioneros",
+          "acciones": [
+            {
+              "quien": "Prisioneros",
+              "hace": "reir",
+              "en": "fila"
+            },
+            {
+              "quien": "Liberado",
+              "hace": "hablar",
+              "en": "frente"
+            }
+          ]
+        },
+        {
+          "desde": "Quizá tu pared",
+          "lugar": "caverna",
+          "plano": "primerPlano",
+          "enfoca": "Liberado",
+          "acciones": [
+            {
+              "quien": "Liberado",
+              "hace": "contemplar",
+              "en": "frente"
+            },
+            {
+              "quien": "Sombras",
+              "hace": "quieto",
+              "en": "pared"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "texto": "¿Y tú, saldrías o te quedarías mirando la pared? Respóndeme con una palabra.",
+      "tomas": [
+        {
+          "lugar": "salida",
+          "plano": "aereo",
+          "enfoca": "Liberado",
+          "acciones": [
+            {
+              "quien": "Liberado",
+              "hace": "sentarse",
+              "en": "entreDos"
+            },
+            {
+              "quien": "Sombras",
+              "hace": "pasar",
+              "en": "pared"
+            }
+          ]
+        },
+        {
+          "desde": "Respóndeme",
+          "lugar": "caminoAlba",
+          "plano": "general",
+          "enfoca": "Liberado",
+          "acciones": [
+            {
+              "quien": "Liberado",
+              "hace": "contemplar",
+              "en": "cuesta"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

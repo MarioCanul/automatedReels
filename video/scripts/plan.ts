@@ -3,9 +3,10 @@
 import {createHash} from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import type {Toma} from '../src/animada/guion.ts';
 import {estilo} from '../src/estilo.ts';
 import type {Canal, Guion, GuionHistoria, GuionReels, GuionResumen} from '../src/esquema.ts';
-import {expandirPersonajes, promptCompleto} from './imagenes.ts';
+import {expandirPersonajes, promptClip, promptCompleto, rutaClip} from './imagenes.ts';
 import {estimarSegundos, plataformasPara} from './recursos.ts';
 
 export type Orientacion = 'vertical' | 'horizontal';
@@ -19,8 +20,14 @@ export type EscenaPlana = {
   prompt?: string;
   titulo?: string;
   subtitulo?: string;
-  planos?: {desde: string; imagen?: string; prompt?: string}[]; // cortes extra dentro de la escena
+  planos?: {desde: string; imagen?: string; prompt?: string; movimiento?: string}[]; // cortes extra dentro de la escena
+  movimiento?: string; // modo video: qué se mueve en el clip del primer plano
+  ambiente?: 'luciernagas'; // capa sobre la imagen
+  tomas?: Toma[]; // modo animada: sin imagen, lo dibuja src/animada/
 };
+
+/** Palabra o frase que abre cada corte de una escena después del primer plano: sus planos o, en modo animada, sus tomas. */
+export const desdesDe = (e: Pick<EscenaPlana, 'planos' | 'tomas'>): string[] => (e.tomas ? e.tomas.slice(1).map((t) => t.desde ?? '') : (e.planos ?? []).map((p) => p.desde));
 
 /**
  * Imagen de un plano en una orientación: ruta relativa a public/ y, si sale de un prompt, cómo generarla.
@@ -33,6 +40,7 @@ export type ImagenPlan = {
   desde?: string;
   relativa?: string;
   generar?: {prompt: string; tamano: {ancho: number; alto: number}; escena: number; etiqueta: string; canal: Canal};
+  movimiento?: string; // modo video: base del prompt del clip (su `movimiento` o su prompt, con las fichas expandidas)
 };
 
 const escenasHistoria = (g: GuionHistoria): EscenaPlana[] => g.escenas.map((e) => ({tipo: 'imagen', ...e}));
@@ -76,8 +84,9 @@ export const fichasDe = (g: Pick<FuenteImagenes, 'personajes' | 'lugares'>) => (
  */
 export const planificarImagenes = (dirPublic: string, g: FuenteImagenes, escenas: EscenaPlana[], orientacion: Orientacion): ImagenPlan[] => {
   const tamano = estilo.imagenes[orientacion];
-  const uno = (i: number, plano: number, fuente: {imagen?: string; prompt?: string; desde?: string}): ImagenPlan => {
-    const base = {escena: i, plano, desde: fuente.desde};
+  const uno = (i: number, plano: number, fuente: {imagen?: string; prompt?: string; desde?: string; movimiento?: string}): ImagenPlan => {
+    const texto = fuente.movimiento ?? fuente.prompt;
+    const base = {escena: i, plano, desde: fuente.desde, movimiento: texto ? expandirPersonajes(texto, fichasDe(g)) : undefined};
     const etiqueta = plano ? `${i + 1}.${plano + 1}` : `${i + 1}`;
     if (fuente.imagen) {
       if (!fs.existsSync(path.join(dirPublic, fuente.imagen))) {
@@ -115,17 +124,39 @@ export type Plan = {
   segundos: number; // estimados (en reels, la duración fija de cada uno)
   imagenes: {orientacion: Orientacion; total: number; nuevas: number; enCache: number}[];
   costeImagenes: number; // USD en fal si todas salen de fal
+  // modo video: clips (uno por imagen), los que ya están en caché y el coste mínimo de los nuevos (todos del
+  // clip más corto: la duración real sale de la voz, y un plano largo cuesta el doble)
+  clips?: {total: number; enCache: number; costeMinimo: number};
   costeRevision: number; // USD de la revisión visual (si está activada y hay credenciales)
   plataformas: Partial<Record<Orientacion, string>>;
   miniaturas: Record<string, string>; // campo de la escena → imagen ya generada o dada (primera orientación), relativa a public/
 };
+
+/**
+ * Clips del modo video: uno por imagen. Uno está en caché si su imagen ya existe y hay clip de alguna duración
+ * (la que toque se sabe al medir la voz). Sin la imagen aún no se puede saber: cuenta como nuevo.
+ */
+const clipsDe = (dirPublic: string, id: string, canal: Canal, planes: ImagenPlan[]): NonNullable<Plan['clips']> => {
+  const conImagen = planes.filter((p) => p.relativa);
+  const enCache = conImagen.filter(
+    (p) =>
+      fs.existsSync(path.join(dirPublic, p.relativa!)) &&
+      estilo.clips.duraciones.some((d) => fs.existsSync(path.join(dirPublic, rutaClip(dirPublic, id, {...p, relativa: p.relativa!}, promptClip(p.movimiento, canal), d)))),
+  ).length;
+  const costeMinimo = (conImagen.length - enCache) * estilo.clips.duraciones[0] * estilo.clips.costoPorSegundo;
+  return {total: conImagen.length, enCache, costeMinimo};
+};
+
+const sumarClips = (lista: NonNullable<Plan['clips']>[]) =>
+  lista.reduce((s, c) => ({total: s.total + c.total, enCache: s.enCache + c.enCache, costeMinimo: s.costeMinimo + c.costeMinimo}), {total: 0, enCache: 0, costeMinimo: 0});
 
 /** Resume lo que saldrá del guion y lo que costaría, sin generar nada. Lanza si falta una imagen dada o un personaje. */
 export const planificar = (dirPublic: string, g: Guion): Plan => {
   const {visual} = estilo.revision;
   if (g.formato === 'reel') {
     const segundos = g.duracion;
-    const generadas = planificarImagenes(dirPublic, fuenteReel(g), escenasReel(g), 'vertical').filter((p) => p.generar);
+    const planes = planificarImagenes(dirPublic, fuenteReel(g), escenasReel(g), 'vertical');
+    const generadas = planes.filter((p) => p.generar);
     const nuevas = generadas.filter((p) => !fs.existsSync(path.join(dirPublic, p.relativa!))).length;
     return {
       videos: g.items.map((_, i) => ({nombre: nombreBase(g, 'vertical', i), orientacion: 'vertical'})),
@@ -133,6 +164,7 @@ export const planificar = (dirPublic: string, g: Guion): Plan => {
       segundos,
       imagenes: [{orientacion: 'vertical', total: generadas.length, nuevas, enCache: generadas.length - nuevas}],
       costeImagenes: nuevas * estilo.imagenes.costoFalPorImagen,
+      clips: g.animacion === 'video' ? clipsDe(dirPublic, g.prefijo, g.canal, planes) : undefined,
       costeRevision: visual.activada ? g.items.length * hojasRevision(segundos) * visual.costoPorHoja : 0,
       plataformas: {vertical: plataformasPara('vertical', segundos)},
       miniaturas: {},
@@ -159,6 +191,11 @@ export const planificar = (dirPublic: string, g: Guion): Plan => {
     segundos,
     imagenes,
     costeImagenes: nuevas * estilo.imagenes.costoFalPorImagen,
+    // solo las imágenes de escena: portada y tarjetas no se animan
+    clips:
+      g.animacion === 'video'
+        ? sumarClips(orientaciones.map((o) => clipsDe(dirPublic, g.id, g.canal, planificarImagenes(dirPublic, g, escenas, o).filter((p) => escenas[p.escena].tipo === 'imagen'))))
+        : undefined,
     costeRevision: visual.activada ? orientaciones.length * hojasRevision(segundos) * visual.costoPorHoja : 0,
     plataformas: Object.fromEntries(orientaciones.map((o) => [o, plataformasPara(o, segundos)])),
     miniaturas,

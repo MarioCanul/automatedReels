@@ -1,6 +1,7 @@
 import React, {useEffect, useLayoutEffect, useRef, useState} from 'react';
 import {AbsoluteFill, cancelRender, continueRender, delayRender, interpolate, staticFile, useCurrentFrame, useVideoConfig} from 'remotion';
 import {estilo} from '../estilo.ts';
+import type {Canal} from '../esquema.ts';
 import {EscenaImagen} from './EscenaImagen.tsx';
 import {mascaraFrente} from './mascara.ts';
 
@@ -30,29 +31,55 @@ void main() {
 // Dos capas rígidas: el fondo (máscara 0) y el primer plano (máscara 1) se desplazan cada uno de una pieza,
 // en sentidos opuestos, y el primer plano se acerca un poco más. Cada píxel de pantalla busca de qué punto
 // de la imagen viene; unas pocas iteraciones resuelven la franja del borde entre capas.
+// Desenfoque de lente: disco de Vogel (patrón fijo: sin ruido ni parpadeo entre fotogramas) con radio según la
+// lejanía del mapa de profundidad, nulo en el primer plano. Al desenfocar el fondo no cuentan las muestras que
+// caen en el primer plano, así que la silueta no se derrama en un halo sobre lo que tiene detrás.
 const fragmento = `#version 300 es
 precision highp float;
 in vec2 vUv;
 uniform sampler2D uImagen;
 uniform sampler2D uMascara;
+uniform sampler2D uProfundidad;
 uniform bool uConMascara;
 uniform vec2 uCubrir;   // recorte tipo object-fit: cover
 uniform vec2 uCamara;   // desplazamiento de la cámara en este fotograma
 uniform float uZoom;    // acercamiento en este fotograma
 uniform float uBase;    // margen para que nunca se vea el borde
 uniform float uFoco;
+uniform vec2 uPixel;    // un píxel de pantalla en coordenadas de la imagen (sin zoom)
+uniform float uRadio;   // px del disco de desenfoque en lo más lejano
 out vec4 color;
+#define DORADO 2.39996323
+
+float capaEn(vec2 uv) { return texture(uMascara, clamp(uv, 0.0, 1.0)).r; }
 
 void main() {
   vec2 pantalla = (vUv - 0.5) * uCubrir / uBase;
   vec2 uv = pantalla + 0.5;
+  float escala = 1.0;
   for (int i = 0; i < 4; i++) {
-    float capa = uConMascara ? texture(uMascara, clamp(uv, 0.0, 1.0)).r : 0.0;
+    float capa = uConMascara ? capaEn(uv) : 0.0;
     float d = capa - uFoco; // fondo: −foco; primer plano: 1 − foco
-    float escala = 1.0 + uZoom * (0.8 + 0.4 * capa);
+    escala = 1.0 + uZoom * (0.8 + 0.4 * capa);
     uv = (pantalla + uCamara * d) / escala + 0.5;
   }
-  color = vec4(texture(uImagen, clamp(uv, 0.0, 1.0)).rgb, 1.0);
+  vec3 nitido = texture(uImagen, clamp(uv, 0.0, 1.0)).rgb;
+  if (!uConMascara || uRadio <= 0.0) { color = vec4(nitido, 1.0); return; }
+  float capa = capaEn(uv);
+  float lejania = 1.0 - texture(uProfundidad, clamp(uv, 0.0, 1.0)).r; // el mapa es claro = cerca
+  float radio = uRadio * (1.0 - capa) * lejania;
+  if (radio < 0.5) { color = vec4(nitido, 1.0); return; }
+  vec3 suma = nitido * (1.0 - capa);
+  float peso = 1.0 - capa;
+  for (int i = 0; i < MUESTRAS; i++) {
+    float r = sqrt((float(i) + 0.5) / float(MUESTRAS)) * radio;
+    float a = float(i) * DORADO;
+    vec2 s = uv + vec2(cos(a), sin(a)) * r * uPixel / escala;
+    float w = 1.0 - capaEn(s);
+    suma += texture(uImagen, clamp(s, 0.0, 1.0)).rgb * w;
+    peso += w;
+  }
+  color = vec4(peso > 0.001 ? suma / peso : nitido, 1.0);
 }`;
 
 type Estado = {gl: WebGL2RenderingContext; u: Record<string, WebGLUniformLocation | null>};
@@ -104,12 +131,13 @@ const textura = (gl: WebGL2RenderingContext, unidad: number, fuente: TexImageSou
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
 };
 
-const preparar = (lienzo: HTMLCanvasElement, img: HTMLImageElement, mascara: HTMLCanvasElement | null): Estado | null => {
+const preparar = (lienzo: HTMLCanvasElement, img: HTMLImageElement, mascara: HTMLCanvasElement | null, mapa: HTMLImageElement | null, radio: number): Estado | null => {
   const gl = lienzo.getContext('webgl2', {preserveDrawingBuffer: true, antialias: false});
   if (!gl) return null;
   const programa = gl.createProgram()!;
   gl.attachShader(programa, compilar(gl, gl.VERTEX_SHADER, vertice));
-  gl.attachShader(programa, compilar(gl, gl.FRAGMENT_SHADER, fragmento));
+  // el número de muestras va como constante: GLSL ES necesita bucles de longitud fija
+  gl.attachShader(programa, compilar(gl, gl.FRAGMENT_SHADER, fragmento.replace('precision highp float;', `precision highp float;\n#define MUESTRAS ${p.desenfoque.muestras}`)));
   gl.linkProgram(programa);
   if (!gl.getProgramParameter(programa, gl.LINK_STATUS)) throw new Error(`Programa de parallax: ${gl.getProgramInfoLog(programa)}`);
   gl.useProgram(programa);
@@ -122,18 +150,25 @@ const preparar = (lienzo: HTMLCanvasElement, img: HTMLImageElement, mascara: HTM
 
   textura(gl, 0, img);
   if (mascara) textura(gl, 1, mascara);
-  const nombres = ['uImagen', 'uMascara', 'uConMascara', 'uCubrir', 'uCamara', 'uZoom', 'uBase', 'uFoco'];
+  if (mapa) textura(gl, 2, mapa);
+  const nombres = ['uImagen', 'uMascara', 'uProfundidad', 'uConMascara', 'uCubrir', 'uCamara', 'uZoom', 'uBase', 'uFoco', 'uPixel', 'uRadio'];
   const u = Object.fromEntries(nombres.map((n) => [n, gl.getUniformLocation(programa, n)]));
   gl.uniform1i(u.uImagen, 0);
   gl.uniform1i(u.uMascara, 1);
-  gl.uniform1i(u.uConMascara, mascara ? 1 : 0);
+  gl.uniform1i(u.uProfundidad, 2);
+  gl.uniform1i(u.uConMascara, mascara && mapa ? 1 : 0);
 
   // object-fit: cover, con la proporción de la imagen frente a la del video
   const proporcion = img.naturalWidth / img.naturalHeight / (lienzo.width / lienzo.height);
-  gl.uniform2f(u.uCubrir, proporcion > 1 ? 1 / proporcion : 1, proporcion > 1 ? 1 : proporcion);
+  const cubrir = [proporcion > 1 ? 1 / proporcion : 1, proporcion > 1 ? 1 : proporcion];
+  gl.uniform2f(u.uCubrir, cubrir[0], cubrir[1]);
   // lo que más se desplaza un punto es desplazamiento × su distancia al foco: ese margen nunca deja ver el borde
-  gl.uniform1f(u.uBase, 1 + 2 * p.desplazamiento * Math.max(p.foco, 1 - p.foco) + 0.01);
+  const base = 1 + 2 * p.desplazamiento * Math.max(p.foco, 1 - p.foco) + 0.01;
+  gl.uniform1f(u.uBase, base);
   gl.uniform1f(u.uFoco, p.foco);
+  gl.uniform2f(u.uPixel, cubrir[0] / base / lienzo.width, cubrir[1] / base / lienzo.height);
+  // el radio está pensado para 1080 px de lado corto: igual en vertical y en horizontal
+  gl.uniform1f(u.uRadio, (radio * Math.min(lienzo.width, lienzo.height)) / 1080);
   return {gl, u};
 };
 
@@ -143,18 +178,19 @@ const preparar = (lienzo: HTMLCanvasElement, img: HTMLImageElement, mascara: HTM
  * se mueve igual pero sin capas. Con `entrada`, aparece desde negro como EscenaImagen; sin ella, corte seco
  * (los planos dentro de una escena). Sin WebGL (no debería pasar en el render, que lo activa) vuelve al zoom.
  */
-export const EscenaParallax: React.FC<{src: string; profundidad?: string; duracion: number; indice: number; entrada?: boolean}> = ({
+export const EscenaParallax: React.FC<{src: string; profundidad?: string; duracion: number; indice: number; entrada?: boolean; canal: Canal}> = ({
   src,
   profundidad,
   duracion,
   indice,
   entrada = true,
+  canal,
 }) => {
   const frame = useCurrentFrame();
   const {width, height} = useVideoConfig();
   const lienzo = useRef<HTMLCanvasElement>(null);
   const estado = useRef<Estado | null>(null);
-  const [imagenes, setImagenes] = useState<{img: HTMLImageElement; mascara: HTMLCanvasElement | null} | null>(null);
+  const [imagenes, setImagenes] = useState<{img: HTMLImageElement; mascara: HTMLCanvasElement | null; mapa: HTMLImageElement | null} | null>(null);
   const [sinWebgl, setSinWebgl] = useState(false);
   const [espera] = useState(() => delayRender(`Parallax: cargando ${src}`));
   const liberado = useRef(false);
@@ -166,7 +202,7 @@ export const EscenaParallax: React.FC<{src: string; profundidad?: string; duraci
 
   useEffect(() => {
     Promise.all([cargar(src), profundidad ? cargar(profundidad) : null])
-      .then(([img, mapa]) => setImagenes({img, mascara: mapa ? mascaraDe(mapa) : null}))
+      .then(([img, mapa]) => setImagenes({img, mascara: mapa ? mascaraDe(mapa) : null, mapa}))
       .catch((e) => cancelRender(e));
   }, [src, profundidad]);
 
@@ -174,7 +210,7 @@ export const EscenaParallax: React.FC<{src: string; profundidad?: string; duraci
   useLayoutEffect(() => {
     if (!imagenes || !lienzo.current) return;
     try {
-      estado.current = preparar(lienzo.current, imagenes.img, imagenes.mascara);
+      estado.current = preparar(lienzo.current, imagenes.img, imagenes.mascara, imagenes.mapa, estilo.canales[canal].desenfoque);
     } catch (e) {
       cancelRender(e);
       return;
@@ -188,7 +224,7 @@ export const EscenaParallax: React.FC<{src: string; profundidad?: string; duraci
       estado.current?.gl.getExtension('WEBGL_lose_context')?.loseContext();
       estado.current = null;
     };
-  }, [imagenes, espera]);
+  }, [imagenes, espera, canal]);
 
   // Un dibujo por fotograma; el primero libera el render.
   useLayoutEffect(() => {

@@ -1,0 +1,287 @@
+{
+  "formato": "historia",
+  "idioma": "es",
+  "canal": "entrelineas",
+  "id": "el-buen-naufragio-animada",
+  "duracionObjetivo": 50,
+  "musica": "musica/epica",
+  "animacion": "animada",
+  "escenas": [
+    {
+      "texto": "Un hombre lo perdió todo en un naufragio. Y años después dijo que había sido un buen viaje.",
+      "tomas": [
+        {
+          "lugar": "tormenta",
+          "plano": "general",
+          "enfoca": "Barco",
+          "acciones": [
+            {
+              "quien": "Barco",
+              "hace": "flotar",
+              "en": "altaMar"
+            }
+          ]
+        },
+        {
+          "desde": "naufragio",
+          "lugar": "tormenta",
+          "plano": "medio",
+          "enfoca": "Zenon",
+          "acciones": [
+            {
+              "quien": "Zenon",
+              "hace": "aferrarse",
+              "en": "altaMar"
+            }
+          ]
+        },
+        {
+          "desde": "Y años después",
+          "lugar": "amanecer",
+          "plano": "medio",
+          "enfoca": "Zenon",
+          "acciones": [
+            {
+              "quien": "Barca",
+              "hace": "flotar",
+              "en": "altaMar"
+            },
+            {
+              "quien": "Zenon",
+              "hace": "contemplar",
+              "en": "altaMar"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "texto": "Se llamaba Zenón y era comerciante. Llegó a Atenas sin barco, sin mercancía y sin saber qué hacer.",
+      "tomas": [
+        {
+          "lugar": "dia",
+          "plano": "medio",
+          "enfoca": "Zenon",
+          "acciones": [
+            {
+              "quien": "Barco",
+              "hace": "flotar",
+              "en": "altaMar"
+            },
+            {
+              "quien": "Zenon",
+              "hace": "contemplar",
+              "en": "altaMar"
+            }
+          ]
+        },
+        {
+          "desde": "Llegó a Atenas",
+          "lugar": "camino",
+          "plano": "general",
+          "enfoca": "Zenon",
+          "acciones": [
+            {
+              "quien": "Zenon",
+              "hace": "caminar",
+              "en": "pieCuesta",
+              "hasta": "cuesta",
+              "sigue": true
+            }
+          ]
+        },
+        {
+          "desde": "sin saber qué hacer",
+          "lugar": "porticoFrio",
+          "plano": "general",
+          "enfoca": "Zenon",
+          "acciones": [
+            {
+              "quien": "Zenon",
+              "hace": "abatirse",
+              "en": "escalon"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "texto": "Entró en una librería, empezó a leer sobre Sócrates y sintió que algo despertaba dentro de él.",
+      "tomas": [
+        {
+          "lugar": "libreria",
+          "plano": "general",
+          "enfoca": "Zenon",
+          "acciones": [
+            {
+              "quien": "Zenon",
+              "hace": "caminar",
+              "en": "umbral",
+              "hasta": "entrada"
+            }
+          ]
+        },
+        {
+          "desde": "empezó a leer",
+          "lugar": "libreria",
+          "plano": "medio",
+          "enfoca": "Zenon",
+          "acciones": [
+            {
+              "quien": "Zenon",
+              "hace": "leer",
+              "en": "mesa"
+            }
+          ]
+        },
+        {
+          "desde": "sintió que algo despertaba",
+          "lugar": "libreria",
+          "plano": "primerPlano",
+          "enfoca": "Zenon",
+          "acciones": [
+            {
+              "quien": "Zenon",
+              "hace": "despertar",
+              "en": "mesa"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "texto": "De esa pérdida nació el estoicismo: la idea de que no eliges la tormenta, pero sí qué haces después.",
+      "tomas": [
+        {
+          "lugar": "portico",
+          "plano": "general",
+          "enfoca": "Zenon",
+          "acciones": [
+            {
+              "quien": "Zenon",
+              "hace": "hablar",
+              "en": "columnata"
+            },
+            {
+              "quien": "Jovenes",
+              "hace": "escuchar",
+              "en": "plaza"
+            }
+          ]
+        },
+        {
+          "desde": "no eliges la tormenta",
+          "lugar": "tormenta",
+          "plano": "medio",
+          "enfoca": "Barco",
+          "acciones": [
+            {
+              "quien": "Barco",
+              "hace": "flotar",
+              "en": "altaMar"
+            }
+          ]
+        },
+        {
+          "desde": "pero sí qué haces",
+          "lugar": "caminoAlba",
+          "plano": "general",
+          "enfoca": "Zenon",
+          "acciones": [
+            {
+              "quien": "Zenon",
+              "hace": "caminar",
+              "en": "pieCuesta",
+              "hasta": "cuesta",
+              "sigue": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "texto": "Quizá este año tú también perdiste algo. Eso no significa que tu viaje haya terminado.",
+      "tomas": [
+        {
+          "lugar": "gris",
+          "plano": "aereo",
+          "enfoca": "Restos",
+          "acciones": [
+            {
+              "quien": "Restos",
+              "hace": "flotar",
+              "en": "altaMar"
+            }
+          ]
+        },
+        {
+          "desde": "Eso no significa",
+          "lugar": "amanecer",
+          "plano": "general",
+          "enfoca": "Barca",
+          "acciones": [
+            {
+              "quien": "Barca",
+              "hace": "navegar",
+              "en": "altaMar",
+              "hasta": "haciaElSol"
+            },
+            {
+              "quien": "Zenon",
+              "hace": "contemplar",
+              "en": "altaMar"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "texto": "Y tú, este año, ¿naufragaste o llegaste a puerto? Respóndeme con una palabra. Y sígueme para más Entre Líneas.",
+      "tomas": [
+        {
+          "lugar": "puerto",
+          "plano": "medio",
+          "enfoca": "Zenon",
+          "acciones": [
+            {
+              "quien": "Zenon",
+              "hace": "sentarse",
+              "en": "muelle"
+            }
+          ]
+        },
+        {
+          "desde": "Respóndeme",
+          "lugar": "puerto",
+          "plano": "primerPlano",
+          "enfoca": "Zenon",
+          "acciones": [
+            {
+              "quien": "Zenon",
+              "hace": "volverse",
+              "en": "muelle"
+            }
+          ]
+        },
+        {
+          "desde": "Y sígueme",
+          "lugar": "puerto",
+          "plano": "general",
+          "enfoca": "Barca",
+          "acciones": [
+            {
+              "quien": "Barca",
+              "hace": "flotar",
+              "en": "amarre"
+            },
+            {
+              "quien": "Zenon",
+              "hace": "contemplar",
+              "en": "bordeMuelle"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

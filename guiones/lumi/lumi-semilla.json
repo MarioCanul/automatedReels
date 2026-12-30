@@ -1,0 +1,353 @@
+{
+  "formato": "historia",
+  "idioma": "es",
+  "canal": "lumi",
+  "id": "lumi-semilla",
+  "duracionObjetivo": 44,
+  "musica": "musica/alegre",
+  "animacion": "animada",
+  "escenas": [
+    {
+      "texto": "Zorrito plantó una semilla. La tapó con tierra, ¡pum, pum!, y se sentó a esperar.",
+      "tomas": [
+        {
+          "plano": "general",
+          "enfoca": [
+            "Zorrito",
+            "Semilla"
+          ],
+          "acciones": [
+            {
+              "quien": "Zorrito",
+              "hace": "plantar",
+              "en": "juntoASemilla"
+            },
+            {
+              "quien": "Semilla",
+              "hace": "quieto",
+              "en": "semilla"
+            }
+          ]
+        },
+        {
+          "desde": "La tapó",
+          "plano": "primerPlano",
+          "enfoca": "Semilla",
+          "acciones": [
+            {
+              "quien": "Zorrito",
+              "hace": "plantar",
+              "en": "juntoASemilla",
+              "aCompas": true
+            },
+            {
+              "quien": "Semilla",
+              "hace": "quieto",
+              "en": "semilla"
+            }
+          ]
+        },
+        {
+          "desde": "y se sentó",
+          "plano": "medio",
+          "enfoca": [
+            "Zorrito",
+            "Semilla"
+          ],
+          "acciones": [
+            {
+              "quien": "Zorrito",
+              "hace": "esperar",
+              "en": "juntoASemilla",
+              "mira": "Semilla"
+            },
+            {
+              "quien": "Semilla",
+              "hace": "quieto",
+              "en": "semilla"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "texto": "Pero no salió nada. ¡Ni una hojita! «¿Por qué tarda tanto?». Y quiso sacarla para mirar.",
+      "tomas": [
+        {
+          "plano": "detalle",
+          "enfoca": "Semilla",
+          "acciones": [
+            {
+              "quien": "Zorrito",
+              "hace": "esperar",
+              "en": "juntoASemilla",
+              "mira": "Semilla"
+            },
+            {
+              "quien": "Semilla",
+              "hace": "quieto",
+              "en": "semilla"
+            }
+          ]
+        },
+        {
+          "desde": "¿Por qué",
+          "plano": "primerPlano",
+          "enfoca": "Zorrito",
+          "acciones": [
+            {
+              "quien": "Zorrito",
+              "hace": "preguntar",
+              "en": "juntoASemilla",
+              "mira": "Semilla"
+            },
+            {
+              "quien": "Semilla",
+              "hace": "quieto",
+              "en": "semilla"
+            }
+          ]
+        },
+        {
+          "desde": "Y quiso",
+          "plano": "medio",
+          "enfoca": [
+            "Zorrito",
+            "Semilla"
+          ],
+          "acciones": [
+            {
+              "quien": "Zorrito",
+              "hace": "escarbar",
+              "en": "juntoASemilla"
+            },
+            {
+              "quien": "Semilla",
+              "hace": "removerse",
+              "en": "semilla"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "texto": "Lumi bajó volando: «Está creciendo por dentro, donde no se ve». Zorrito la tapó otra vez, con cuidado.",
+      "tomas": [
+        {
+          "plano": "general",
+          "enfoca": [
+            "Zorrito",
+            "Lumi"
+          ],
+          "acciones": [
+            {
+              "quien": "Lumi",
+              "hace": "volar",
+              "en": "sobreElPrado",
+              "hasta": "sobreSemilla",
+              "mira": "Zorrito"
+            },
+            {
+              "quien": "Zorrito",
+              "hace": "quieto",
+              "en": "juntoASemilla",
+              "mira": "Lumi"
+            },
+            {
+              "quien": "Semilla",
+              "hace": "quieto",
+              "en": "semilla"
+            }
+          ]
+        },
+        {
+          "desde": "Está creciendo",
+          "plano": "primerPlano",
+          "enfoca": "Lumi",
+          "acciones": [
+            {
+              "quien": "Lumi",
+              "hace": "hablar",
+              "en": "sobreSemilla",
+              "mira": "Zorrito"
+            },
+            {
+              "quien": "Zorrito",
+              "hace": "quieto",
+              "en": "juntoASemilla",
+              "mira": "Lumi"
+            },
+            {
+              "quien": "Semilla",
+              "hace": "quieto",
+              "en": "semilla"
+            }
+          ]
+        },
+        {
+          "desde": "Zorrito la tapó",
+          "plano": "medio",
+          "enfoca": [
+            "Zorrito",
+            "Semilla",
+            "Lumi"
+          ],
+          "acciones": [
+            {
+              "quien": "Zorrito",
+              "hace": "plantar",
+              "en": "juntoASemilla"
+            },
+            {
+              "quien": "Semilla",
+              "hace": "quieto",
+              "en": "semilla"
+            },
+            {
+              "quien": "Lumi",
+              "hace": "quieto",
+              "en": "sobreSemilla",
+              "mira": "Zorrito"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "texto": "Pasó una noche. Pasó otra. Y una mañana… ¡plip! Una hojita. ¡Y después, una flor enorme!",
+      "tomas": [
+        {
+          "lugar": "bosqueNoche",
+          "plano": "general",
+          "enfoca": [
+            "Zorrito",
+            "Semilla"
+          ],
+          "acciones": [
+            {
+              "quien": "Zorrito",
+              "hace": "dormir",
+              "en": "juntoASemilla"
+            },
+            {
+              "quien": "Semilla",
+              "hace": "quieto",
+              "en": "semilla"
+            }
+          ]
+        },
+        {
+          "desde": "Y una mañana",
+          "plano": "medio",
+          "enfoca": [
+            "Zorrito",
+            "Semilla"
+          ],
+          "acciones": [
+            {
+              "quien": "Zorrito",
+              "hace": "dormir",
+              "en": "juntoASemilla"
+            },
+            {
+              "quien": "Semilla",
+              "hace": "quieto",
+              "en": "semilla"
+            }
+          ]
+        },
+        {
+          "desde": "¡plip!",
+          "plano": "detalle",
+          "enfoca": "Semilla",
+          "acciones": [
+            {
+              "quien": "Semilla",
+              "hace": "brotar",
+              "en": "semilla"
+            },
+            {
+              "quien": "Zorrito",
+              "hace": "esperar",
+              "en": "juntoASemilla",
+              "mira": "Semilla"
+            }
+          ]
+        },
+        {
+          "desde": "¡Y después",
+          "plano": "general",
+          "enfoca": [
+            "Zorrito",
+            "Semilla"
+          ],
+          "acciones": [
+            {
+              "quien": "Semilla",
+              "hace": "florecer",
+              "en": "semilla"
+            },
+            {
+              "quien": "Zorrito",
+              "hace": "alegrarse",
+              "en": "juntoASemilla",
+              "mira": "Semilla"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "texto": "Las cosas bonitas crecen despacito. ¿Y tú, qué estás esperando con muchas ganas?",
+      "tomas": [
+        {
+          "plano": "general",
+          "enfoca": [
+            "Zorrito",
+            "Semilla",
+            "Lumi"
+          ],
+          "acciones": [
+            {
+              "quien": "Zorrito",
+              "hace": "alegrarse",
+              "en": "juntoASemilla",
+              "mira": "Semilla",
+              "sigue": true
+            },
+            {
+              "quien": "Lumi",
+              "hace": "quieto",
+              "en": "juntoALaFlor",
+              "mira": "Zorrito"
+            },
+            {
+              "quien": "Semilla",
+              "hace": "florecer",
+              "en": "semilla",
+              "sigue": true
+            }
+          ]
+        },
+        {
+          "desde": "¿Y tú",
+          "plano": "primerPlano",
+          "enfoca": "Lumi",
+          "acciones": [
+            {
+              "quien": "Lumi",
+              "hace": "hablar",
+              "en": "juntoALaFlor"
+            },
+            {
+              "quien": "Semilla",
+              "hace": "florecer",
+              "en": "semilla",
+              "sigue": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

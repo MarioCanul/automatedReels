@@ -255,3 +255,85 @@ export const generarProfundidad = async (
     return null;
   }
 };
+
+// --- clips de video ("animacion": "video") ---
+
+/** Credenciales, saldo o permisos: reintentar en este render no lo arregla. */
+export const esErrorDeCuenta = (e: unknown) => e instanceof ErrorHttp && ERRORES_DE_CUENTA.has(e.status);
+
+/**
+ * Duración del clip para un plano de `segundos`: la menor que admite el modelo y lo cubre. Si el plano dura más
+ * que la mayor, esa con `ritmo` < 1 (el clip se reproduce más despacio para llenar el plano).
+ */
+export const duracionClip = (segundos: number) => {
+  const {duraciones} = estilo.clips;
+  const cubre = duraciones.find((d) => d >= segundos);
+  const mayor = duraciones[duraciones.length - 1];
+  return cubre ? {duracion: cubre, ritmo: 1} : {duracion: mayor, ritmo: mayor / segundos};
+};
+
+/** Prompt del clip: qué se mueve en el plano (su `movimiento` o su prompt de imagen) y el tono de movimiento del canal. */
+export const promptClip = (movimiento: string | undefined, canal: Canal = 'entrelineas') =>
+  `${(movimiento ?? 'The scene comes to life').replace(/\.\s*$/, '')}. ${estilo.canales[canal].movimiento}`;
+
+/**
+ * Clip de una imagen, relativo a public/: NN[-P]_<hash>.mp4 junto a sus imágenes. El hash cubre el contenido de la
+ * imagen, el prompt, el modelo, la duración y el negativo: el modelo no tiene semilla, así que esta caché es lo
+ * único que evita pagar dos veces el mismo clip.
+ */
+export const rutaClip = (dirPublic: string, id: string, p: {escena: number; plano: number; relativa: string}, prompt: string, duracion: number) => {
+  const {modelo, negativo} = estilo.clips;
+  const hash = createHash('sha1')
+    .update(fs.readFileSync(path.join(dirPublic, p.relativa)))
+    .update(`|${prompt}|${modelo}|${duracion}|${negativo}`)
+    .digest('hex')
+    .slice(0, 10);
+  return `escenas/${id}/${String(p.escena + 1).padStart(2, '0')}${p.plano ? `-${p.plano + 1}` : ''}_${hash}.mp4`;
+};
+
+/**
+ * Anima `imagen` con el modelo de estilo.clips por la cola de fal (envía, sondea hasta COMPLETED, descarga) y lo
+ * guarda en `destino`. Devuelve 'cache' si ya existía. Lanza si falla: con esErrorDeCuenta(e), la cuenta no deja
+ * generar más clips en este render.
+ */
+export const generarClip = async (
+  imagen: string,
+  prompt: string,
+  duracion: number,
+  destino: string,
+  {fetch: f = fetch, env = process.env as Entorno, log = console.log}: Dependencias = {},
+): Promise<'cache' | 'fal'> => {
+  if (fs.existsSync(destino)) return 'cache';
+  if (!env.FAL_KEY) throw new Error('falta FAL_KEY: los clips solo se generan en fal');
+  const {modelo, negativo, sondeoMs, esperaMaxMin} = estilo.clips;
+  const auth = {Authorization: `Key ${env.FAL_KEY}`};
+  const tipo = /\.png$/i.test(imagen) ? 'image/png' : 'image/jpeg';
+  const envio = await pedirFal(f, `https://queue.fal.run/${modelo}`, 'fal (clip)', log, {
+    method: 'POST',
+    headers: {...auth, 'Content-Type': 'application/json'},
+    body: JSON.stringify({
+      prompt,
+      start_image_url: `data:${tipo};base64,${fs.readFileSync(imagen).toString('base64')}`,
+      duration: String(duracion),
+      negative_prompt: negativo,
+      generate_audio: false, // la voz y la música las pone el video
+    }),
+  });
+  const cola = (await envio.json()) as {status_url?: string; response_url?: string};
+  if (!cola.status_url || !cola.response_url) throw new Error('fal no devolvió la cola del clip');
+  const limite = Date.now() + esperaMaxMin * 60_000;
+  for (;;) {
+    await new Promise((listo) => setTimeout(listo, sondeoMs));
+    const {status} = (await (await pedirFal(f, cola.status_url, 'fal (estado del clip)', log, {headers: auth})).json()) as {status?: string};
+    if (status === 'COMPLETED') break;
+    if (Date.now() > limite) throw new Error(`el clip lleva más de ${esperaMaxMin} min en la cola de fal (${status})`);
+  }
+  const res = (await (await pedirFal(f, cola.response_url, 'fal (resultado del clip)', log, {headers: auth})).json()) as {video?: {url?: string}; detail?: unknown};
+  if (!res.video?.url) throw new Error(`fal no devolvió el clip${res.detail ? `: ${JSON.stringify(res.detail).slice(0, 150)}` : ''}`);
+  const bytes = await (await pedirFal(f, res.video.url, 'fal (descarga del clip)', log)).arrayBuffer();
+  fs.mkdirSync(path.dirname(destino), {recursive: true});
+  // a un temporal y luego renombrar: un corte a mitad de escritura no deja un clip roto que la caché daría por bueno
+  fs.writeFileSync(`${destino}.parcial`, new Uint8Array(bytes));
+  fs.renameSync(`${destino}.parcial`, destino);
+  return 'fal';
+};

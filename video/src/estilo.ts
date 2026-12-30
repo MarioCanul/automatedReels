@@ -40,6 +40,10 @@ export const estilo = {
           'intimate emotional atmosphere, realistic skin texture, natural expressions, lived-in everyday details. ' +
           'No text, no letters, no watermark, no logo, no UI.',
       },
+      // Parallax: px del disco de desenfoque del fondo en lo más lejano (sobre 1080 de lado corto; 0 = sin desenfoque)
+      desenfoque: 10,
+      // Clips de video ("animacion": "video"): se añade al prompt de cada clip, tras el movimiento del plano
+      movimiento: 'Subtle natural realistic motion, lifelike expressions and gestures, slow gentle cinematic camera push-in.',
       // Variables de .env de ese canal: cliente y secreto de su proyecto de Google Cloud, y token, el permiso que
       // guarda npm run publicar -- --autorizar-youtube --canal=<canal>.
       youtube: {categoria: '27', paraNinos: false, cliente: 'YOUTUBE_CLIENT_ID', secreto: 'YOUTUBE_CLIENT_SECRET', token: 'YOUTUBE_REFRESH_TOKEN'}, // 27 = Educación
@@ -59,6 +63,9 @@ export const estilo = {
           'Warm cozy storybook light, cute expressive characters with big gentle eyes, simple uncluttered background with ' +
           'soft depth, calm and safe atmosphere for young children. No text, no letters, no watermark, no logo, no UI.',
       },
+      // sin desenfoque: en una ilustración plana el mapa de profundidad falla y emborrona líneas que van delante
+      desenfoque: 0,
+      movimiento: 'Gentle storybook animation, soft slow friendly movements, calm mood, slow gentle camera push-in.',
       // su propio proyecto de Google Cloud (otra cuenta), así que su propio cliente; 1 = Cine y animación
       youtube: {categoria: '1', paraNinos: true, cliente: 'YOUTUBE_CLIENT_ID_LUMI', secreto: 'YOUTUBE_CLIENT_SECRET_LUMI', token: 'YOUTUBE_REFRESH_TOKEN_LUMI'},
       facebook: {pagina: 'FACEBOOK_PAGE_ID_LUMI', token: 'FACEBOOK_PAGE_TOKEN_LUMI'},
@@ -116,6 +123,19 @@ export const estilo = {
     // reintento y tiempo máximo de cada petición. Los de cuenta (401, 402, 403) no se reintentan.
     reintentosFal: {intentos: 3, esperaMs: 2000, timeoutMs: 120_000},
   },
+  // Clips de video IA ("animacion": "video"): cada imagen, ya generada, se anima en fal con la duración de su plano.
+  clips: {
+    modelo: 'fal-ai/kling-video/v2.6/pro/image-to-video', // Kling 2.6 Pro: sin semilla, sin audio, encuadre de la imagen
+    duraciones: [5, 10] as const, // segundos que admite el modelo: se pide la menor que cubre el plano
+    costoPorSegundo: 0.07, // USD sin audio
+    negativo: 'blur, distortion, deformed hands, extra fingers, morphing faces, warping, flickering, low quality',
+    concurrencia: 2, // clips generándose a la vez en la cola de fal
+    sondeoMs: 5000, // cada cuánto se pregunta a la cola si el clip está listo
+    esperaMaxMin: 15, // minutos máximos de un clip en la cola
+    maxUsd: 3, // si los clips nuevos de un render cuestan más, hay que relanzarlo con --aceptar-coste
+    minPlanoSegundos: 3.5, // un plano más corto paga igual un clip de 5 s: aviso
+    ralentiMin: 0.8, // un plano de más de 10 s ralentiza su clip; por debajo de esta velocidad, aviso
+  },
   narrado: {
     // historias y resúmenes
     // archivo o carpeta (relativa a public/): de una carpeta se encadenan sus pistas, rotadas según el id
@@ -123,8 +143,9 @@ export const estilo = {
     volumenMusica: 0.12, // la música queda por debajo de la voz
     zoom: 0.12, // Ken Burns: acercamiento total durante cada escena
     // Cómo se mueve cada imagen: 'zoom' (Ken Burns) o 'parallax' (2.5D: la cámara se desplaza y el
-    // primer plano se mueve más que el fondo, según un mapa de profundidad). El guion puede elegirlo.
-    animacion: 'zoom' as 'zoom' | 'parallax',
+    // primer plano se mueve más que el fondo, según un mapa de profundidad) o 'video' (cada imagen se anima
+    // con IA: ver clips; cuesta mucho más). El guion puede elegirlo.
+    animacion: 'zoom' as 'zoom' | 'parallax' | 'video',
     parallax: {
       // Por capas: la persona u objeto cercano y el fondo se mueven cada uno de una pieza (sin estirar caras
       // ni manos); solo la franja del fondo que rodea al primer plano se estira un poco.
@@ -141,6 +162,10 @@ export const estilo = {
       // Mapa de profundidad por imagen (Depth Anything v2 en fal). Sin FAL_KEY o si falla, se usa una
       // cámara sin capas (desplazamiento y zoom de una pieza), sin coste.
       profundidad: {modelo: 'fal-ai/image-preprocessors/depth-anything/v2', costoPorMapa: 0.001},
+      // Desenfoque de lente del fondo (solo con mapa): el primer plano queda nítido y el fondo se desenfoca más
+      // cuanto más lejos está. El radio lo pone cada canal (canales.<canal>.desenfoque); muestras: puntos del
+      // disco por píxel (más = más suave y más lento).
+      desenfoque: {muestras: 32},
       // Renderizador WebGL de Chrome en el render: 'angle' usa la GPU (Windows). Se puede forzar con la
       // variable de entorno REMOTION_GL (p. ej. 'swangle' en una máquina sin GPU).
       gl: 'angle' as 'angle' | 'swangle' | 'egl' | 'swiftshader' | 'vulkan' | 'angle-egl',
@@ -153,6 +178,104 @@ export const estilo = {
     // Efectos al empezar cada escena (no la primera). Archivo o carpeta: de una carpeta, cada transición
     // toma el siguiente. Si no existe, no suena nada.
     sfx: {escena: 'sfx/escena', capitulo: 'sfx/capitulo', volumen: 0.35},
+    // Capas de ambiente sobre la imagen ("ambiente" en una escena del guion). Tamaños en fracción del lado corto.
+    ambiente: {
+      // puntos de luz que flotan y laten despacio; cada escena tiene su propio enjambre
+      luciernagas: {cantidad: 22, tamano: [0.014, 0.026] as const, halo: 4, color: '255, 226, 140', deriva: 0.05, periodoSegundos: [4, 9] as const, entradaFrames: 30},
+    },
+    // "animacion": "animada": personajes y escenario 3D con aspecto de dibujo, hechos en código (src/animada/).
+    animada: {
+      fotogramasPorDibujo: 2, // «en doses»: la pose cambia cada 2 fotogramas; la cámara, en todos
+      // Sombreado de dibujo: brillo de la zona en sombra y dónde y con qué suavidad pasa a la luz (0 a 1).
+      sombreado: {sombra: 0.42, corte: 0.5, suavidad: 0.09},
+      contorno: {personajes: 0.0034, escenario: 0.0016, color: '#4a2c2a'}, // grosor en fracción del encuadre
+      luz: {sol: '#fff1d6', intensidad: 2.55, direccion: [-2.6, 4.2, 3.4] as const, cielo: '#dfeaff', rebote: '#e6d9b8', relleno: 1.5, sombraProyectada: 0.5},
+      cielo: {arriba: '#a9d8ee', abajo: '#fff3da'},
+      niebla: {color: '#e6f0e6', cerca: 7, lejos: 24},
+      // el mismo bosque de noche (lugar "bosqueNoche")
+      noche: {
+        luz: {sol: '#a9c4ff', intensidad: 1.25, cielo: '#5a6fb8', rebote: '#27325e', relleno: 1.15},
+        cielo: {arriba: '#0c1436', abajo: '#3a4f8c'}, niebla: '#2a3868', espuma: '#8fb2dd',
+      },
+      // Encuadres: distancia al sujeto (m) y ángulo de la lente; `lado` y `alza`, desde dónde mira la cámara (el lado
+      // se alterna en cada toma); `alto`, a qué altura del cuadro queda el sujeto (0 arriba, 1 abajo): por encima de
+      // los subtítulos. `avance` es lo que se acerca en toda la toma: nunca está quieta.
+      camaras: {
+        general: {distancia: 5.6, fov: 34, lado: 0.3, alza: 0.2, alto: 0.46},
+        medio: {distancia: 3.5, fov: 30, lado: 0.24, alza: 0.12, alto: 0.4},
+        primerPlano: {distancia: 3.2, fov: 28, lado: 0.2, alza: 0.03, alto: 0.4},
+        aereo: {distancia: 5.6, fov: 34, lado: 0.35, alza: 1.5, alto: 0.42},
+        detalle: {distancia: 1.75, fov: 30, lado: 0.22, alza: 0.26, alto: 0.54},
+        avance: 0.09,
+      },
+      // Lugares de Entre Líneas (src/animada/contraluz.ts): siluetas a contraluz, sin línea. `olas`: fuerza (1 = temporal); `sol`: hacia dónde está
+      // la luz del fondo (con tamaño 0 no se ve el disco); `borde`: luz que recorta las figuras; `niebla`: metros en que
+      // empieza y en que ya no se distingue nada.
+      contraluz: {
+        rasgos: false, // ojos y cejas de Zenón
+        tormenta: {
+          olas: 1, rizo: 0.5, sol: [-0.12, 0.2, -1], discoSol: 0, nubes: 0.9, lluvia: 0.42, niebla: [35, 210],
+          color: {arriba: '#050b13', medio: '#0c1f2c', horizonte: '#3f6a78', sol: '#3a5f6b', agua: '#051019', aguaClara: '#1c5262', espuma: '#b4d3d6', ambiente: '#557280', borde: '#b4e4ea'},
+        },
+        gris: {
+          olas: 0.09, rizo: 0.5, sol: [0.2, 0.5, -1], discoSol: 0, nubes: 0.5, lluvia: 0, niebla: [40, 260],
+          color: {arriba: '#8d9ca3', medio: '#b3bfc2', horizonte: '#d5dad8', sol: '#e9e6dc', agua: '#33474f', aguaClara: '#6d858b', espuma: '#dfe6e4', ambiente: '#7f8d92', borde: '#dfe2dc'},
+        },
+        amanecer: {
+          olas: 0.1, rizo: 0.42, sol: [-0.28, 0.08, -1], discoSol: 0.052, nubes: 0.55, lluvia: 0, niebla: [60, 420],
+          color: {arriba: '#33456b', medio: '#d98a6a', horizonte: '#ffd08a', sol: '#ffe2a8', agua: '#1c2742', aguaClara: '#6a5a78', espuma: '#ffe9c9', ambiente: '#4a4560', borde: '#ffc27a'},
+        },
+        dia: {
+          olas: 0.16, rizo: 0.5, sol: [0.5, 0.42, -1], discoSol: 0, nubes: 0.6, lluvia: 0, niebla: [80, 480],
+          color: {arriba: '#3b7396', medio: '#86b3c4', horizonte: '#dfe9e0', sol: '#fff0cf', agua: '#0f3d54', aguaClara: '#33808f', espuma: '#eff5f0', ambiente: '#7d8d96', borde: '#4c4c44'},
+        },
+        puerto: {
+          olas: 0.05, rizo: 0.4, sol: [-0.09, 0.078, -1], discoSol: 0.05, nubes: 0.5, lluvia: 0, niebla: [45, 330],
+          color: {arriba: '#4a5578', medio: '#e09a72', horizonte: '#ffd89a', sol: '#ffe2a8', agua: '#22304c', aguaClara: '#7a6a80', espuma: '#ffe9c9', ambiente: '#544c62', borde: '#ffc684'},
+        },
+        // en tierra, `agua` es el color de las sombras del suelo
+        camino: {
+          olas: 0, rizo: 0, sol: [0.15, 0.45, -1], discoSol: 0, nubes: 0.85, lluvia: 0, niebla: [14, 300],
+          color: {arriba: '#5f7079', medio: '#97a5aa', horizonte: '#cfd2cb', sol: '#c9c9bd', agua: '#2c3234', aguaClara: '#6d858b', espuma: '#dfe6e4', ambiente: '#66716f', borde: '#dde1da'},
+        },
+        caminoAlba: {
+          olas: 0, rizo: 0, sol: [-0.05, 0.13, -1], discoSol: 0.06, nubes: 0.55, lluvia: 0, niebla: [20, 420],
+          color: {arriba: '#3c4a72', medio: '#dc8f68', horizonte: '#ffd38c', sol: '#ffe0a4', agua: '#2a2238', aguaClara: '#6a5a78', espuma: '#ffe9c9', ambiente: '#4d4458', borde: '#ffc684'},
+        },
+        porticoFrio: {
+          olas: 0, rizo: 0, sol: [0.25, 0.5, -1], discoSol: 0, nubes: 0.7, lluvia: 0, niebla: [12, 90],
+          color: {arriba: '#3f5265', medio: '#7c909f', horizonte: '#bcc8cd', sol: '#9fb2be', agua: '#1d272f', aguaClara: '#6d858b', espuma: '#dfe6e4', ambiente: '#4a5a66', borde: '#c6d8e2'},
+        },
+        portico: {
+          olas: 0, rizo: 0, sol: [0.2, 0.2, -1], discoSol: 0.055, nubes: 0.45, lluvia: 0, niebla: [14, 140],
+          color: {arriba: '#5d5c7c', medio: '#e0a063', horizonte: '#ffdc9a', sol: '#ffd793', agua: '#33232a', aguaClara: '#6a5a78', espuma: '#ffe9c9', ambiente: '#5b4a50', borde: '#ffd08a'},
+        },
+        // la plaza de Diógenes, de mañana; `sube`: lo que se alza el sol por segundo
+        plaza: {
+          olas: 0, rizo: 0, sol: [-0.22, 0.15, -1], sube: 0.005, discoSol: 0.075, nubes: 0.45, lluvia: 0, niebla: [18, 190],
+          color: {arriba: '#4f7391', medio: '#e9a56c', horizonte: '#ffdc98', sol: '#ffe6ae', agua: '#241c2b', aguaClara: '#6a5a78', espuma: '#ffe9c9', ambiente: '#453c4d', borde: '#ffcf8a'},
+        },
+        // la cueva: `sol` y `borde` son la luz que rebota en la pared y recorta a los presos; el cielo solo se ve por la boca
+        caverna: {
+          olas: 0, rizo: 0, sol: [0, 0.22, -1], discoSol: 0.03, nubes: 0.2, lluvia: 0, niebla: [30, 210],
+          color: {arriba: '#86a6c4', medio: '#f3c998', horizonte: '#ffe9bd', sol: '#a8551f', agua: '#0b0708', aguaClara: '#6a5a78', espuma: '#ffe9c9', ambiente: '#1f1519', borde: '#ff9d4d'},
+        },
+        salida: {
+          olas: 0, rizo: 0, sol: [-0.1, 0.2, -1], discoSol: 0.05, nubes: 0.4, lluvia: 0, niebla: [30, 210],
+          color: {arriba: '#86a6c4', medio: '#f3c998', horizonte: '#ffe9bd', sol: '#ffedc4', agua: '#0b0a10', aguaClara: '#6a5a78', espuma: '#ffe9c9', ambiente: '#25202b', borde: '#fff0cf'},
+        },
+        libreria: {
+          olas: 0, rizo: 0, sol: [0.12, 0.5, -1], discoSol: 0, nubes: 0.2, lluvia: 0, niebla: [60, 200],
+          color: {arriba: '#d9a566', medio: '#ffe0a6', horizonte: '#fff3d2', sol: '#ffe3ab', agua: '#140d0c', aguaClara: '#6a5a78', espuma: '#ffe9c9', ambiente: '#33262a', borde: '#ffd08a'},
+        },
+      },
+      // Sonidos del mundo (src/animada/sonidos.ts): una carpeta por sonido con uno o varios archivos nivelados a −20 LUFS,
+      // más o menos como la voz. Sin su carpeta, ese sonido no suena.
+      sonidos: {
+        carpeta: 'sfx/animada',
+        volumen: {arroyo: 0.3, pasoHierba: 0.4, pasoMadera: 0.5, aleteo: 0.35, viento: 0.6, destello: 0.45, salto: 0.3, respiracion: 0.5, temporal: 1, calma: 0.9, trueno: 1, pasoTierra: 0.6, papiro: 0.7, llama: 0.45, puerto: 0.8, brisa: 0.55, alba: 0.6, cueva: 0.42, cadena: 0.6, noche: 0.5, palmada: 0.6, brote: 0.6},
+      },
+    },
   },
   // Plataformas donde se publica cada video, en el orden del sufijo de su nombre (p. ej. _yt_tt_ig_fb):
   // duración máxima en segundos por orientación; sin esa orientación, la plataforma no recibe el video.
@@ -180,7 +303,7 @@ export const estilo = {
     // archivo o carpeta: de una carpeta, cada item del lote toma el siguiente archivo
     musica: 'musica',
     duracion: 10, // segundos de cada reel, repartidos a partes iguales entre sus imágenes (corte seco)
-    animacion: 'zoom' as 'zoom' | 'parallax', // movimiento de las imágenes; el guion puede elegir
+    animacion: 'zoom' as 'zoom' | 'parallax' | 'video', // movimiento de las imágenes; el guion puede elegir
   },
   // Validación del guion y revisión automática de cada video (no cambia cómo se ven: solo qué se avisa).
   revision: {

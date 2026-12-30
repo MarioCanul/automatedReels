@@ -5,7 +5,8 @@ import path from 'node:path';
 import {estilo} from '../src/estilo.ts';
 import {esquemaGuion, type Guion} from '../src/esquema.ts';
 import {indicesDe, palabrasDe} from '../src/planos.ts';
-import {escenasDe, fichasDe} from './plan.ts';
+import type {Toma} from '../src/animada/guion.ts';
+import {desdesDe, escenasDe, fichasDe} from './plan.ts';
 import {AUDIO, contarPalabras, contarSignos, estimarSegundos, listarMedios, plataformasPara, segundosFijosPorEscena} from './recursos.ts';
 
 export type Nivel = 'error' | 'aviso' | 'info';
@@ -63,7 +64,20 @@ const revisarRecurso = (dirPublic: string, ruta: string, extensiones: string[], 
   }
 };
 
-type EscenaConCampo = {texto: string; imagen?: string; prompt?: string; planos?: {desde: string; imagen?: string; prompt?: string}[]; campo: string};
+/** Modo video: un plano corto paga igual el clip más corto, y uno más largo que el clip más largo se ralentiza. */
+const revisarPlanoClip = (segundos: number, campo: string): Problema[] => {
+  const {duraciones, minPlanoSegundos} = estilo.clips;
+  const mayor = duraciones[duraciones.length - 1];
+  if (segundos < minPlanoSegundos) {
+    return [{nivel: 'aviso', campo, mensaje: `Plano de ~${segundos.toFixed(1)} s: en modo video se paga igual un clip de ${duraciones[0]} s.`, sugerencia: `Une planos o alarga el texto: entre ${minPlanoSegundos} y ${mayor} s por plano.`}];
+  }
+  if (segundos > mayor) {
+    return [{nivel: 'aviso', campo, mensaje: `Plano de ~${segundos.toFixed(1)} s: el clip más largo es de ${mayor} s y se ralentizará.`, sugerencia: 'Pártelo con otro plano (su "desde").'}];
+  }
+  return [];
+};
+
+type EscenaConCampo = {texto: string; imagen?: string; prompt?: string; planos?: {desde: string; imagen?: string; prompt?: string}[]; tomas?: Toma[]; campo: string};
 
 /** Valida un guion (JSON ya leído). Devuelve el guion si cumple el esquema y todos los problemas encontrados. */
 export const validarGuion = (datos: unknown, ctx: Contexto): {guion: Guion | null; problemas: Problema[]} => {
@@ -87,7 +101,11 @@ export const validarGuion = (datos: unknown, ctx: Contexto): {guion: Guion | nul
       }
       item.prompts.forEach((p, k) => problemas.push(...revisarPrompt(p, fichas, `items.${i}.prompts.${k}`)));
       if (item.musica) problemas.push(...revisarRecurso(dirPublic, item.musica, AUDIO, `items.${i}.musica`));
+      if (g.animacion === 'video') problemas.push(...revisarPlanoClip(g.duracion / item.prompts.length, `items.${i}.prompts`));
     });
+    if (g.animacion === 'video' && !env.FAL_KEY) {
+      problemas.push({nivel: 'error', campo: 'animacion', mensaje: 'El modo video genera los clips en fal y falta FAL_KEY.', sugerencia: 'Añádela al .env de la raíz o usa "zoom" o "parallax".'});
+    }
     if (!hayProveedorImagenes(env)) {
       problemas.push({nivel: 'error', campo: '', mensaje: 'No hay ningún proveedor de imágenes configurado (falta FAL_KEY o las claves de Cloudflare).', sugerencia: 'Añade al menos uno en el .env de la raíz.'});
     }
@@ -114,22 +132,36 @@ export const validarGuion = (datos: unknown, ctx: Contexto): {guion: Guion | nul
       problemas.push({nivel: 'error', campo: `${e.campo}.imagen`, mensaje: `No existe la imagen: ${e.imagen}`});
     }
     if (e.prompt) problemas.push(...revisarPrompt(e.prompt, fichas, `${e.campo}.prompt`));
-    // planos: cada `desde` tiene que estar en el texto, en orden, y dejar al plano anterior tiempo de verse
-    const lista = palabrasDe(e.texto);
-    const indices = indicesDe(lista, (e.planos ?? []).map((pl) => pl.desde));
+    if (g.animacion === 'animada' && !e.tomas) {
+      problemas.push({nivel: 'error', campo: e.campo, mensaje: 'Con "animacion": "animada" cada escena necesita "tomas".'});
+    }
+    if (g.animacion !== 'animada' && e.tomas) {
+      problemas.push({nivel: 'error', campo: `${e.campo}.tomas`, mensaje: `Las "tomas" solo valen con "animacion": "animada" (este guion usa "${g.animacion}").`});
+    }
+    if (e.tomas && (e.imagen || e.prompt || e.planos)) {
+      problemas.push({nivel: 'error', campo: e.campo, mensaje: 'Una escena con "tomas" no usa "imagen", "prompt" ni "planos": se pagarían imágenes que no se ven.', sugerencia: 'Quítalos.'});
+    }
     (e.planos ?? []).forEach((pl, k) => {
       const campo = `${e.campo}.planos.${k}`;
       if (pl.imagen && !fs.existsSync(path.join(dirPublic, pl.imagen))) {
         problemas.push({nivel: 'error', campo: `${campo}.imagen`, mensaje: `No existe la imagen: ${pl.imagen}`});
       }
       if (pl.prompt) problemas.push(...revisarPrompt(pl.prompt, fichas, `${campo}.prompt`));
+    });
+    // cortes (planos o tomas): cada `desde` tiene que estar en el texto, en orden, y dejar al anterior tiempo de verse
+    const lista = palabrasDe(e.texto);
+    const desdes = desdesDe(e);
+    const indices = indicesDe(lista, desdes);
+    const campoCorte = (k: number) => (e.tomas ? `${e.campo}.tomas.${k + 1}` : `${e.campo}.planos.${k}`);
+    desdes.forEach((desde, k) => {
+      const campo = campoCorte(k);
       const i = indices[k];
       if (i === null) {
         problemas.push({
           nivel: 'error',
           campo: `${campo}.desde`,
-          mensaje: `"${pl.desde}" no está en el texto de la escena (después del plano anterior): no se sabe cuándo cortar.`,
-          sugerencia: 'Copia literalmente la palabra o frase del texto donde debe entrar esta imagen; no puede ser la primera palabra.',
+          mensaje: `"${desde}" no está en el texto de la escena (después del plano anterior): no se sabe cuándo cortar.`,
+          sugerencia: 'Copia literalmente la palabra o frase del texto donde debe entrar este plano; no puede ser la primera palabra.',
         });
         return;
       }
@@ -140,8 +172,20 @@ export const validarGuion = (datos: unknown, ctx: Contexto): {guion: Guion | nul
     });
     const ultimo = indices.length ? indices[indices.length - 1] : null;
     if (ultimo !== null && lista.length - ultimo < r.palabrasPlano.min) {
-      problemas.push({nivel: 'aviso', campo: `${e.campo}.planos.${indices.length - 1}.desde`, mensaje: `El último plano solo dura ${lista.length - ultimo} palabra(s): el corte se verá como un parpadeo.`});
+      problemas.push({nivel: 'aviso', campo: `${campoCorte(indices.length - 1)}.desde`, mensaje: `El último plano solo dura ${lista.length - ultimo} palabra(s): el corte se verá como un parpadeo.`});
     }
+    // modo video: cada plano es un clip de 5 o 10 s. La duración estimada de la escena (voz más pausa, la cuenta
+    // del render) se reparte entre sus planos según sus palabras; el render lo vuelve a medir con la voz real.
+    if (g.animacion === 'video' && indices.every((x) => x !== null)) {
+      const escenaSeg = estimarSegundos([e.texto], g.idioma) + estilo.narrado.pausaMs / 1000;
+      const cortes = [0, ...(indices as number[]), lista.length];
+      cortes.slice(1).forEach((c, k) => {
+        problemas.push(...revisarPlanoClip((escenaSeg * (c - cortes[k])) / lista.length, k === 0 ? `${e.campo}.texto` : `${e.campo}.planos.${k - 1}.desde`));
+      });
+    }
+  }
+  if (g.animacion === 'video' && !env.FAL_KEY) {
+    problemas.push({nivel: 'error', campo: 'animacion', mensaje: 'El modo video genera los clips en fal y falta FAL_KEY.', sugerencia: 'Añádela al .env de la raíz o usa "zoom" o "parallax".'});
   }
 
   const prompts = escenas.flatMap((e) => [e.prompt ?? '', ...(e.planos ?? []).map((pl) => pl.prompt ?? '')]);

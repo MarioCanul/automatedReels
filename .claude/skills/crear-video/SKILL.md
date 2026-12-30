@@ -74,7 +74,7 @@ Ejemplos: un reel → `estoicismo_01_yt_tt_ig_fb.mp4`; un resumen de 2:30 → `<
    {"texto": "...", "prompts": ["...", "...", "..."], "musica": "musica/inspiradora/pista.mp3"}
  ]}
 ```
-Un MP4 por item: `salida/<prefijo>_NN_<plataformas>.mp4`, de `duracion` segundos (por defecto `estilo.reel.duracion`, 10). Sin voz: la frase sobre **2 o 3 imágenes generadas** (`prompts`, de 1 a 4) que se reparten el tiempo con cortes secos. Las imágenes cuentan la **sensación** de la frase con una escena concreta (ver «Ideas abstractas» en [references/prompts.md](references/prompts.md)), no la ilustran palabra por palabra. `animacion` es `zoom` (por defecto) o `parallax`, para todo el lote.
+Un MP4 por item: `salida/<prefijo>_NN_<plataformas>.mp4`, de `duracion` segundos (por defecto `estilo.reel.duracion`, 10). Sin voz: la frase sobre **2 o 3 imágenes generadas** (`prompts`, de 1 a 4) que se reparten el tiempo con cortes secos. Las imágenes cuentan la **sensación** de la frase con una escena concreta (ver «Ideas abstractas» en [references/prompts.md](references/prompts.md)), no la ilustran palabra por palabra. `animacion` es `zoom` (por defecto), `parallax` o `video` (ver «Animación»), para todo el lote.
 
 - **Textos cortos**: 1 a 3 frases breves (hasta ~25 palabras). Una frase larga tapa la imagen y no se alcanza a leer en 10 s.
 - **El centro, libre para el texto**: la frase va centrada; el sujeto, en el tercio inferior o a un lado, con cielo, pared o espacio vacío arriba y al centro (ver «Reels» en [references/prompts.md](references/prompts.md)).
@@ -98,6 +98,7 @@ Un MP4 por item: `salida/<prefijo>_NN_<plataformas>.mp4`, de `duracion` segundos
 }
 ```
 `planos` (opcional) añade imágenes dentro de la escena: cada una entra con un corte cuando la voz dice su `desde` (copiado literal del texto). Ver «Storyboard» en [references/prompts.md](references/prompts.md). `lugares` funciona como `personajes`.
+`"ambiente": "luciernagas"` (opcional, por escena) pone luciérnagas que flotan y laten sobre todos sus planos, sin coste. Solo en escenas de noche o atardecer con fondo oscuro: sobre fondos claros casi no se ven. Encaja sobre todo en Cuentos de Lumi.
 `orientaciones` es opcional (por defecto `["vertical"]`). Salida: `salida/<id>_<idioma>_<plataformas>.mp4` y, en horizontal, `salida/<id>_<idioma>_horizontal_<plataformas>.mp4`. El número de escenas sale de la duración (ver «Duración»); de 1 a 3 frases de narración por escena.
 
 ### Resumen de libro (`formato: "resumen"`)
@@ -121,6 +122,11 @@ Historias, resúmenes y reels aceptan `"animacion"`:
 
 - `"zoom"` (por defecto): acercamiento lento (Ken Burns).
 - `"parallax"`: efecto 2.5D por capas. La cámara se desplaza y el primer plano (la persona) se mueve contra el fondo, cada uno de una pieza, sin deformar caras ni manos. Usa un mapa de profundidad de cada imagen (Depth Anything en fal, ~0.001 USD por imagen, en caché); sin `FAL_KEY` la cámara se mueve sin capas. La trayectoria cambia en cada plano (derecha, acercar, izquierda, subir). Funciona mejor con prompts que separan primer plano y fondo (`medium shot` con el personaje delante y el lugar detrás, o `wide shot` con capas de paisaje). El corte entre capas sigue la silueta; para que no se rasguen caras ni objetos, sigue las reglas de parallax de [references/prompts.md](references/prompts.md) (nada entre la cámara y el sujeto, lo que sostiene pegado al cuerpo). Al revisar un video con parallax, mira los fotogramas de los planos con caras y luces cerca del borde del sujeto.
+- `"video"`: **cada imagen se anima con IA** (Kling 2.6 Pro en fal, `estilo.clips`): los personajes se mueven de verdad. Las imágenes se generan igual que siempre y luego cada una pasa a un clip con la duración real de su plano (se mide con la voz). Es **mucho más caro**: lo usa solo si el usuario pide un video animado.
+  - Kling solo da clips de **5 o 10 s** (0.07 USD por segundo): un plano de 2 s paga 5 s. En modo video, **planos de 3,5 a 10 s**: una escena de ~9 s lleva 1 o 2 planos, no 4. Validar y el render avisan de los que pagarían de más o se ralentizarían.
+  - Cada escena y cada plano aceptan `"movimiento"` (en inglés): **qué se mueve**, con verbos y cámara, sin volver a describir la imagen. Ej.: `"she slowly turns her head toward the window and smiles, gentle camera push-in"`. Sin él se usa el prompt de imagen; el canal añade su tono de movimiento. Una acción por plano y física sencilla: gestos, miradas, pelo o ropa con viento, alguien que camina o levanta algo. Evita peleas, manos manipulando objetos pequeños o muchas personas moviéndose a la vez: es donde el modelo deforma.
+  - Coste: **una sola orientación** salvo que el usuario pida las dos (cada orientación tiene sus imágenes y sus clips). Historia de 1 min ≈ 12 clips de 5 s ≈ **4.20 USD**; de 3 min ≈ 13 USD. Si los clips nuevos pasan de `estilo.clips.maxUsd` (3 USD), el render para y hay que relanzarlo con `--aceptar-coste`: confirma el gasto con el usuario antes (dale la cifra de `--estimar`).
+  - Los clips se guardan junto a las imágenes (`escenas/<id>/NN_<hash>.mp4`) y no se vuelven a pagar mientras no cambien la imagen, el `movimiento` o la duración; `--limpiar` no los borra. Si un clip falla, ese plano queda como imagen con zoom (⚠ en el render).
 
 ## Duración
 
@@ -139,7 +145,7 @@ La duración sale de lo largo que sea el texto narrado. Calcúlala al escribir y
 | 4 min | ~530 | 27 |
 | 8 min | ~1070 | 53 |
 
-Coste orientativo: cada `prompt` (de escena o de plano) es una imagen por orientación (0.003 USD en fal; con parallax, +0.001 del mapa de profundidad). Una historia de 45 s con 18 planos en las dos orientaciones son 36 imágenes, unos 0.15 USD con parallax. Un resumen de 4 min en las dos orientaciones con planos cada ~2,5 s ronda las 190 imágenes, unos 0.75 USD.
+Coste orientativo: cada `prompt` (de escena o de plano) es una imagen por orientación (0.003 USD en fal; con parallax, +0.001 del mapa de profundidad). Una historia de 45 s con 18 planos en las dos orientaciones son 36 imágenes, unos 0.15 USD con parallax. Un resumen de 4 min en las dos orientaciones con planos cada ~2,5 s ronda las 190 imágenes, unos 0.75 USD. Con `"animacion": "video"` los clips multiplican el coste por cien o más (ver «Animación»).
 
 ## Música
 

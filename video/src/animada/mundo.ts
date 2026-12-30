@@ -15,7 +15,8 @@ import {decorados3D, LUZ_LAMPARA, LUZ_PARED, tiembla} from './tierra.ts';
 
 const a = estilo.narrado.animada;
 
-export type Instante = {t: number; camara: Camara; recuadro?: [number, number, number, number]} & (
+/** `baja`: fracción del alto que baja lo que se ve, sin cambiar la perspectiva (como descentrar la lente). */
+export type Instante = {t: number; camara: Camara; baja?: number; recuadro?: [number, number, number, number]} & (
   | {lugar: 'bosque' | 'bosqueNoche'; poses: Partial<Record<DelBosque, Pose>>}
   | {lugar: LugarSilueta; poses: Partial<Record<EnSilueta, PoseMar>>; seg: number; llama: number; entra: boolean} // segundo de la toma, lámpara y si alguien cruza la puerta
 );
@@ -76,7 +77,7 @@ export const crearMundo = (lienzo: HTMLCanvasElement, ancho: number, alto: numbe
   return {
     /** Dibuja un instante; `recuadro` [x, y, ancho, alto] en píxeles limita el dibujo a una parte del canvas. */
     dibujar: (instante: Instante) => {
-      const {t, camara: c, recuadro} = instante;
+      const {t, camara: c, baja, recuadro} = instante;
       const [x, y, w, h] = recuadro ?? [0, 0, ancho, alto];
       dibujante.setViewport(x, alto - y - h, w, h);
       dibujante.setScissor(x, alto - y - h, w, h);
@@ -87,6 +88,7 @@ export const crearMundo = (lienzo: HTMLCanvasElement, ancho: number, alto: numbe
       camara.position.set(...c.posicion);
       camara.lookAt(...c.mira);
       if (c.ladeo) camara.rotateZ(c.ladeo);
+      if (baja) camara.setViewOffset(w, h, 0, -baja * h, w, h);
       camara.updateProjectionMatrix();
       camara.updateMatrixWorld();
       if (!enBosque(instante.lugar)) {

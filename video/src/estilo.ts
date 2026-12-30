@@ -126,9 +126,8 @@ export const estilo = {
     musica: 'musica',
     volumenMusica: 0.12, // la música queda por debajo de la voz
     zoom: 0.12, // acercamiento total durante cada escena si el navegador no tiene WebGL2 (respaldo del parallax)
-    // Historias: 'animada' (personajes y escenario 3D, sin imágenes) o 'parallax' (imágenes en 2.5D: la cámara se
-    // desplaza y el primer plano se mueve más que el fondo, según un mapa de profundidad). El guion puede elegirlo;
-    // los resúmenes y los reels van siempre en parallax.
+    // 'animada' (personajes y escenario 3D, sin imágenes) o 'parallax' (imágenes en 2.5D: la cámara se desplaza y el
+    // primer plano se mueve más que el fondo, según un mapa de profundidad). El guion puede elegirlo.
     animacion: 'animada' as 'animada' | 'parallax',
     parallax: {
       // Por capas: la persona u objeto cercano y el fondo se mueven cada uno de una pieza (sin estirar caras
@@ -286,7 +285,9 @@ export const estilo = {
   reel: {
     // archivo o carpeta: de una carpeta, cada item del lote toma el siguiente archivo
     musica: 'musica',
-    duracion: 10, // segundos de cada reel, repartidos a partes iguales entre sus imágenes (corte seco)
+    duracion: 10, // segundos de cada reel, repartidos a partes iguales entre sus tomas o imágenes (corte seco)
+    animacion: 'animada' as 'animada' | 'parallax', // como en narrado; el guion puede elegirlo
+    bajaEscena: 0.25, // animada: fracción del alto que baja la escena, para que la frase del centro no tape a los personajes
   },
   // Validación del guion y revisión automática de cada video (no cambia cómo se ven: solo qué se avisa).
   revision: {

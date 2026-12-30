@@ -1,6 +1,6 @@
 # Imágenes de escena: ficha visual, prompts y proveedores
 
-Para todo lo que va en parallax: reels, resúmenes e historias con `"animacion": "parallax"`. Las historias animadas no usan imágenes ([animada.md](animada.md)). Las reglas generales (prompts en inglés, solo contenido, sin texto) están en `SKILL.md`.
+Para los videos con `"animacion": "parallax"`. Los animados no usan imágenes ([animada.md](animada.md)). Las reglas generales (prompts en inglés, solo contenido, sin texto) están en `SKILL.md`.
 
 ## Ficha visual (homogeneidad)
 

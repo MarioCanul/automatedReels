@@ -12,12 +12,13 @@ export const BandaSonora: React.FC<{escenas: {tomas?: Toma[]}[]; cargado: {frame
   const {fps} = useVideoConfig();
   const {golpes, fondo} = useMemo(() => {
     const golpes: (Golpe & {frame: number; src: string})[] = [];
-    const fondo: ({frame: number} & ReturnType<typeof fondoDe>)[] = [];
+    const fondo: {frame: number; sonido?: Sonido; nivel: number}[] = [];
     const ultimo: Partial<Record<Sonido, number>> = {};
     let inicio = 0;
     escenas.forEach(({tomas = []}, i) => {
       const {frames, subtitulos} = cargado[i];
       const cortes = cortesTomas(tomas, subtitulos, fps, frames);
+      if (!tomas.length) fondo.push({frame: inicio, nivel: 0}); // portada o tarjeta de un resumen: sin fondo
       tomas.forEach((toma, k) => {
         fondo.push({frame: inicio + cortes[k], ...fondoDe(toma)});
         const propios = sonidosDe(toma, (cortes[k + 1] - cortes[k]) / fps, palabrasEn(subtitulos, cortes[k], cortes[k + 1], fps));
@@ -51,7 +52,7 @@ export const BandaSonora: React.FC<{escenas: {tomas?: Toma[]}[]; cargado: {frame
   };
   return (
     <>
-      {[...new Set(fondo.map((a) => a.sonido))].map((sonido) => {
+      {[...new Set(fondo.flatMap((a) => a.sonido ?? []))].map((sonido) => {
         const entrada = sonido === 'temporal' ? 3 : fps; // la tormenta entra de golpe: es el gancho
         // en bucle: la grabación más corta (calma) dura 33 s
         return archivos[sonido]?.length ? <Audio key={sonido} loop loopVolumeCurveBehavior="extend" src={staticFile(archivos[sonido][0])} volume={(f) => volumen[sonido] * nivel(sonido, f) * Math.min(1, f / entrada)} /> : null;

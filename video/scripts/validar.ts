@@ -64,6 +64,21 @@ const revisarRecurso = (dirPublic: string, ruta: string, extensiones: string[], 
   }
 };
 
+/** Una escena (o la frase de un reel) lleva `tomas` en la animada e imágenes en parallax, nunca las dos cosas. */
+const revisarModo = (animacion: Guion['animacion'], tomas: Toma[] | undefined, conImagenes: boolean, campo: string): Problema[] => {
+  const p: Problema[] = [];
+  if (animacion === 'animada' && !tomas) {
+    p.push({nivel: 'error', campo, mensaje: 'Con "animacion": "animada" (la opción por defecto) hacen falta "tomas".', sugerencia: 'Escríbelas o, para usar imágenes, pon "animacion": "parallax" en el guion.'});
+  }
+  if (animacion !== 'animada' && tomas) {
+    p.push({nivel: 'error', campo: `${campo}.tomas`, mensaje: `Las "tomas" solo valen con "animacion": "animada" (este guion usa "${animacion}").`});
+  }
+  if (tomas && conImagenes) {
+    p.push({nivel: 'error', campo, mensaje: 'Con "tomas" no se usan "imagen", "prompt", "planos" ni "prompts": se pagarían imágenes que no se ven.', sugerencia: 'Quítalos.'});
+  }
+  return p;
+};
+
 type EscenaConCampo = {texto: string; imagen?: string; prompt?: string; planos?: {desde: string; imagen?: string; prompt?: string}[]; tomas?: Toma[]; campo: string};
 
 /** Valida un guion (JSON ya leído). Devuelve el guion si cumple el esquema y todos los problemas encontrados. */
@@ -86,10 +101,11 @@ export const validarGuion = (datos: unknown, ctx: Contexto): {guion: Guion | nul
       if (contarFrases(item.texto) > r.frasesReel) {
         problemas.push({nivel: 'aviso', campo: `items.${i}.texto`, mensaje: `Tiene ${contarFrases(item.texto)} frases; un reel se lee bien con ${r.frasesReel} como máximo.`});
       }
-      item.prompts.forEach((p, k) => problemas.push(...revisarPrompt(p, fichas, `items.${i}.prompts.${k}`)));
+      problemas.push(...revisarModo(g.animacion, item.tomas, Boolean(item.prompts), `items.${i}`));
+      item.prompts?.forEach((p, k) => problemas.push(...revisarPrompt(p, fichas, `items.${i}.prompts.${k}`)));
       if (item.musica) problemas.push(...revisarRecurso(dirPublic, item.musica, AUDIO, `items.${i}.musica`));
     });
-    if (!hayProveedorImagenes(env)) {
+    if (g.animacion === 'parallax' && !hayProveedorImagenes(env)) {
       problemas.push({nivel: 'error', campo: '', mensaje: 'No hay ningún proveedor de imágenes configurado (falta FAL_KEY o las claves de Cloudflare).', sugerencia: 'Añade al menos uno en el .env de la raíz.'});
     }
     return {guion: g, problemas};
@@ -115,15 +131,7 @@ export const validarGuion = (datos: unknown, ctx: Contexto): {guion: Guion | nul
       problemas.push({nivel: 'error', campo: `${e.campo}.imagen`, mensaje: `No existe la imagen: ${e.imagen}`});
     }
     if (e.prompt) problemas.push(...revisarPrompt(e.prompt, fichas, `${e.campo}.prompt`));
-    if (g.animacion === 'animada' && !e.tomas) {
-      problemas.push({nivel: 'error', campo: e.campo, mensaje: 'Con "animacion": "animada" (la opción por defecto) cada escena necesita "tomas".', sugerencia: 'Escribe sus tomas o, para usar imágenes, pon "animacion": "parallax" en el guion.'});
-    }
-    if (g.animacion !== 'animada' && e.tomas) {
-      problemas.push({nivel: 'error', campo: `${e.campo}.tomas`, mensaje: `Las "tomas" solo valen con "animacion": "animada" (este guion usa "${g.animacion}").`});
-    }
-    if (e.tomas && (e.imagen || e.prompt || e.planos)) {
-      problemas.push({nivel: 'error', campo: e.campo, mensaje: 'Una escena con "tomas" no usa "imagen", "prompt" ni "planos": se pagarían imágenes que no se ven.', sugerencia: 'Quítalos.'});
-    }
+    problemas.push(...revisarModo(g.animacion, e.tomas, Boolean(e.imagen || e.prompt || e.planos), e.campo));
     (e.planos ?? []).forEach((pl, k) => {
       const campo = `${e.campo}.planos.${k}`;
       if (pl.imagen && !fs.existsSync(path.join(dirPublic, pl.imagen))) {

@@ -16,10 +16,9 @@ const orientacion = z.enum(['vertical', 'horizontal']);
 const ambientacion = z.string().trim().min(1).optional();
 // Segundos deseados: el render estima la duración por palabras y avisa si se desvía (no bloquea).
 const duracionObjetivo = z.number().positive().optional();
-// Historias: 'animada' (por defecto) dibuja personajes y escenario en 3D (src/animada/) según las `tomas` de cada
-// escena, sin imágenes; 'parallax' mueve imágenes generadas en 2.5D. Los reels y resúmenes no tienen `tomas`: solo parallax.
-const animacionHistoria = z.enum(['animada', 'parallax']);
-const soloParallax = z.literal('parallax').default('parallax');
+// 'animada' (por defecto) dibuja personajes y escenario en 3D (src/animada/) según las `tomas` de cada escena o frase,
+// sin imágenes; 'parallax' mueve imágenes generadas en 2.5D.
+const animacion = z.enum(['animada', 'parallax']);
 const marca = z.enum(Object.keys(marcas) as [Marca, ...Marca[]]);
 
 /** Lo que hace un personaje en una toma (src/animada/guion.ts). */
@@ -41,40 +40,51 @@ const accionToma = z
   .refine((a) => !a.hasta || [...seDesplaza, 'animarse'].includes(a.hace), `"hasta" solo va con ${seDesplaza.join(', ')} o animarse`)
   .refine((a) => !a.aCompas || ['caminar', 'plantar'].includes(a.hace), '"aCompas" solo va con "caminar" o "plantar"');
 
+const toma = z
+  .object({desde: z.string().trim().min(1).optional(), lugar: z.enum(escenarios).optional(), plano: z.enum(encuadres), enfoca: z.union([z.enum([...actores, 'todos', 'arroyo']), z.array(z.enum(actores)).min(1)]), acciones: z.array(accionToma).min(1)})
+  .refine((t) => {
+    const decorado = decorados[t.lugar ?? 'bosque'];
+    return t.acciones.every((a) => reglas[a.quien].en.includes(decorado) && [a.en, a.hasta ?? a.en].every((m) => m in marcasDe[decorado]));
+  }, 'personajes y marcas tienen que ser del "lugar" de la toma (sin "lugar", el bosque)')
+  .refine((t) => new Set(t.acciones.map((a) => a.quien)).size === t.acciones.length, 'cada personaje hace una sola acción por toma')
+  .refine((t) => ['todos', 'arroyo'].includes(String(t.enfoca)) || [t.enfoca].flat().every((q) => t.acciones.some((a) => a.quien === q)), '"enfoca" tiene que ser un personaje de la toma')
+  .refine((t) => t.acciones.every((a) => a.hace !== 'acompanar' || t.acciones.some((o) => o.quien === a.mira && o.hasta)), '"acompanar" necesita en "mira" a quien camina en esa toma')
+  .refine((t) => t.acciones.every((a) => !a.mira || (a.mira !== a.quien && t.acciones.some((o) => o.quien === a.mira))), '"mira" tiene que ser otro personaje de la toma');
+
 /** Tomas de una escena animada: la primera desde el inicio y cada una de las demás al decir la voz su `desde`. */
 const tomas = z
-  .array(
-    z
-      .object({desde: z.string().trim().min(1).optional(), lugar: z.enum(escenarios).optional(), plano: z.enum(encuadres), enfoca: z.union([z.enum([...actores, 'todos', 'arroyo']), z.array(z.enum(actores)).min(1)]), acciones: z.array(accionToma).min(1)})
-      .refine((t) => {
-        const decorado = decorados[t.lugar ?? 'bosque'];
-        return t.acciones.every((a) => reglas[a.quien].en.includes(decorado) && [a.en, a.hasta ?? a.en].every((m) => m in marcasDe[decorado]));
-      }, 'personajes y marcas tienen que ser del "lugar" de la toma (sin "lugar", el bosque)')
-      .refine((t) => new Set(t.acciones.map((a) => a.quien)).size === t.acciones.length, 'cada personaje hace una sola acción por toma')
-      .refine((t) => ['todos', 'arroyo'].includes(String(t.enfoca)) || [t.enfoca].flat().every((q) => t.acciones.some((a) => a.quien === q)), '"enfoca" tiene que ser un personaje de la toma')
-      .refine((t) => t.acciones.every((a) => a.hace !== 'acompanar' || t.acciones.some((o) => o.quien === a.mira && o.hasta)), '"acompanar" necesita en "mira" a quien camina en esa toma')
-      .refine((t) => t.acciones.every((a) => !a.mira || (a.mira !== a.quien && t.acciones.some((o) => o.quien === a.mira))), '"mira" tiene que ser otro personaje de la toma'),
-  )
+  .array(toma)
   .min(1)
   .refine((ts) => ts.every((t, i) => (i === 0) !== Boolean(t.desde)), 'la primera toma va sin "desde" y todas las demás lo necesitan')
   .optional();
+/** Tomas de un reel: sin voz que marque los cortes, se reparten la duración a partes iguales, como las imágenes. */
+const tomasReel = z
+  .array(toma)
+  .min(1)
+  .max(4)
+  .refine((ts) => ts.every((t) => !t.desde), 'en un reel las tomas van sin "desde": no hay voz y se reparten la duración a partes iguales')
+  .optional();
+// Archivos de cada sonido del modo animada, relativos a public/ (los resuelve render.ts).
+const archivosSonido = z.partialRecord(z.enum(sonidos), z.array(z.string())).optional();
 // Capa de ambiente sobre la imagen de una escena (estilo.narrado.ambiente).
 const ambiente = z.enum(['luciernagas']).optional();
 // Canal al que pertenece el video: su logo, voz, estilo de imagen y cuenta de YouTube (estilo.canales).
 export type Canal = keyof typeof estilo.canales;
 const canal = z.enum(Object.keys(estilo.canales) as [Canal, ...Canal[]]).default('entrelineas');
 
-/** Props de la composición Reel (un video): las imágenes se reparten la duración a partes iguales. */
+/** Props de la composición Reel (un video): sus tomas o sus imágenes se reparten la duración a partes iguales. */
 export const esquemaReel = z.object({
   texto: z.string().trim().min(1),
-  imagenes: z.array(z.object({imagen: z.string().min(1), profundidad: z.string().optional()})).min(1),
+  tomas: tomasReel, // modo animada
+  sonidos: archivosSonido,
+  imagenes: z.array(z.object({imagen: z.string().min(1), profundidad: z.string().optional()})), // vacía con `tomas`
   musica: z.string().min(1),
   duracion: z.number().positive(), // segundos
   canal,
 });
 export type PropsReel = z.infer<typeof esquemaReel>;
 
-/** Guion de un lote de reels de frase: un MP4 por item, con imágenes generadas que evocan la frase. */
+/** Guion de un lote de reels de frase: un MP4 por item, con una animación o unas imágenes que evocan la frase. */
 export const esquemaGuionReels = z.object({
   formato: z.literal('reel'),
   idioma: z.enum(['es', 'en']),
@@ -82,18 +92,21 @@ export const esquemaGuionReels = z.object({
   prefijo: z.string().regex(/^[\w-]+$/, 'solo letras, números, _ o -'), // también la carpeta de caché de sus imágenes
   musica: z.string().min(1).default(estilo.reel.musica),
   duracion: z.number().positive().default(estilo.reel.duracion),
-  animacion: soloParallax,
+  animacion: animacion.default(estilo.reel.animacion),
   ambientacion,
   personajes, // {Nombre} en un prompt se sustituye por su descripción visual fija
   lugares,
   items: z
     .array(
-      z.object({
-        texto: z.string().trim().min(1),
-        // una imagen por prompt, en orden, con corte seco a partes iguales de la duración
-        prompts: z.array(z.string().trim().min(1)).min(1).max(4),
-        musica: z.string().min(1).optional(),
-      }),
+      z
+        .object({
+          texto: z.string().trim().min(1),
+          tomas: tomasReel, // modo animada
+          // parallax: una imagen por prompt, en orden, con corte seco a partes iguales de la duración
+          prompts: z.array(z.string().trim().min(1)).min(1).max(4).optional(),
+          musica: z.string().min(1).optional(),
+        })
+        .refine((it) => it.tomas || it.prompts, 'cada frase necesita "tomas" (o "prompts" con "animacion": "parallax")'),
     )
     .min(1),
 });
@@ -131,7 +144,7 @@ export const esquemaGuionHistoria = z.object({
   id: slug, // salida/<id>_<idioma>.mp4 (y <id>_<idioma>_horizontal.mp4); las imágenes generadas se comparten entre idiomas
   orientaciones: z.array(orientacion).min(1).default(['vertical']),
   musica: z.string().min(1).default(estilo.narrado.musica),
-  animacion: animacionHistoria.default(estilo.narrado.animacion),
+  animacion: animacion.default(estilo.narrado.animacion),
   duracionObjetivo,
   ambientacion,
   personajes, // {Nombre} en un prompt se sustituye por su descripción visual fija
@@ -148,7 +161,7 @@ export const esquemaGuionResumen = z.object({
   id: slug, // salida/<id>_<idioma>_<orientacion>.mp4
   orientaciones: z.array(orientacion).min(1).default(['vertical']),
   musica: z.string().min(1).default(estilo.narrado.musica),
-  animacion: soloParallax,
+  animacion: animacion.default(estilo.narrado.animacion),
   duracionObjetivo,
   ambientacion,
   personajes, // {Nombre} en un prompt se sustituye por su descripción visual fija
@@ -176,7 +189,7 @@ export type Guion = z.infer<typeof esquemaGuion>;
 export const esquemaNarrado = z.object({
   musica: z.array(z.string().min(1)).min(1), // pistas que se encadenan en orden, en ciclo
   canal,
-  sonidos: z.partialRecord(z.enum(sonidos), z.array(z.string())).optional(), // modo animada: archivos de cada sonido
+  sonidos: archivosSonido,
   escenas: z
     .array(
       z.object({

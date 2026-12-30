@@ -11,17 +11,19 @@ Con Claude Code no hace falta escribir el JSON: basta con pedirlo ("haz un resum
 | `formato` | `reel` | `historia` | `resumen` |
 | Para qué | Frases, citas, ideas sueltas | Cuentos, fábulas, relatos | Ideas principales de un libro |
 | Formato de imagen | 9:16 | 9:16 y/o 16:9 | 9:16 y/o 16:9 |
-| Imagen | 1 a 4 imágenes IA por frase (2–3 recomendadas) con cortes secos y parallax 2.5D | Animada (por defecto): personajes y escenario 3D, sin imágenes. O imagen por escena (IA o propia), con planos opcionales y parallax 2.5D | Imagen por escena con parallax 2.5D + portada y tarjetas de capítulo |
+| Imagen | Animada (por defecto): 1 a 4 tomas 3D por frase, con cortes secos. O 1 a 4 imágenes IA con parallax 2.5D | Animada (por defecto): personajes y escenario 3D, sin imágenes. O imagen por escena (IA o propia), con planos opcionales y parallax 2.5D | Igual que historia + portada y tarjetas de capítulo |
 | Voz | No | Sí (edge-tts) | Sí |
 | Subtítulos | No: la frase está en pantalla | Palabra por palabra, la actual en amarillo | Igual que historia |
 | Música | Una pista por reel | Varias pistas encadenadas, baja bajo la voz | Igual que historia |
 | Duración | `duracion` (10 s por defecto) | La del texto narrado (~130 palabras/min) | Igual que historia |
 | Salida | `salida/<prefijo>_NN_<plataformas>.mp4`, uno por frase | `salida/<id>_<idioma>_<plataformas>.mp4` (vertical) y `salida/<id>_<idioma>_horizontal_<plataformas>.mp4` | `salida/<id>_<idioma>_<orientacion>_<plataformas>.mp4` |
-| Coste | 0.004 USD por imagen (fal: 0.003 + 0.001 del mapa de profundidad) | Animada: 0 USD en fal. Parallax: 0.004 USD por imagen con `prompt` (escena o plano) y orientación | 0.004 USD por imagen y orientación |
+| Coste | Animada: 0 USD en fal. Parallax: 0.004 USD por imagen (0.003 + 0.001 del mapa de profundidad) | Animada: 0 USD en fal. Parallax: 0.004 USD por imagen con `prompt` (escena o plano) y orientación | Igual que historia |
 
 Todos llevan el logo arriba a la derecha y salen con el volumen normalizado a −14 LUFS (el de YouTube, TikTok e Instagram). Idiomas: `es` y `en`.
 
 ## Reel de frase
+
+Por defecto es **animado**: cada frase lleva `tomas` (ejemplo: `guiones/ejemplo-reels-animados.json`). Con `"animacion": "parallax"` usa imágenes, como aquí:
 
 ```json
 {
@@ -30,6 +32,7 @@ Todos llevan el logo arriba a la derecha y salen con el volumen normalizado a �
   "prefijo": "estoicismo",
   "musica": "musica/calma",
   "duracion": 10,
+  "animacion": "parallax",
   "ambientacion": "a quiet coastal town today, soft natural light",
   "personajes": {"Elena": "a woman in her thirties, long dark curly hair, olive green raincoat"},
   "items": [
@@ -49,9 +52,11 @@ Todos llevan el logo arriba a la derecha y salen con el volumen normalizado a �
 | `prefijo` | sí | — | Nombre de los archivos de salida (letras, números, `_`, `-`) |
 | `musica` | no | `musica` | Pista o carpeta. De una carpeta, cada reel del lote toma la siguiente pista |
 | `duracion` | no | `10` | Segundos de cada reel |
+| `animacion` | no | `animada` | `animada` (con `tomas`) o `parallax` (con `prompts`), para todo el lote. Ver [Animación](#animación-animada-o-parallax) |
 | `ambientacion`, `personajes`, `lugares` | no | — | Como en las historias: se aplican a todos los prompts del lote |
 | `items[].texto` | sí | — | La frase (1 a 3 frases cortas, hasta ~25 palabras); el tamaño se ajusta solo |
-| `items[].prompts` | sí | — | De 1 a 4 imágenes que transmiten la sensación de la frase; se reparten el tiempo con cortes secos. El texto va centrado: pon el sujeto en el tercio inferior o a un lado |
+| `items[].tomas` | en la animada | — | De 1 a 4 tomas, sin `desde`: se reparten el tiempo a partes iguales. La escena baja en el cuadro para dejar el centro a la frase (`estilo.reel.bajaEscena`) |
+| `items[].prompts` | en parallax | — | De 1 a 4 imágenes que transmiten la sensación de la frase; se reparten el tiempo con cortes secos. El texto va centrado: pon el sujeto en el tercio inferior o a un lado |
 | `items[].musica` | no | la del guion | Fija la pista de ese reel |
 
 Las imágenes se guardan en `video/public/escenas/<prefijo>/`; `--estimar` y `--solo-imagenes` funcionan igual que en las historias.
@@ -113,18 +118,19 @@ La imagen de la escena es su primer plano; cada elemento de `planos` añade un c
 
 ### Animación: animada o parallax
 
-- **`animada`** (por defecto, solo historias): personajes y escenario 3D con aspecto de dibujo, hechos en código, con los sonidos de lo que pasa en pantalla. Sin imágenes ni coste en fal. Un guion solo puede usar los personajes, lugares y acciones que ya existen: están en `video/src/animada/guion.ts`, y cómo escribir las `tomas`, en [la guía de la skill](../.claude/skills/crear-video/references/animada.md).
-- **`parallax`** (siempre en reels y resúmenes): la cámara se desplaza y el primer plano (persona u objeto cercano) se mueve distinto que el fondo, cada uno de una pieza, sin estirar caras ni manos. Las capas salen de un mapa de profundidad (Depth Anything v2 en fal, 0.001 USD por imagen, en caché). Sin `FAL_KEY` o si falla, la cámara se mueve sin separar capas. Necesita WebGL: el render usa la GPU (`angle`); en una máquina sin GPU, `REMOTION_GL=swangle`. El movimiento de cámara cambia en cada plano siguiendo un ciclo (derecha, acercar, izquierda, subir), así que dos planos seguidos nunca se mueven igual.
+- **`animada`** (por defecto en los tres formatos): personajes y escenario 3D con aspecto de dibujo, hechos en código, con los sonidos de lo que pasa en pantalla. Sin imágenes ni coste en fal. Un guion solo puede usar los personajes, lugares y acciones que ya existen: están en `video/src/animada/guion.ts`, y cómo escribir las `tomas`, en [la guía de la skill](../.claude/skills/crear-video/references/animada.md).
+- **`parallax`**: la cámara se desplaza y el primer plano (persona u objeto cercano) se mueve distinto que el fondo, cada uno de una pieza, sin estirar caras ni manos. Las capas salen de un mapa de profundidad (Depth Anything v2 en fal, 0.001 USD por imagen, en caché). Sin `FAL_KEY` o si falla, la cámara se mueve sin separar capas. Necesita WebGL: el render usa la GPU (`angle`); en una máquina sin GPU, `REMOTION_GL=swangle`. El movimiento de cámara cambia en cada plano siguiendo un ciclo (derecha, acercar, izquierda, subir), así que dos planos seguidos nunca se mueven igual.
 
 ## Resumen de libro
 
-Como la historia, con estos campos más:
+Como la historia (animado por defecto, con `tomas` en cada escena), con estos campos más. Este ejemplo usa imágenes; el animado es `guiones/prueba-resumen-animada.json`:
 
 ```json
 {
   "formato": "resumen",
   "idioma": "es",
   "id": "habitos-atomicos",
+  "animacion": "parallax",
   "orientaciones": ["vertical", "horizontal"],
   "duracionObjetivo": 240,
   "musica": "musica/inspiradora",
@@ -191,8 +197,8 @@ Cambia todos los videos a la vez. Solo debe tocarse cuando se quiere un cambio d
 | `logo` | Marca de agua | `assets/<canal>/logo.png` (el del canal del guion), arriba a la derecha (en 9:16, a 200 px del borde para librar la interfaz de las apps), 15 % del lado corto, opacidad 0,8 |
 | `voz` | Voces y ritmo | `es-MX-JorgeNeural`, `en-US-ChristopherNeural`; estimación por idioma con palabras, signos y escenas, calibrada con audios reales (error < 4 %) |
 | `imagenes` | Estilo de las imágenes IA | Fotografía cinematográfica cálida y cotidiana (luz dorada, poca profundidad de campo, tonos ámbar); FLUX schnell, 8 pasos, fal → Cloudflare |
-| `narrado` | Historias y resúmenes | Música al 12 %, animación `animada` por defecto en las historias o `parallax` (desplazamiento 3 %, acercamiento 8 %), corte de plano 120 ms antes de su palabra, fundidos de entrada y entre pistas; efectos de transición de `sfx/` al 35 % |
-| `reel` | Reels | Música `musica`, 10 s |
+| `narrado` | Historias y resúmenes | Música al 12 %, animación `animada` por defecto o `parallax` (desplazamiento 3 %, acercamiento 8 %), corte de plano 120 ms antes de su palabra, fundidos de entrada y entre pistas; efectos de transición de `sfx/` al 35 % |
+| `reel` | Reels | Música `musica`, 10 s, animación `animada`; en ella la escena baja un 25 % del alto para dejar el centro a la frase |
 | `plataformas` | Sufijo del nombre de cada MP4 | `yt` sin límite; `tt` vertical hasta 5 min; `ig` vertical hasta 3 min; `fb` vertical hasta 3 min y horizontal hasta 5 min |
 | `audio` | Volumen final | −14 LUFS, picos a −1,5 dB |
 | `revision` | Validación y revisión automática | 12–30 palabras por escena, 3 por plano (y 1 s real tras la voz), ±15 % de duración, máximo 3 líneas de subtítulo; imágenes negras, vacías o repetidas; volumen ±1 LU, tramos negros (0,5 s), congelados (3 s) y silencios (2 s); revisión visual con Claude (`claude-opus-5-5`, ~0.02 USD por hoja de contactos) |

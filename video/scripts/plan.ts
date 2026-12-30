@@ -66,10 +66,10 @@ export const orientacionesDe = (g: GuionNarrado): Orientacion[] => g.orientacion
 /** Lo que necesita la planificación de imágenes: la carpeta de caché (`id`) y las fichas visuales. */
 export type FuenteImagenes = {id: string; canal?: Canal; ambientacion?: string; personajes: Record<string, string>; lugares: Record<string, string>};
 
-/** Un reel planifica sus imágenes como un narrado: cada frase es una escena y sus prompts, sus planos. */
+/** Un reel se planifica como un narrado: cada frase es una escena, con sus tomas o con sus prompts como planos. */
 export const fuenteReel = (g: GuionReels): FuenteImagenes => ({...g, id: g.prefijo});
 export const escenasReel = (g: GuionReels): EscenaPlana[] =>
-  g.items.map((it) => ({tipo: 'imagen', texto: it.texto, prompt: it.prompts[0], planos: it.prompts.slice(1).map((prompt) => ({desde: '', prompt}))}));
+  g.items.map(({texto, tomas, prompts = []}) => ({tipo: 'imagen', texto, tomas, prompt: prompts[0], planos: prompts.slice(1).map((prompt) => ({desde: '', prompt}))}));
 
 /** Fichas de personajes y lugares juntas: las dos se usan con {Nombre} en los prompts. */
 export const fichasDe = (g: Pick<FuenteImagenes, 'personajes' | 'lugares'>) => ({...g.lugares, ...g.personajes});

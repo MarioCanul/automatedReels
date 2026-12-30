@@ -75,6 +75,9 @@ type Trabajo = {
   orientacion: Orientacion;
 };
 
+/** Modo animada: los archivos de cada sonido, relativos a public/; sin su carpeta, no suena. */
+const archivosSonido = () => Object.fromEntries(sonidos.map((s) => [s, listarOpcional(dirPublic, `${estilo.narrado.animada.sonidos.carpeta}/${s}`, AUDIO)]));
+
 const trabajosReels = async (g: GuionReels): Promise<Trabajo[]> => {
   if (limpiar) {
     // shortcut: --limpiar solo conoce la caché de los narrados (por id); añadir los reels (por prefijo) si crece escenas/<prefijo>/
@@ -95,7 +98,9 @@ const trabajosReels = async (g: GuionReels): Promise<Trabajo[]> => {
     orientacion: 'vertical',
     inputProps: {
       texto: item.texto,
-      imagenes: planes.flatMap((p, k) => (p.escena === i ? [{imagen: p.relativa!, profundidad: profundidades?.[k]}] : [])),
+      tomas: item.tomas,
+      sonidos: item.tomas && archivosSonido(),
+      imagenes: planes.flatMap((p, k) => (p.escena === i && p.relativa ? [{imagen: p.relativa, profundidad: profundidades?.[k]}] : [])),
       musica: elegir(item.musica ?? g.musica, i),
       duracion: g.duracion,
       canal: g.canal,
@@ -270,15 +275,15 @@ const trabajosNarrados = async (g: GuionNarrado): Promise<Trabajo[]> => {
     });
   });
 
-  // Efecto en cada transición (no en la primera escena); sin la carpeta sfx/ no suena nada. El modo animada va a corte
-  // seco y suena lo que pasa en la escena.
+  // Efecto en cada transición (no en la primera escena); sin la carpeta sfx/ no suena nada. Una escena animada entra a
+  // corte seco y suena lo que pasa en ella.
   const {sfx} = estilo.narrado;
   const efectos = {
     imagen: rotar(listarOpcional(dirPublic, sfx.escena, AUDIO), g.id),
     capitulo: rotar(listarOpcional(dirPublic, sfx.capitulo, AUDIO), g.id),
   };
   const efectoDe = (e: EscenaPlana, i: number) => {
-    const lista = e.tipo === 'portada' || i === 0 || g.animacion === 'animada' ? [] : efectos[e.tipo];
+    const lista = e.tipo === 'portada' || i === 0 || e.tomas ? [] : efectos[e.tipo];
     return lista.length ? lista[i % lista.length] : undefined;
   };
 
@@ -290,7 +295,7 @@ const trabajosNarrados = async (g: GuionNarrado): Promise<Trabajo[]> => {
     inputProps: {
       musica,
       canal: g.canal,
-      sonidos: g.animacion === 'animada' ? Object.fromEntries(sonidos.map((s) => [s, listarOpcional(dirPublic, `${estilo.narrado.animada.sonidos.carpeta}/${s}`, AUDIO)])) : undefined,
+      sonidos: g.animacion === 'animada' ? archivosSonido() : undefined,
       escenas: escenas.map((e, i) => {
         // imágenes de la escena en orden: la primera es la de la escena; las demás, sus planos con su `desde`
         const propias = imagenes.get(o)!.flatMap((p, k) => (p.escena === i ? [{p, profundidad: profundidades.get(o)?.[k]}] : []));

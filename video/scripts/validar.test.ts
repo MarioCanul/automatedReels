@@ -87,6 +87,7 @@ test('reel: demasiadas frases, prompts revisados como en las historias y sin pro
     formato: 'reel',
     idioma: 'es',
     prefijo: 'p',
+    animacion: 'parallax',
     musica: 'musica',
     personajes: {Ana: 'a young woman with red hair'},
     items: [

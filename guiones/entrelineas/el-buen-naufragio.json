@@ -4,7 +4,7 @@
   "id": "el-buen-naufragio",
   "duracionObjetivo": 50,
   "musica": "musica/epica",
-  "animacion": "zoom",
+  "animacion": "parallax",
   "ambientacion": "ancient Greece around 300 BC, Mediterranean light",
   "personajes": {
     "Zenon": "a lean man in his thirties with olive skin, short curly black hair and a short dark beard, wearing a deep red wool cloak over a cream linen tunic"

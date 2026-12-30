@@ -2,6 +2,7 @@
   "formato": "historia",
   "idioma": "es",
   "id": "la-lista-de-andres",
+  "animacion": "parallax",
   "duracionObjetivo": 210,
   "musica": "musica/reflexion",
   "personajes": {

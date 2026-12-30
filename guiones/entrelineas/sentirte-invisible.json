@@ -4,7 +4,7 @@
   "id": "sentirte-invisible",
   "duracionObjetivo": 50,
   "musica": "musica/reflexion",
-  "animacion": "zoom",
+  "animacion": "parallax",
   "ambientacion": "present-day Latin American city, everyday life",
   "personajes": {
     "Clara": "a woman in her late thirties with shoulder-length wavy dark brown hair, light brown skin and brown eyes, wearing a mustard yellow knit sweater",

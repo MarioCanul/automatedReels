@@ -64,19 +64,6 @@ const revisarRecurso = (dirPublic: string, ruta: string, extensiones: string[], 
   }
 };
 
-/** Modo video: un plano corto paga igual el clip más corto, y uno más largo que el clip más largo se ralentiza. */
-const revisarPlanoClip = (segundos: number, campo: string): Problema[] => {
-  const {duraciones, minPlanoSegundos} = estilo.clips;
-  const mayor = duraciones[duraciones.length - 1];
-  if (segundos < minPlanoSegundos) {
-    return [{nivel: 'aviso', campo, mensaje: `Plano de ~${segundos.toFixed(1)} s: en modo video se paga igual un clip de ${duraciones[0]} s.`, sugerencia: `Une planos o alarga el texto: entre ${minPlanoSegundos} y ${mayor} s por plano.`}];
-  }
-  if (segundos > mayor) {
-    return [{nivel: 'aviso', campo, mensaje: `Plano de ~${segundos.toFixed(1)} s: el clip más largo es de ${mayor} s y se ralentizará.`, sugerencia: 'Pártelo con otro plano (su "desde").'}];
-  }
-  return [];
-};
-
 type EscenaConCampo = {texto: string; imagen?: string; prompt?: string; planos?: {desde: string; imagen?: string; prompt?: string}[]; tomas?: Toma[]; campo: string};
 
 /** Valida un guion (JSON ya leído). Devuelve el guion si cumple el esquema y todos los problemas encontrados. */
@@ -101,11 +88,7 @@ export const validarGuion = (datos: unknown, ctx: Contexto): {guion: Guion | nul
       }
       item.prompts.forEach((p, k) => problemas.push(...revisarPrompt(p, fichas, `items.${i}.prompts.${k}`)));
       if (item.musica) problemas.push(...revisarRecurso(dirPublic, item.musica, AUDIO, `items.${i}.musica`));
-      if (g.animacion === 'video') problemas.push(...revisarPlanoClip(g.duracion / item.prompts.length, `items.${i}.prompts`));
     });
-    if (g.animacion === 'video' && !env.FAL_KEY) {
-      problemas.push({nivel: 'error', campo: 'animacion', mensaje: 'El modo video genera los clips en fal y falta FAL_KEY.', sugerencia: 'Añádela al .env de la raíz o usa "zoom" o "parallax".'});
-    }
     if (!hayProveedorImagenes(env)) {
       problemas.push({nivel: 'error', campo: '', mensaje: 'No hay ningún proveedor de imágenes configurado (falta FAL_KEY o las claves de Cloudflare).', sugerencia: 'Añade al menos uno en el .env de la raíz.'});
     }
@@ -133,7 +116,7 @@ export const validarGuion = (datos: unknown, ctx: Contexto): {guion: Guion | nul
     }
     if (e.prompt) problemas.push(...revisarPrompt(e.prompt, fichas, `${e.campo}.prompt`));
     if (g.animacion === 'animada' && !e.tomas) {
-      problemas.push({nivel: 'error', campo: e.campo, mensaje: 'Con "animacion": "animada" cada escena necesita "tomas".'});
+      problemas.push({nivel: 'error', campo: e.campo, mensaje: 'Con "animacion": "animada" (la opción por defecto) cada escena necesita "tomas".', sugerencia: 'Escribe sus tomas o, para usar imágenes, pon "animacion": "parallax" en el guion.'});
     }
     if (g.animacion !== 'animada' && e.tomas) {
       problemas.push({nivel: 'error', campo: `${e.campo}.tomas`, mensaje: `Las "tomas" solo valen con "animacion": "animada" (este guion usa "${g.animacion}").`});
@@ -174,18 +157,6 @@ export const validarGuion = (datos: unknown, ctx: Contexto): {guion: Guion | nul
     if (ultimo !== null && lista.length - ultimo < r.palabrasPlano.min) {
       problemas.push({nivel: 'aviso', campo: `${campoCorte(indices.length - 1)}.desde`, mensaje: `El último plano solo dura ${lista.length - ultimo} palabra(s): el corte se verá como un parpadeo.`});
     }
-    // modo video: cada plano es un clip de 5 o 10 s. La duración estimada de la escena (voz más pausa, la cuenta
-    // del render) se reparte entre sus planos según sus palabras; el render lo vuelve a medir con la voz real.
-    if (g.animacion === 'video' && indices.every((x) => x !== null)) {
-      const escenaSeg = estimarSegundos([e.texto], g.idioma) + estilo.narrado.pausaMs / 1000;
-      const cortes = [0, ...(indices as number[]), lista.length];
-      cortes.slice(1).forEach((c, k) => {
-        problemas.push(...revisarPlanoClip((escenaSeg * (c - cortes[k])) / lista.length, k === 0 ? `${e.campo}.texto` : `${e.campo}.planos.${k - 1}.desde`));
-      });
-    }
-  }
-  if (g.animacion === 'video' && !env.FAL_KEY) {
-    problemas.push({nivel: 'error', campo: 'animacion', mensaje: 'El modo video genera los clips en fal y falta FAL_KEY.', sugerencia: 'Añádela al .env de la raíz o usa "zoom" o "parallax".'});
   }
 
   const prompts = escenas.flatMap((e) => [e.prompt ?? '', ...(e.planos ?? []).map((pl) => pl.prompt ?? '')]);

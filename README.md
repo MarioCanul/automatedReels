@@ -2,9 +2,9 @@
 
 Fábrica de videos para redes sociales con un **estilo único**. Desde un guion JSON genera:
 
-- **Reels de frase** (9:16): 2–3 imágenes IA que transmiten la sensación de la frase, con cortes secos y zoom o parallax, música, frase con contorno y sombra, logo. Un MP4 por frase.
-- **Historias narradas** (9:16 y/o 16:9): imágenes por escena con efecto Ken Burns o parallax 2.5D, voz, subtítulos palabra por palabra y música de fondo.
-- **Resúmenes de libros** (9:16 y/o 16:9): lo mismo que las historias, más portada y tarjetas de capítulo.
+- **Reels de frase** (9:16): 2–3 imágenes IA que transmiten la sensación de la frase, con cortes secos y parallax 2.5D, música, frase con contorno y sombra, logo. Un MP4 por frase.
+- **Historias narradas** (9:16 y/o 16:9): animadas por defecto (personajes y escenario 3D hechos en código, sin imágenes) o con imágenes IA en parallax 2.5D; voz, subtítulos palabra por palabra y música de fondo.
+- **Resúmenes de libros** (9:16 y/o 16:9): imágenes en parallax 2.5D, voz y subtítulos como las historias, más portada y tarjetas de capítulo.
 
 Campos de cada guion, duración, música y configuración global: [docs/tipos-de-video.md](docs/tipos-de-video.md).
 

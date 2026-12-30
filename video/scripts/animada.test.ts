@@ -156,14 +156,13 @@ test('guion animada: válido sin claves de imágenes, con 0 imágenes y 0 USD', 
   const plan = planificar('.', validarGuion(guion(), {dirPublic: '.', env: {}}).guion!);
   assert.deepEqual(plan.imagenes, [{orientacion: 'vertical', total: 0, nuevas: 0, enCache: 0}]);
   assert.equal(plan.costeImagenes, 0);
-  assert.equal(plan.clips, undefined);
 });
 
 test('guion animada: errores antes de renderizar', () => {
   const campos = (datos: unknown) => errores(datos).map((p) => p.campo);
   assert.deepEqual(campos(guion({}, {tomas: undefined, prompt: 'a fox'})).slice(0, 1), ['escenas.0']); // sin tomas
   assert.deepEqual(campos(guion({}, {prompt: undefined, imagen: 'x.jpg'})).includes('escenas.0'), true); // tomas e imagen a la vez
-  assert.deepEqual(campos(guion({animacion: 'zoom'})), ['escenas.0.tomas']); // tomas en otro modo
+  assert.deepEqual(campos(guion({animacion: 'parallax'})), ['escenas.0.tomas']); // tomas en otro modo
   assert.deepEqual(campos(guion({}, {tomas: [zorrito({}), {...zorrito({}), desde: 'el dragón'}]})), ['escenas.0.tomas.1.desde']); // no está en el texto
   assert.equal(validarGuion(guion({}, {tomas: [zorrito({}), zorrito({})]}), {dirPublic: '.'}).guion, null); // segunda toma sin desde
   assert.equal(validarGuion(guion({}, {tomas: [zorrito({hace: 'volar', hasta: 'puente'})]}), {dirPublic: '.'}).guion, null); // Zorrito no vuela

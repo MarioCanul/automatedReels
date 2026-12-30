@@ -1,0 +1,63 @@
+{
+  "formato": "historia",
+  "idioma": "es",
+  "canal": "lumi",
+  "id": "lumi-perder",
+  "duracionObjetivo": 40,
+  "musica": "musica/alegre",
+  "animacion": "parallax",
+  "personajes": {
+    "Lumi": "a tiny cute firefly with a round cream-colored head, big round dark eyes, small rosy cheeks, two long thin antennae with curled tips, translucent pale-green wings and a smooth softly glowing golden-yellow belly",
+    "Tula": "a little turtle with a pastel green shell covered in tiny painted flowers, round glasses, a calm smile",
+    "Mora": "a small brown bear cub with a pink bow on one ear, a red berry-colored sweater"
+  },
+  "lugares": {
+    "Bosque": "a gentle pastel forest with round trees, mushrooms, a little stream and soft fireflies in the air"
+  },
+  "escenas": [
+    {
+      "texto": "Mora y Tula jugaban a las carreras de barquitos de hoja en el arroyo. ¡Uno, dos, tres... ya!",
+      "prompt": "medium shot of {Mora} and {Tula} kneeling side by side at the edge of the stream in {Bosque}, each placing a small leaf boat on the water, excited faces, sunny morning light",
+      "planos": [
+        {
+          "desde": "¡Uno, dos, tres",
+          "prompt": "detail shot of two single green leaves floating side by side on the clear water of the stream like tiny boats, round pebbles below, sunny morning light"
+        }
+      ]
+    },
+    {
+      "texto": "El barquito de Tula llegó primero. Mora frunció el ceño: «¡No es justo, ya no juego!».",
+      "prompt": "medium shot of {Tula} standing on the grassy bank of the stream cheering with both front legs raised, a single green leaf floating on the water beside her, bright warm daylight",
+      "planos": [
+        {
+          "desde": "Mora frunció el ceño",
+          "prompt": "close-up of {Mora} frowning with puffed cheeks and crossed arms beside the stream in {Bosque}"
+        }
+      ]
+    },
+    {
+      "texto": "Tula se quedó callada. Lumi se acercó y dijo: «Lo bonito no es ganar, es jugar juntos».",
+      "prompt": "medium shot of {Tula} sitting quietly alone by the stream, looking down a little sad, {Bosque} behind her, soft muted light",
+      "planos": [
+        {
+          "desde": "Lumi se acercó",
+          "prompt": "medium shot of {Lumi} glowing softly in front of {Mora}'s face, speaking kindly, {Bosque} behind them"
+        }
+      ]
+    },
+    {
+      "texto": "Mora respiró hondo y sonrió: «¡Bien hecho, Tula! ¿Otra carrera?». Y jugaron hasta el atardecer.",
+      "prompt": "medium shot of {Mora} smiling and gently patting {Tula}'s flowery shell by the stream in {Bosque}, warm afternoon light",
+      "planos": [
+        {
+          "desde": "Y jugaron hasta",
+          "prompt": "wide shot of {Mora} and {Tula} laughing and launching leaf boats on the stream in {Bosque} at sunset, warm golden glow"
+        }
+      ]
+    },
+    {
+      "texto": "Perder también es parte del juego. ¿Qué le dices tú a un amigo cuando gana?",
+      "prompt": "close-up of {Lumi} glowing softly and smiling warmly toward the viewer, {Bosque} at sunset softly blurred behind"
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "formato": "historia",
+  "idioma": "es",
+  "id": "nada-es-permanente",
+  "duracionObjetivo": 50,
+  "musica": "musica/reflexion",
+  "animacion": "parallax",
+  "ambientacion": "present-day Latin American city, everyday life",
+  "personajes": {
+    "Elena": "a woman in her late forties with chin-length straight auburn hair, hazel eyes and light freckles, wearing a navy blue cardigan over a white and blue striped t-shirt"
+  },
+  "lugares": {
+    "Taller": "a small bright sewing workshop with colorful fabric rolls on wooden shelves, a sewing machine on a long table and a big window"
+  },
+  "escenas": [
+    {
+      "texto": "Si hoy estás atravesando algo que parece no tener fin, quédate un momento. Esto es para ti.",
+      "prompt": "close-up of {Elena} sitting by a rainy window at night, tired eyes looking out, cold dim bluish light, muted desaturated colors",
+      "planos": [
+        {
+          "desde": "quédate un momento",
+          "prompt": "detail shot of raindrops sliding down a window pane at night, blurred city lights behind, cold dim bluish light"
+        }
+      ]
+    },
+    {
+      "texto": "Elena perdió su trabajo el mismo año en que tuvo que mudarse sola a un cuarto pequeño.",
+      "prompt": "medium shot of {Elena} walking out of an office building in the rain carrying a cardboard box against her chest, sad face, cold dim bluish light",
+      "planos": [
+        {
+          "desde": "tuvo que mudarse sola",
+          "prompt": "wide shot of {Elena} sitting on a mattress on the floor of a small bare room with moving boxes, head down, cold dim bluish light"
+        }
+      ]
+    },
+    {
+      "texto": "Heráclito, un filósofo griego, decía que nadie se baña dos veces en el mismo río.",
+      "prompt": "wide shot of a clear river flowing between green hills at dawn, mist over the water, soft morning light",
+      "planos": [
+        {
+          "desde": "nadie se baña",
+          "prompt": "detail shot of a woman's hand touching the flowing water of a river, ripples around her fingers, soft morning light"
+        }
+      ]
+    },
+    {
+      "texto": "Porque el agua ya no es la misma, y tú tampoco. Todo cambia: lo bueno, pero también lo malo.",
+      "prompt": "medium shot of {Elena} standing ankle-deep in a calm river at sunrise, eyes closed, breathing deeply, peaceful face, soft warm sunrise light, golden glow, gentle lens flare",
+      "planos": [
+        {
+          "desde": "pero también lo malo",
+          "prompt": "close-up of {Elena} opening her eyes with a small hopeful smile by the river, soft warm sunrise light, golden glow, gentle lens flare"
+        }
+      ]
+    },
+    {
+      "texto": "Un año después, Elena abrió un pequeño taller de costura. El río había seguido su curso.",
+      "prompt": "medium shot of {Elena} sewing at the sewing machine in {Taller}, focused gentle smile, bright warm daylight, rich warm colors",
+      "planos": [
+        {
+          "desde": "El río había seguido",
+          "prompt": "aerial shot of a wide winding river sparkling under golden afternoon sunlight between green hills, pure landscape, warm golden afternoon light"
+        }
+      ]
+    },
+    {
+      "texto": "Y tú, eso que hoy te duele, ¿crees que pasará o que se quedará? Respóndeme con una palabra. Y sígueme para más Entre Líneas.",
+      "prompt": "close-up of {Elena} in {Taller} looking straight at the camera with a calm warm smile, soft warm sunrise light, golden glow, gentle lens flare"
+    }
+  ]
+}

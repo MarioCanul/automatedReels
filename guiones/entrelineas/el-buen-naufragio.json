@@ -1,0 +1,93 @@
+{
+  "formato": "historia",
+  "idioma": "es",
+  "id": "el-buen-naufragio",
+  "duracionObjetivo": 50,
+  "musica": "musica/epica",
+  "animacion": "zoom",
+  "ambientacion": "ancient Greece around 300 BC, Mediterranean light",
+  "personajes": {
+    "Zenon": "a lean man in his thirties with olive skin, short curly black hair and a short dark beard, wearing a deep red wool cloak over a cream linen tunic"
+  },
+  "lugares": {
+    "Libreria": "a small ancient bookshop with stone walls and wooden shelves full of rolled papyrus scrolls"
+  },
+  "escenas": [
+    {
+      "texto": "Un hombre lo perdió todo en un naufragio. Y años después dijo que había sido un buen viaje.",
+      "prompt": "wide shot of an ancient wooden merchant ship with a torn sail tilting in huge storm waves, lightning in the sky, low-key light with deep shadows, cool tones",
+      "planos": [
+        {
+          "desde": "en un naufragio",
+          "prompt": "close-up of {Zenon} floating in the open sea at night, only his head and arms above the dark waves, both arms wrapped around a broken wooden plank, water splashing on his face, eyes wide with fear, cold moonlight"
+        },
+        {
+          "desde": "Y años después",
+          "prompt": "medium shot of {Zenon} standing on a cliff above a calm blue sea, small peaceful smile, soft warm sunrise light, golden glow"
+        }
+      ]
+    },
+    {
+      "texto": "Se llamaba Zenón y era comerciante. Llegó a Atenas sin barco, sin mercancía y sin saber qué hacer.",
+      "prompt": "medium shot of {Zenon} standing proudly on a ship deck beside large clay amphoras, blue sea behind him, bright warm daylight, rich warm colors",
+      "planos": [
+        {
+          "desde": "Llegó a Atenas",
+          "prompt": "wide shot of {Zenon} seen from behind walking barefoot on a dusty dirt path toward the Parthenon temple on a rocky hill, dry grass and olive trees around him, overcast cool light"
+        },
+        {
+          "desde": "sin saber qué hacer",
+          "prompt": "close-up of {Zenon} sitting on the marble steps of a Greek temple between huge white columns, head resting on one hand, lost tired eyes, cold dim bluish light, muted colors"
+        }
+      ]
+    },
+    {
+      "texto": "Entró en una librería, empezó a leer sobre Sócrates y sintió que algo despertaba dentro de él.",
+      "prompt": "wide shot of {Zenon} stepping into {Libreria}, a beam of sunlight crossing the dusty air, warm golden afternoon light",
+      "planos": [
+        {
+          "desde": "empezó a leer",
+          "prompt": "medium shot of {Zenon} in {Libreria} unrolling a long papyrus scroll with both hands at chest height, looking down at it, focused face, warm golden light"
+        },
+        {
+          "desde": "sintió que algo despertaba",
+          "prompt": "close-up of {Zenon} in {Libreria} lifting his eyes with a sudden look of wonder, lips slightly open, a small clay oil lamp glowing beside him, soft amber tones"
+        }
+      ]
+    },
+    {
+      "texto": "De esa pérdida nació el estoicismo: la idea de que no eliges la tormenta, pero sí qué haces después.",
+      "prompt": "medium shot of {Zenon} speaking with an open hand to a few young men seen from behind, tall painted marble columns behind him, warm golden afternoon light",
+      "planos": [
+        {
+          "desde": "no eliges la tormenta",
+          "prompt": "extreme wide shot of giant dark waves crashing against black rocks in the open sea, white foam exploding upward, stormy sky, cool tones"
+        },
+        {
+          "desde": "pero sí qué haces",
+          "prompt": "wide shot of {Zenon} seen from behind walking up a hillside path between olive trees toward the rising sun, soft warm sunrise light, golden glow"
+        }
+      ]
+    },
+    {
+      "texto": "Quizá este año tú también perdiste algo. Eso no significa que tu viaje haya terminado.",
+      "prompt": "wide shot of broken ship timbers and a torn sail washed up on an empty sandy beach, gentle waves, overcast cold bluish light",
+      "planos": [
+        {
+          "desde": "Eso no significa",
+          "prompt": "wide shot of a small wooden boat with a white sail gliding across a calm open sea toward the rising sun, golden reflections on the water, soft warm sunrise light"
+        }
+      ]
+    },
+    {
+      "texto": "Y tú, este año, ¿naufragaste o llegaste a puerto? Respóndeme con una palabra. Y sígueme para más Entre Líneas.",
+      "prompt": "close-up of {Zenon} looking straight at the camera with a calm warm smile, blue harbor softly blurred behind him, soft warm sunrise light, golden glow",
+      "planos": [
+        {
+          "desde": "Respóndeme con una palabra",
+          "prompt": "medium shot of {Zenon} sitting on a harbor stone wall facing the camera, relaxed kind expression, fishing boats behind him, soft warm sunrise light, gentle lens flare"
+        }
+      ]
+    }
+  ]
+}

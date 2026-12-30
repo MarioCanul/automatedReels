@@ -1,0 +1,83 @@
+{
+  "formato": "historia",
+  "idioma": "es",
+  "id": "la-confianza-rota",
+  "duracionObjetivo": 50,
+  "musica": "musica/reflexion",
+  "animacion": "parallax",
+  "ambientacion": "present-day Latin American city, everyday life",
+  "personajes": {
+    "Daniel": "a man in his late thirties with short black hair, a trimmed dark beard and brown eyes, wearing a navy blue denim jacket over a plain grey t-shirt"
+  },
+  "lugares": {
+    "Cuarto": "a small bedroom with white walls, a wooden bed with a grey blanket and a window with thin beige curtains"
+  },
+  "escenas": [
+    {
+      "texto": "¿Alguna vez alguien en quien confiabas te falló justo cuando más lo necesitabas?",
+      "prompt": "close-up of {Daniel} staring at his phone held at chest height with the screen facing away, frozen expression, jaw clenched, cold dim bluish light, muted desaturated colors",
+      "planos": [
+        {
+          "desde": "te falló justo",
+          "prompt": "medium shot of {Daniel} sitting on the edge of the bed in {Cuarto} at night, elbows on his knees, head down, cold dim bluish light"
+        },
+        {
+          "desde": "más lo necesitabas",
+          "prompt": "wide shot of {Daniel} standing alone under a streetlight on an empty rainy sidewalk at night, hands in his pockets, wet pavement reflecting the light, cold dim bluish light"
+        }
+      ]
+    },
+    {
+      "texto": "A Daniel le pasó con su mejor amigo. Durante meses repitió la escena en su cabeza, con rabia.",
+      "prompt": "medium shot of {Daniel} laughing at a backyard barbecue next to a friend in a red baseball cap seen from behind, faded warm late-afternoon light, soft hazy glow",
+      "planos": [
+        {
+          "desde": "Durante meses",
+          "prompt": "close-up of {Daniel} lying awake in the bed of {Cuarto} at night, staring up at the ceiling, moonlight across his face, low-key light with deep shadows"
+        },
+        {
+          "desde": "en su cabeza, con rabia",
+          "prompt": "detail shot of {Daniel}'s clenched fist resting on a wooden kitchen table, knuckles tense, low-key light with deep shadows, cool tones"
+        }
+      ]
+    },
+    {
+      "texto": "Marco Aurelio, emperador de Roma, escribió que la mejor venganza es no parecerte a quien te hizo daño.",
+      "prompt": "medium shot of {Daniel} sitting by the window of a city bus at dawn, reading a small book with a plain brown cover held at chest height, focused expression, soft morning light",
+      "planos": [
+        {
+          "desde": "la mejor venganza",
+          "prompt": "close-up of {Daniel} lowering the book and looking out the bus window, thoughtful calm face, soft warm sunrise light, golden glow"
+        }
+      ]
+    },
+    {
+      "texto": "Perdonar no es olvidar ni volver a confiar igual. Es dejar de cargar algo que no es tuyo.",
+      "prompt": "wide shot of {Daniel} climbing a steep dirt path up a green hill, bent forward under a heavy dark backpack, tired face, overcast cool light",
+      "planos": [
+        {
+          "desde": "Es dejar de cargar",
+          "prompt": "medium shot of {Daniel} sitting on the grass at the top of a hill, a dark backpack lying on the ground beside him, arms resting on his knees, relieved calm face, soft warm sunrise light, golden glow"
+        }
+      ]
+    },
+    {
+      "texto": "Daniel no volvió a ser su amigo, pero un día notó que ya no le dolía. Y volvió a sonreír.",
+      "prompt": "medium shot of {Daniel} pouring coffee into a white mug in a small sunny kitchen in the morning, calm face, warm golden morning light, soft amber tones",
+      "planos": [
+        {
+          "desde": "ya no le dolía",
+          "prompt": "close-up of {Daniel} looking out an open window with a peaceful face, eyes half closed, breeze in the curtains, soft warm sunrise light"
+        },
+        {
+          "desde": "volvió a sonreír",
+          "prompt": "wide shot of {Daniel} laughing while kicking a soccer ball with three kids seen from behind in a sunny neighborhood park, bright warm daylight, rich warm colors"
+        }
+      ]
+    },
+    {
+      "texto": "Y tú, cuando alguien te falla, ¿perdonas o te alejas? Respóndeme con una palabra.",
+      "prompt": "close-up of {Daniel} in the park looking straight at the camera with a calm warm smile, trees softly blurred behind, soft warm sunrise light, golden glow, gentle lens flare"
+    }
+  ]
+}

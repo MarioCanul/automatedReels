@@ -1,0 +1,80 @@
+{
+  "formato": "historia",
+  "idioma": "es",
+  "id": "nunca-es-tarde",
+  "duracionObjetivo": 50,
+  "musica": "musica/inspiradora",
+  "animacion": "parallax",
+  "ambientacion": "present-day Latin American city, everyday life",
+  "personajes": {
+    "Roberto": "a man in his early fifties with short salt-and-pepper hair, clean-shaven, round tortoiseshell glasses and a kind tired face, wearing a forest-green knit sweater over a white collared shirt",
+    "RobertoEnfermero": "a man in his early fifties with short salt-and-pepper hair, clean-shaven, round tortoiseshell glasses and a kind face, wearing navy blue nurse scrubs"
+  },
+  "lugares": {
+    "Oficina": "a dull open-plan office with grey cubicles, beige filing cabinets and fluorescent ceiling lights"
+  },
+  "escenas": [
+    {
+      "texto": "¿Sientes que ya es tarde para cambiar de rumbo, que tu momento pasó?",
+      "prompt": "close-up of {Roberto} sitting at his grey desk in {Oficina}, staring at a rain-streaked window, sad tired eyes, cold dim bluish light, muted desaturated colors",
+      "planos": [
+        {
+          "desde": "que tu momento pasó",
+          "prompt": "wide shot of {Roberto} sitting alone in the empty {Oficina} late at night, rows of dark cubicles around him, cold dim bluish light"
+        }
+      ]
+    },
+    {
+      "texto": "Roberto pasó treinta años en un trabajo que no amaba, diciéndose que ya era muy mayor para empezar.",
+      "prompt": "medium shot of {Roberto} stamping a stack of papers at his desk in {Oficina}, bored blank face, flat fluorescent light, muted desaturated colors",
+      "planos": [
+        {
+          "desde": "diciéndose que",
+          "prompt": "close-up of {Roberto} lifting his glasses to rub his tired eyes with one hand, low-key light with deep shadows, cool tones"
+        }
+      ]
+    },
+    {
+      "texto": "Kierkegaard escribió que la vida se entiende mirando hacia atrás, pero se vive mirando hacia adelante.",
+      "prompt": "medium shot of {Roberto} sitting on a park bench at dawn, reading a small book with a plain brown cover held at chest height, focused expression, soft morning light",
+      "planos": [
+        {
+          "desde": "mirando hacia atrás",
+          "prompt": "detail shot of an old open photo album on a wooden table with faded family photos, faded warm late-afternoon light, soft hazy glow"
+        },
+        {
+          "desde": "pero se vive",
+          "prompt": "wide shot of {Roberto} seen from behind standing at the start of a long open road through green hills at sunrise, soft warm sunrise light, golden glow"
+        }
+      ]
+    },
+    {
+      "texto": "Así que, a los cincuenta y dos años, se inscribió para estudiar enfermería.",
+      "prompt": "medium shot of {Roberto} walking up the front steps of a university building with a backpack on one shoulder, nervous hopeful smile, soft morning light",
+      "planos": [
+        {
+          "desde": "para estudiar enfermería",
+          "prompt": "wide shot of a bright classroom, {Roberto} sitting among young students seen from behind, raising his hand with a shy smile, bright warm daylight"
+        }
+      ]
+    },
+    {
+      "texto": "Fue el mayor de su clase. Hoy cuida a sus pacientes y dice que nunca se había sentido tan vivo.",
+      "prompt": "medium shot of {RobertoEnfermero} gently adjusting the blanket of an elderly patient in a hospital bed, kind attentive face, warm golden afternoon light",
+      "planos": [
+        {
+          "desde": "Hoy cuida",
+          "prompt": "medium shot of {RobertoEnfermero} walking down a bright hospital corridor holding a clipboard against his chest, confident smile, bright warm daylight, rich warm colors"
+        },
+        {
+          "desde": "nunca se había sentido tan vivo",
+          "prompt": "wide shot of {RobertoEnfermero} standing on a hospital rooftop at sunrise with his arms open wide, breathing in, proud happy face, city rooftops behind him, soft warm sunrise light"
+        }
+      ]
+    },
+    {
+      "texto": "Y tú, eso que siempre quisiste hacer, ¿lo intentas o lo dejas pasar? Respóndeme con una palabra. Y sígueme para más Entre Líneas.",
+      "prompt": "close-up of {RobertoEnfermero} looking straight at the camera with a calm warm smile, a bright hospital window blurred behind, soft warm sunrise light, golden glow, gentle lens flare"
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "formato": "historia",
+  "idioma": "es",
+  "id": "lo-que-nunca-paso",
+  "duracionObjetivo": 50,
+  "musica": "musica/melancolica",
+  "animacion": "parallax",
+  "ambientacion": "present-day Latin American city, everyday life",
+  "personajes": {
+    "Marta": "a woman in her mid-forties with long dark wavy hair tied in a loose bun, brown eyes, wearing a wine-red knit cardigan over a grey t-shirt",
+    "Mateo": "a teenage boy of about sixteen with messy black hair and a thin face, wearing a grey hoodie"
+  },
+  "lugares": {
+    "Casa": "a modest family home with a small living room, a front door with a frosted glass window and a kitchen with a round table under a hanging lamp"
+  },
+  "escenas": [
+    {
+      "texto": "¿Cuántas noches has perdido el sueño por algo que, al final, nunca pasó?",
+      "prompt": "close-up of {Marta} lying awake in bed at night with her eyes wide open, worried face, moonlight across the pillow, cold dim bluish light",
+      "planos": [
+        {
+          "desde": "al final, nunca pasó",
+          "prompt": "detail shot of a small analog alarm clock beside a glass of water on an empty wooden nightstand, dark bedroom, moonlight on it, cold dim bluish light"
+        }
+      ]
+    },
+    {
+      "texto": "Una noche, el hijo de Marta no contestaba el teléfono. Eran las once y seguía sin llegar.",
+      "prompt": "medium shot of {Marta} standing in the living room of {Casa} at night holding her phone to her ear, worried frown, low-key light with deep shadows",
+      "planos": [
+        {
+          "desde": "Eran las once",
+          "prompt": "wide shot of an empty street at night seen through a window, one streetlight and wet pavement, cold dim bluish light"
+        }
+      ]
+    },
+    {
+      "texto": "En su cabeza ya había imaginado lo peor, una y otra vez.",
+      "prompt": "close-up of {Marta} biting her thumbnail with frightened wide eyes, low-key light with deep shadows, cool tones",
+      "planos": [
+        {
+          "desde": "una y otra vez",
+          "prompt": "medium shot of {Marta} pacing in the hallway of {Casa} at night with her arms crossed tightly, low-key light with deep shadows"
+        }
+      ]
+    },
+    {
+      "texto": "Séneca escribió que sufrimos más en la imaginación que en la realidad.",
+      "prompt": "wide shot of {Marta} sitting alone at the round kitchen table of {Casa} under the hanging lamp at night, head in her hands, low-key light",
+      "planos": [
+        {
+          "desde": "que en la realidad",
+          "prompt": "detail shot of a cup of tea going cold on the round kitchen table, a phone lying beside it, warm lamp light in the dark"
+        }
+      ]
+    },
+    {
+      "texto": "A las once y media se abrió la puerta: el celular de su hijo se había quedado sin batería.",
+      "prompt": "medium shot of {Mateo} stepping in through the front door of {Casa} at night with an apologetic smile, warm lamp light, soft amber tones",
+      "planos": [
+        {
+          "desde": "se había quedado sin batería",
+          "prompt": "medium shot of {Marta} hugging {Mateo} tightly in the living room of {Casa}, laughing with relief, eyes closed, warm lamp light, rich warm colors"
+        }
+      ]
+    },
+    {
+      "texto": "Y tú, eso que hoy te preocupa, ¿es real o solo está en tu cabeza? Respóndeme con una palabra.",
+      "prompt": "close-up of {Marta} in the kitchen of {Casa} in the morning looking straight at the camera with a calm warm smile, soft warm sunrise light, golden glow, gentle lens flare"
+    }
+  ]
+}

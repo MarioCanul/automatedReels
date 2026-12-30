@@ -1,0 +1,88 @@
+{
+  "formato": "historia",
+  "idioma": "es",
+  "id": "sentirte-invisible",
+  "duracionObjetivo": 50,
+  "musica": "musica/reflexion",
+  "animacion": "zoom",
+  "ambientacion": "present-day Latin American city, everyday life",
+  "personajes": {
+    "Clara": "a woman in her late thirties with shoulder-length wavy dark brown hair, light brown skin and brown eyes, wearing a mustard yellow knit sweater",
+    "Ines": "a woman in her sixties with short silver hair and round red glasses, wearing a teal blouse"
+  },
+  "lugares": {
+    "Comedor": "a small dining room with a round wooden table, a hanging lamp and pale green walls"
+  },
+  "escenas": [
+    {
+      "texto": "Hay algo que duele más que estar solo: estar con alguien y sentirte invisible.",
+      "prompt": "close-up of {Clara} staring down at her dinner plate, eyes wet, cold dim bluish light, muted desaturated colors",
+      "planos": [
+        {
+          "desde": "estar con alguien",
+          "prompt": "medium shot of {Clara} sitting at the round table in {Comedor}, sad eyes looking at the camera, the blurred back of a man in a grey shirt on the left edge, cold dim light, muted colors"
+        }
+      ]
+    },
+    {
+      "texto": "Clara contaba su día en la cena y él respondía «ajá», sin levantar la vista del teléfono.",
+      "prompt": "medium shot of {Clara} talking with a hopeful smile and one hand raised at the table in {Comedor}, warm lamp light, soft amber tones",
+      "planos": [
+        {
+          "desde": "y él respondía",
+          "prompt": "detail shot of a man's hands in grey sleeves holding a glowing phone beside an untouched dinner plate, low-key light, cool tones"
+        },
+        {
+          "desde": "sin levantar la vista",
+          "prompt": "close-up of {Clara} in {Comedor} looking down with a sad serious face, lips pressed together, shoulders slumped, cold dim bluish light"
+        }
+      ]
+    },
+    {
+      "texto": "La filósofa Simone Weil escribió que la atención es la forma más rara y más pura de generosidad.",
+      "prompt": "medium shot of {Clara} sitting in an armchair by a rainy window, reading a small book with a plain blue cover held at chest height, soft grey daylight",
+      "planos": [
+        {
+          "desde": "la atención es",
+          "prompt": "medium shot of an old man with a white beard and a brown vest leaning down to listen to a small girl in a red dress on a park bench, warm golden afternoon light"
+        },
+        {
+          "desde": "más pura de generosidad",
+          "prompt": "close-up of {Clara} beside a rainy window, one hand on her chest, eyes lifted and wet, touched and thoughtful, soft warm window light"
+        }
+      ]
+    },
+    {
+      "texto": "Querer a alguien no siempre es hacer grandes cosas. A veces es mirarlo cuando habla y recordar lo que dijo.",
+      "prompt": "detail shot of a big bouquet of red roses left on an empty table in {Comedor}, faded light, soft hazy glow",
+      "planos": [
+        {
+          "desde": "A veces es mirarlo",
+          "prompt": "close-up of {Ines} smiling tenderly at someone in front of her, chin resting on her hand, soft kind eyes, warm golden afternoon light"
+        },
+        {
+          "desde": "recordar lo que dijo",
+          "prompt": "detail shot of an older woman's hands placing a warm cup of coffee and a slice of cake in front of a woman in a mustard sweater, warm golden light"
+        }
+      ]
+    },
+    {
+      "texto": "Clara dejó de rogar que la miraran. Empezó por mirarse ella, y se quedó cerca de quien sí la escuchaba.",
+      "prompt": "wide shot of {Clara} walking alone along a tree-lined street in the morning, head up, soft morning light",
+      "planos": [
+        {
+          "desde": "Empezó por mirarse ella",
+          "prompt": "medium shot of {Clara} sitting on a sunny balcony full of plants, eyes closed and face toward the sun, peaceful smile, soft warm sunrise light"
+        },
+        {
+          "desde": "cerca de quien sí",
+          "prompt": "medium shot of {Clara} on the left laughing and {Ines} on the right smiling at her across a small cafe table, bright warm daylight, rich warm colors"
+        }
+      ]
+    },
+    {
+      "texto": "Y tú, con los tuyos, ¿te sientes visto o invisible? Respóndeme con una palabra.",
+      "prompt": "close-up of {Clara} looking straight at the camera with a calm warm smile, green plants softly blurred behind her, soft warm sunrise light, golden glow, gentle lens flare"
+    }
+  ]
+}
